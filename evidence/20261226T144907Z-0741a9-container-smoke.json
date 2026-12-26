@@ -1,0 +1,44 @@
+{
+  "timestamp_utc": "20261226T144907Z",
+  "scope": "standalone-loopback-container",
+  "image": "local/buckyos-vaultwarden:0.1.1-amd64",
+  "container": "buckyos-vaultwarden-lab-20261226t144907z-0741a9",
+  "data_directory": "runtime/20261226T144907Z-0741a9",
+  "checks": {
+    "ready": true,
+    "api_config": true,
+    "web_vault": true,
+    "unauthenticated_sync_401": true,
+    "apple_app_site_association": true,
+    "websocket": {
+      "upgrade_status": 101,
+      "signalr_handshake": "passed"
+    },
+    "sqlite_integrity": {
+      "quick_check": "ok",
+      "tables": 32
+    },
+    "recreated_container_reopens_data": true
+  },
+  "passed": true,
+  "not_verified": [
+    "BuckyOS install",
+    "BuckyOS gateway",
+    "TLS",
+    "SN relay",
+    "real clients",
+    "vault account persistence",
+    "Windows"
+  ],
+  "image_id": "sha256:d605f1230e3f3ba9caf86ce0de0fbfa9e88309e042f899b667db4579bb4b4b08",
+  "architecture": "amd64",
+  "binary_version": "Vaultwarden 1.38.0\nWeb-Vault 2026.11.5",
+  "loopback_port": 52353,
+  "anonymous_volumes": [
+    "ac85a0b359f4c603a2341e484ce2a238cf8995f92719f3f0ea9b44ce9aef350c",
+    "8edf8fd824f94a23ce0bf8978dc03196ddf4adb7a75f0de1d87de954525a2395"
+  ],
+  "api_compatibility_version": "2026.6.0",
+  "container_removed": true,
+  "anonymous_volumes_removed": true
+}

@@ -1,0 +1,64 @@
+{
+  "recorded_at_utc": "2026-12-26T11:15:18.074999+00:00",
+  "repository": "buckyos/buckyos",
+  "issues": [
+    {
+      "title": "[Bug][node-daemon] Docker 29 导出的嵌套 OCI index 镜像通过 PIKG 校验后无法自动装载",
+      "number": 955,
+      "finding": "BKO-VW-008",
+      "url": "https://github.com/buckyos/buckyos/issues/955",
+      "readback_title_and_body_match": true
+    },
+    {
+      "title": "[Bug][Gateway] 独立应用域名的 /.well-known 路径被全局转给 system-config，导致应用关联文件 404",
+      "number": 956,
+      "finding": "BKO-VW-002",
+      "url": "https://github.com/buckyos/buckyos/issues/956",
+      "readback_title_and_body_match": true
+    },
+    {
+      "title": "[Bug][Gateway] 应用 WebSocket 请求使用 Host: app.zone:443 时被拒绝，不带默认端口时正常",
+      "number": 957,
+      "finding": "BKO-VW-009",
+      "url": "https://github.com/buckyos/buckyos/issues/957",
+      "readback_title_and_body_match": true
+    },
+    {
+      "title": "[Feature][App Runtime / Installer] 补齐容器应用的实例配置和公开地址传递，使同一 PIKG 可跨 Zone 安装",
+      "number": 958,
+      "finding": "BKO-VW-004",
+      "url": "https://github.com/buckyos/buckyos/issues/958",
+      "readback_title_and_body_match": true
+    }
+  ],
+  "comments": [
+    {
+      "issue": 769,
+      "url": "https://github.com/buckyos/buckyos/issues/769#issuecomment-8091582142",
+      "readback_body_matches": true
+    },
+    {
+      "issue": 806,
+      "url": "https://github.com/buckyos/buckyos/issues/806#issuecomment-8091583516",
+      "readback_body_matches": true
+    }
+  ],
+  "cookbook": {
+    "repository": "lurenpluto/buckyos-app-cookbook",
+    "branch": "main",
+    "commit": "b6015c1009c963fe566f57b4f5335d138b15d01d",
+    "subject": "Explain owner password rejection in PIKG delivery",
+    "source_worktree_clean": true,
+    "pushed": false,
+    "node_version": "v24.12.0",
+    "test_command": "node --test tests/*.test.mjs",
+    "tests_passed": 154,
+    "tests_failed": 0,
+    "diff_check_passed": true
+  },
+  "deferred": [
+    "BKO-VW-005",
+    "BKO-VW-006"
+  ],
+  "platform_code_or_node_runtime_changed": false
+}

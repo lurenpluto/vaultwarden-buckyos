@@ -1,0 +1,76 @@
+diff --git a/skills/buckyos-pikg-delivery/SKILL.md b/skills/buckyos-pikg-delivery/SKILL.md
+index 82e5c94..b25c6d0 100644
+--- a/skills/buckyos-pikg-delivery/SKILL.md
++++ b/skills/buckyos-pikg-delivery/SKILL.md
+@@ -50,5 +50,6 @@ ONLINE=("${ARGS[@]}" --auth password)
+ ## 失败与交付
+ 
+ - 口令仅在目标 OOD 的交互终端隐藏输入。不要让用户在聊天中提供密码、令牌或整个分享回执。缺少交互终端时，给出已经核对过的最短命令与操作影响。
++- 密码提示需要配置中 owner 的 BuckyOS Desktop 登录密码，不是 SSH/Linux/sudo 密码。收到账号密码校验失败时先核对身份和登录阶段，不修改 App 的 DOMAIN 或网关配置；需要日志时只提取时间和错误类别，不输出凭据。
+ - 同版本不同内容时不要对指定包改版、重新打包或覆盖货架。任务中断先回读。检查分享失败后是否存在未停止的新链接，不删除用户原有分享。没有拿到新编号时不要重复创建。
+ - 最终按已执行阶段报告包版本与摘要、安装状态、运行探针、上架回读、签名来源、分享期限和未完成事项。区分本地检查、隔离模拟与真实 OOD 结果。链接和回执仅交给获授权的接收者。
+diff --git a/tests/pikg-runtime.test.mjs b/tests/pikg-runtime.test.mjs
+index a39d0ef..9a6a53c 100644
+--- a/tests/pikg-runtime.test.mjs
++++ b/tests/pikg-runtime.test.mjs
+@@ -4,6 +4,21 @@ import { readFile, readdir, stat } from "node:fs/promises"
+ import { join } from "node:path"
+ import { fixture } from "./fixtures/pikg.mjs"
+ import { sessionFor, temporary } from "../tools/pikg-delivery/runtime.mjs"
++import { failureMessage } from "../tools/pikg-delivery/cli.mjs"
++import { DeliveryError } from "../tools/pikg-delivery/package.mjs"
++
++test("PIKG · 密码拒绝给出账号登录提示，未知 RPC 内容不泄露", () => {
++  const signal = new AbortController().signal
++  const rejected = Object.assign(new Error("RPC call error: Invalid password"), { name: "RPCError" })
++  assert.match(failureMessage(rejected, signal), /密码校验未通过.*owner.*Desktop.*SSH\/sudo/)
++  for (const error of [
++    Object.assign(new Error("RPC call error: Invalid password sensitive-token"), { name: "RPCError" }),
++    Object.assign(new Error("sensitive-token"), { name: "RPCError", data: { token: "sensitive-token" } }),
++    new Error("RPC call error: Invalid password"),
++  ]) assert.equal(failureMessage(error, signal), "未完成，请核对文件、CLI、SDK 与目标服务")
++  assert.equal(failureMessage(new DeliveryError("已核对的错误"), signal), "已核对的错误")
++  assert.equal(failureMessage(rejected, AbortSignal.abort()), "已取消")
++})
+ 
+ async function harness(dir, auth, { invalid, fail } = {}) {
+   const { cfg, entry } = fixture()
+diff --git a/tools/pikg-delivery/README.md b/tools/pikg-delivery/README.md
+index 1a440ee..7ccb716 100644
+--- a/tools/pikg-delivery/README.md
++++ b/tools/pikg-delivery/README.md
+@@ -119,6 +119,7 @@ node "$TOOL" check "${ARGS[@]}"
+ 
+ ## 错误恢复
+ 
++- `Invalid password` 会显示 BuckyOS 账号密码校验失败。核对配置中的 owner，输入该账号的 Desktop 登录密码，不是 SSH/Linux/sudo 密码。该提示只映射 SDK 的已知错误，不打印任意服务端原文或凭据；需要区分首次登录与二次确认失败，不能仅凭通用写入提醒认定已提交安装。
+ - 同版本内容不同或版本被拒绝时回到应用项目升版并重新构建，重新核准摘要。工具不修改应用版本、锁文件或原包。
+ - 出现超时或结果未知时，按操作查 `status`、`published`、`links` 或系统的“我的内容”。创建回执丢失且编号未知时不自动重试或撤销。任务可能已完成，切勿盲目重试、卸载或删除用户数据。
+ - 取得新编号后，若发现并发创建、回读不符、访客校验或回执保存失败，工具尝试停止本次新链接。原生分享会用本次写入的短期会话尝试撤销并回读。停止结果不明确时请立即人工核查。既有链接保持原样。已复制的文件、已经完成的上架或安装不会因此撤销。
+diff --git a/tools/pikg-delivery/cli.mjs b/tools/pikg-delivery/cli.mjs
+index 82ddcd2..e2a72b1 100644
+--- a/tools/pikg-delivery/cli.mjs
++++ b/tools/pikg-delivery/cli.mjs
+@@ -146,12 +146,20 @@ export async function main(args, signal) {
+   })
+ }
+ 
++export function failureMessage(error, signal) {
++  if (error instanceof DeliveryError) return error.message
++  if (signal.aborted) return "已取消"
++  if (error?.name === "RPCError" && error.message === "RPC call error: Invalid password") {
++    return "BuckyOS 账号密码校验未通过。请核对配置中的 owner，使用该账号的 Desktop 登录密码（不是 SSH/sudo 密码）。"
++  }
++  return "未完成，请核对文件、CLI、SDK 与目标服务"
++}
++
+ if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) {
+   const controller = new AbortController()
+   for (const event of ["SIGINT", "SIGTERM"]) process.once(event, () => controller.abort())
+   main(process.argv.slice(2), controller.signal).catch(error => {
+-    console.error(error instanceof DeliveryError ? error.message :
+-      controller.signal.aborted ? "已取消" : "未完成，请核对文件、CLI、SDK 与目标服务")
++    console.error(failureMessage(error, controller.signal))
+     if (process.argv.includes("--apply")) console.error("若写入已提交，请先回读状态，勿盲目重试。")
+     process.exitCode = 1
+   })

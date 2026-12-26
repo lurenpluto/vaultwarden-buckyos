@@ -1,0 +1,242 @@
+{
+  "updated_at_utc": "2026-12-26T12:38:03.348392+00:00",
+  "scope": "synthetic-web-vault-sn-business-path-and-client-link-recovery",
+  "result": "passed-with-bounded-scope",
+  "buckyos_runtime": {
+    "version": "0.7.1",
+    "build_id": "a8b04f04c17c7b966fdadc5113c0bf2685887cb4:linux:x86_64",
+    "cli_sdk": "0.7.233"
+  },
+  "app": {
+    "package": "0.1.0",
+    "server": "1.38.0",
+    "web_vault": "2026.11.5",
+    "api_compatibility": "2026.6.0",
+    "image_id": "sha256:f7a0126bda4bdff520d2012289a77200f826d6da8baaf1deb70f4eb351cc4738"
+  },
+  "client": {
+    "browser": "Chromium 147.0.7727.15",
+    "independent_profiles_on_one_development_host": true,
+    "second_physical_pc_in_this_run": false,
+    "previous_physical_cross_network_test": "20261226-two-device-sync.json"
+  },
+  "sn_path": {
+    "entry": "application-https-host-pinned-to-configured-relay-sn-ipv4",
+    "host_and_sni_preserved": true,
+    "certificate_validation_enabled": true,
+    "direct_phase_all_response_peers_match_configured_sn": true,
+    "direct_phase_response_count": 38,
+    "cache_or_service_worker_responses": 0,
+    "fault_phase": "browser-only local CONNECT relay with fixed SN upstream; no TLS termination",
+    "fault_phase_all_recorded_upstream_peers_match_configured_sn": true,
+    "unique_trace": {
+      "path": "/vw-sn-trace-20261226-2016",
+      "expected_status": 404,
+      "browser_completed_at_utc": "2026-12-26T12:15:48.792659+00:00",
+      "ood_gateway_at_utc": "2026-12-26T12:15:48.774+00:00",
+      "same_path_and_app_host_in_ood_log": true,
+      "ood_source_is_loopback": true
+    },
+    "ood_gateway_owns_connections_to_configured_sn_rtcp_port": true,
+    "sn_server_logs_obtained": false,
+    "per_stream_rtcp_id_join_obtained": false
+  },
+  "business": {
+    "official_web_login": true,
+    "authenticated_sync": true,
+    "attachment_metadata_and_upload_status": [
+      200,
+      200
+    ],
+    "authenticated_websocket_101": true,
+    "post_reconnect_item_write_status": 200,
+    "post_reconnect_bidirectional_sync": {
+      "a_to_sn": {
+        "marker": "SN-AFTER-RECONNECT-20261226-1",
+        "save_confirmed_at_utc": "2026-12-26T12:31:54.817488+00:00",
+        "received_automatically": true,
+        "seconds_from_save_click_to_observed": 0.109,
+        "observed_at_utc": "2026-12-26T12:31:54.818217+00:00"
+      },
+      "sn_to_a": {
+        "marker": "SN-WRITE-20261226-1",
+        "save_confirmed_at_utc": "2026-12-26T12:31:55.045038+00:00",
+        "received_automatically": true,
+        "seconds_from_save_click_to_observed": 0.142,
+        "observed_at_utc": "2026-12-26T12:31:55.045840+00:00"
+      }
+    }
+  },
+  "recovery": {
+    "fault_method": "close active browser-to-SN TCP connections and refuse new connections for about 30 seconds",
+    "ood_network_and_shared_rtcp_tunnel_disconnected": false,
+    "offline_at_utc": "2026-12-26T12:26:50.054471+00:00",
+    "online_at_utc": "2026-12-26T12:27:20.440073+00:00",
+    "outage_seconds_from_control_acknowledgements": 30.386,
+    "active_tcp_connections_aborted": 2,
+    "http_failed_and_existing_websocket_closed": true,
+    "other_profile_saved_marker_during_outage": {
+      "saved_at_utc": "2026-12-26T12:26:50.364581+00:00",
+      "marker": "SN-OFFLINE-20261226-2",
+      "official_ui_returned_saved_item": true
+    },
+    "marker_absent_while_disconnected": true,
+    "new_websocket_101_at_utc": "2026-12-26T12:30:08.305207+00:00",
+    "seconds_from_online_to_websocket_101": 167.865,
+    "catch_up_sync_200_at_utc": "2026-12-26T12:30:08.595199+00:00",
+    "seconds_from_online_to_catch_up_sync_200": 168.155,
+    "updated_note_seen_without_reload_or_manual_sync": true,
+    "updated_note_checked_at_utc": "2026-12-26T12:31:21.659562+00:00",
+    "ui_observation_delay_is_upper_bound_seconds": 241.219,
+    "exact_time_of_dom_update_measured": false,
+    "served_client_random_reconnect_delay_ms": {
+      "minimum": 120000,
+      "maximum": 300000
+    },
+    "served_main_js_sha256": "f06ba17735159451eddf92c680caafb98e4e3061a6ac0b0b8a60d5372fa0a342",
+    "served_client_sync_on_connected_calls_full_sync": true,
+    "last_inbound_frame_at_utc": "2026-12-26T12:36:23.373678+00:00",
+    "reconnected_session_observed_seconds": 375.068,
+    "unexpected_websocket_close_before_cleanup": false,
+    "valid_30_second_cycles": 1
+  },
+  "attachments": {
+    "before_outage": [
+      {
+        "fixture": "vw-lab-attachment-20261226.txt",
+        "bytes": 165,
+        "sha256": "7484de244165412b176e8172f06e61fa3a6e62045986ebbd092a9a5e7ea63e42",
+        "matches_original": true
+      },
+      {
+        "fixture": "vw-sn-attachment-20261226.txt",
+        "bytes": 111,
+        "sha256": "b612bf5bbdc736eaba5003980142678fa530b56c8ca516ffb03e2c2417a1df3e",
+        "matches_original": true
+      }
+    ],
+    "after_recovery": [
+      {
+        "fixture": "vw-lab-attachment-20261226.txt",
+        "bytes": 165,
+        "sha256": "7484de244165412b176e8172f06e61fa3a6e62045986ebbd092a9a5e7ea63e42",
+        "matches_original": true
+      },
+      {
+        "fixture": "vw-sn-attachment-20261226.txt",
+        "bytes": 111,
+        "sha256": "b612bf5bbdc736eaba5003980142678fa530b56c8ca516ffb03e2c2417a1df3e",
+        "matches_original": true
+      }
+    ],
+    "uploaded_new_fixture_through_sn": true,
+    "downloaded_both_fixtures_through_sn_before_and_after_outage": true,
+    "temporary_new_fixture_removed": true,
+    "original_attachment_preserved": true
+  },
+  "final_state": {
+    "container_running_and_healthy": true,
+    "same_app_container": true,
+    "all_three_apps_started_before_experiment_and_still_running": true,
+    "counts": {
+      "users": 1,
+      "ciphers": 1,
+      "attachments": 1,
+      "sends": 0
+    },
+    "database_quick_check": "ok",
+    "signups_allowed": false,
+    "admin_configured": false,
+    "http_checks": [
+      {
+        "route": "pinned-sn",
+        "path": "/alive",
+        "status": 200,
+        "expected": 200
+      },
+      {
+        "route": "pinned-sn",
+        "path": "/api/sync",
+        "status": 401,
+        "expected": 401
+      },
+      {
+        "route": "pinned-sn",
+        "path": "/admin",
+        "status": 404,
+        "expected": 404
+      },
+      {
+        "route": "ood-direct",
+        "path": "/alive",
+        "status": 200,
+        "expected": 200
+      },
+      {
+        "route": "ood-direct",
+        "path": "/api/sync",
+        "status": 401,
+        "expected": 401
+      },
+      {
+        "route": "ood-direct",
+        "path": "/admin",
+        "status": 404,
+        "expected": 404
+      }
+    ],
+    "tls_verified": true,
+    "additional_online_backup": {
+      "started_at_utc": "2026-12-26T12:35:09.774157+00:00",
+      "completed_at_utc": "2026-12-26T12:35:09.794971+00:00",
+      "complete": true,
+      "integrity_check": "ok",
+      "counts": {
+        "users": 1,
+        "ciphers": 1,
+        "attachments": 1,
+        "sends": 0
+      },
+      "content_unchanged_during_capture": true,
+      "transferred_files": 3,
+      "transfer_hashes_match": true,
+      "new_browser_restore_repeated": false
+    },
+    "temporary_browser_observer_and_fault_proxy_stopped": true,
+    "temporary_ports_closed": [
+      19229,
+      19230
+    ]
+  },
+  "test_harness_corrections": [
+    "CDP offline blocked HTTP but left the existing WebSocket alive; this was rejected as a valid disconnection test.",
+    "A preliminary real TCP cut ended early because the save-toast assertion was wrong; the note was saved. This short attempt is not the acceptance cycle.",
+    "The 90-second observation ended before the served client minimum 120-second reconnect delay. Its original timeout report is retained; continued passive observation proved automatic recovery.",
+    "Attachment deletion closes its dialog; cleanup was verified by reopening and reading the item instead of repeating deletion."
+  ],
+  "platform_findings": [
+    "BKO-VW-010: relay path and request/session correlation diagnostics proposal, not a newly confirmed transport fault"
+  ],
+  "not_verified": [
+    "SN-to-OOD shared RTCP tunnel loss and redial",
+    "Long outage spanning one or more failed reconnect attempts",
+    "Hours-long or overnight stability",
+    "Browser sleep/resume or Wi-Fi/cellular handoff",
+    "Large attachment throughput or interrupted upload resume",
+    "Client IP and forwarded-header trust/rate-limit behavior",
+    "Extension autofill, mobile client, cellular network and mobile push"
+  ],
+  "platform_code_or_gateway_configuration_changed": false,
+  "new_runtime_dependencies_installed": false,
+  "new_github_issue_or_comment_created": false,
+  "git_commit_or_push_created": false,
+  "repository_checks": {
+    "files_checked": 8,
+    "json_parse": true,
+    "local_document_links": true,
+    "trailing_whitespace": true,
+    "credential_and_target_scan": true,
+    "report_internal_consistency": true,
+    "private_artifacts_ignored": true
+  }
+}

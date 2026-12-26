@@ -1,0 +1,5 @@
+Vaultwarden on BuckyOS product validation
+Date: 2026-12-26
+Marker: ATTACHMENT-ROUNDTRIP-20261226
+This file contains synthetic data only.
+中文附件恢复验证。

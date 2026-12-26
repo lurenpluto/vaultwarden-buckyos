@@ -1,0 +1,31 @@
+{
+  "timestamp_utc": "20261226T074837Z",
+  "scope": "standalone-loopback-container",
+  "image": "local/buckyos-vaultwarden:0.1.0-amd64",
+  "container": "buckyos-vaultwarden-lab-20261226t074837z-0ec3a4",
+  "data_directory": "runtime/20261226T074837Z-0ec3a4",
+  "checks": {
+    "ready": true,
+    "api_config": true,
+    "web_vault": true,
+    "unauthenticated_sync_401": true,
+    "apple_app_site_association": true
+  },
+  "passed": false,
+  "not_verified": [
+    "BuckyOS install",
+    "BuckyOS gateway",
+    "TLS",
+    "SN relay",
+    "real clients",
+    "vault account persistence",
+    "Windows"
+  ],
+  "image_id": "sha256:f7a0126bda4bdff520d2012289a77200f826d6da8baaf1deb70f4eb351cc4738",
+  "architecture": "amd64",
+  "loopback_port": 59973,
+  "server_version": "2026.6.0",
+  "error": "timed out",
+  "private_failure_log": "runtime/20261226T074837Z-0ec3a4/failure.log",
+  "container_removed": true
+}

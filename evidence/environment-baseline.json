@@ -1,0 +1,27 @@
+{
+  "checked_date": "2026-12-26",
+  "host": "development-host",
+  "platform": "linux/amd64",
+  "buckyos_source_commit": "a99e27235a4604507e87bcdb9cf94e9d27cdde4e",
+  "buckyos_source_version": "0.7.1",
+  "buckyos_runtime_check": {
+    "command": "uv run src/check.py",
+    "exit_code": 1,
+    "status": "Not Running",
+    "installed_root_present": false,
+    "node_daemon_running": false,
+    "activation_port_reachable": false
+  },
+  "docker": {
+    "server_version": "29.9.2",
+    "os": "linux",
+    "architecture": "x86_64",
+    "ordinary_user_socket_access": false,
+    "sudo_noninteractive_access": true,
+    "running_containers_before_experiment": 0
+  },
+  "deployment_target": null,
+  "buckyos_cli_ready": false,
+  "zone_install_performed": false,
+  "sn_verified": false
+}

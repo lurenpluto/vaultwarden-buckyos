@@ -1,0 +1,11 @@
+--- a/libs/common/src/platform/server-notifications/internal/signalr-connection.service.ts
++++ b/libs/common/src/platform/server-notifications/internal/signalr-connection.service.ts
+@@ -124,6 +124,8 @@
+ 
+         const randomTime = this.randomReconnectTime();
+         const timeoutHandler = this.timeoutManager.setTimeout(() => {
++          reconnectSubscription?.unsubscribe();
++          reconnectSubscription = null;
+           connection
+             .start()
+             .then(() => {

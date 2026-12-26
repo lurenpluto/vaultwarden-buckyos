@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "output_dir": "../dapp_dist",
+  "pikg_file": "vaultwarden-lab-0.1.1.pikg",
+  "sub_pkgs": {
+    "amd64_docker_image": {
+      "selector": {"os": "linux", "arch": "x86_64"},
+      "required": true,
+      "source": {"type": "docker-image", "image": "local/buckyos-vaultwarden:0.1.1-amd64"}
+    }
+  }
+}

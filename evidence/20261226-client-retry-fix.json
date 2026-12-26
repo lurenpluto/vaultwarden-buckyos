@@ -1,0 +1,159 @@
+{
+  "date": "2026-12-26",
+  "issue": "VW-CLIENT-001",
+  "status": "fixed-and-deployed",
+  "app_version": "0.1.1",
+  "upstream": {
+    "server_version": "1.38.0",
+    "web_vault_base_version": "2026.11.5",
+    "source_path": "libs/common/src/platform/server-notifications/internal/signalr-connection.service.ts",
+    "current_main_blob": "033e2b61d156942e621fc35540945220109656b9",
+    "source_map_source_sha256": "c93f9946e07bda156410490e425f5f9691458d35b3220bc6627e563687ed9886",
+    "original_bundle_sha256": "f06ba17735159451eddf92c680caafb98e4e3061a6ac0b0b8a60d5372fa0a342"
+  },
+  "fix": {
+    "source_patch": "patches/web-vault-signalr-retry.patch",
+    "added_source_lines": 2,
+    "timer_subscription_cleared_before_start": true,
+    "retry_delay_seconds": [
+      120,
+      300
+    ],
+    "authentication_backend_or_protocol_changed": false,
+    "artifact_adapter": "container/patch-web-vault-retry.sh",
+    "input_and_output_sha256_guarded": true,
+    "script_url_changed": true
+  },
+  "tests": {
+    "source_and_bundle_tests": 13,
+    "passed": 13,
+    "unmodified_failure_reproduced": true,
+    "four_consecutive_failures_then_success": true,
+    "initial_failure_retries": true,
+    "duplicate_close_guard": true,
+    "unsubscribe_pending_and_inflight": true,
+    "container_smoke": "20261226T144907Z-0741a9-container-smoke.json",
+    "pikg_doctor_build_pack_info": true,
+    "target_offline_package_check": true
+  },
+  "scope": {
+    "fault": "isolated same-binary RTCP relay and OOD, closing control and data TCP flows",
+    "real_public_sn_fault_injected": false,
+    "synthetic_account_only": true,
+    "gateway_binary_sha256": "5c8b1e10c11648a4db3e6b70ce2ea235fd7d491a9c627186612e423ccb5ec6eb",
+    "production_gateway_config_changed": false
+  },
+  "transport": {
+    "offline_at_utc": "2026-12-26T14:53:39.785008+00:00",
+    "online_at_utc": "2026-12-26T14:59:39.799196+00:00",
+    "offline_seconds": 360.014,
+    "connections_aborted": 4,
+    "outbound_tunnel_registered_at_utc": "2026-12-26T15:00:02.115000+00:00",
+    "seconds_online_to_tunnel_registration": 22.316,
+    "first_http_200_at_utc": "2026-12-26T15:00:03.971959+00:00",
+    "seconds_online_to_http_200": 24.173,
+    "offline_probe_pairs": 90,
+    "isolated_http_failed_all_samples": true,
+    "production_http_200_all_samples": true,
+    "keep_tunnel_failed_probes": 12,
+    "liveness_exhausted_cycles": 4
+  },
+  "client": {
+    "initial_ws_closed_at_utc": "2026-12-26T14:53:39.788112+00:00",
+    "first_retry_at_utc": "2026-12-26T14:57:47.545050+00:00",
+    "first_retry_failed_at_utc": "2026-12-26T14:58:17.550591+00:00",
+    "first_retry_failure": "WebSocket opening handshake timed out",
+    "second_retry_at_utc": "2026-12-26T15:02:22.817292+00:00",
+    "websocket_101_at_utc": "2026-12-26T15:02:22.824635+00:00",
+    "sync_200_at_utc": "2026-12-26T15:02:22.853186+00:00",
+    "offline_edit_visible_at_utc": "2026-12-26T15:02:22.901221+00:00",
+    "seconds_network_online_to_websocket_101": 163.025,
+    "seconds_network_online_to_sync_200": 163.054,
+    "seconds_http_recovery_to_sync_200": 138.881,
+    "seconds_failed_retry_to_next_retry": 245.267,
+    "manual_refresh": false,
+    "manual_sync": false,
+    "all_observations_visible_and_unlocked": true,
+    "old_markers_preserved": true
+  },
+  "after_recovery": {
+    "bidirectional_edits_passed": true,
+    "attachment": {
+      "bytes": 165,
+      "sha256": "7484de244165412b176e8172f06e61fa3a6e62045986ebbd092a9a5e7ea63e42",
+      "matches_original": true
+    },
+    "same_attachment_before_failure": true
+  },
+  "backup": {
+    "online_integrity_check": "ok",
+    "content_unchanged_during_capture": true,
+    "backup_file_count": 3,
+    "all_transferred_hashes_match": true,
+    "node_evidence_preserved": true,
+    "new_snapshot_browser_restore_repeated": false
+  },
+  "deployment": {
+    "at_utc": "2026-12-26T15:07:09.870278+00:00",
+    "version": "0.1.1",
+    "package_sha256": "ba47b5f9f5b0c4fbdb1be4bbcd9e7c4f17b1d4575d943a3be0d4e902d3e9b520",
+    "app_doc": "appdoc:1ab2bfed749e4953057271b35d5cfa7bb2c7accae1f65ea9568d37ec3fedb542",
+    "receipt_state": "running",
+    "container_recreated": true,
+    "healthy": true,
+    "image_id": "sha256:d605f1230e3f3ba9caf86ce0de0fbfa9e88309e042f899b667db4579bb4b4b08",
+    "script_sha256": "3448c77e56e276fa3275302d1284ce43ca76aa6a1e24b757cd1311a92be9854a",
+    "index_sha256": "db4d6289ef3a28b520a3f2f91e7c27c6879229e429e02ef1d4084d53732606f1",
+    "same_bytes_as_long_offline_regression": true,
+    "durable_package_upgrade": true,
+    "other_apps_unchanged": true,
+    "production_gateway_unchanged": true,
+    "data_integrity_ok": true,
+    "data_counts": {
+      "users": 1,
+      "ciphers": 1,
+      "attachments": 1,
+      "sends": 0
+    },
+    "signups_disabled": true,
+    "no_admin_token": true,
+    "direct_and_public_probes_pass": true,
+    "image_manually_preloaded_for_existing_BKO_VW_008": true,
+    "old_container_still_exists": false
+  },
+  "post_upgrade_browser": {
+    "at_utc": "2026-12-26T15:06:19.994777+00:00",
+    "fresh_profile_login": true,
+    "secure_context": true,
+    "all_five_markers_present": true,
+    "loaded_script": "/app/main.vw-client-001.3448c77e56e276fa3.js",
+    "script_sha256": "3448c77e56e276fa3275302d1284ce43ca76aa6a1e24b757cd1311a92be9854a",
+    "attachment": {
+      "bytes": 165,
+      "sha256": "7484de244165412b176e8172f06e61fa3a6e62045986ebbd092a9a5e7ea63e42",
+      "matches_original": true
+    },
+    "credentials_logged": false,
+    "authenticated_sync_200": true,
+    "websocket_101": true,
+    "all_http_responses_from_configured_sn": true
+  },
+  "cleanup": {
+    "isolated_node_processes_remaining": [],
+    "isolated_node_ports_remaining": [],
+    "local_processes_remaining": [],
+    "local_ports_remaining": [],
+    "final_browser": {
+      "chrome_stopped": true,
+      "observer_stopped": true
+    }
+  },
+  "limitations": [
+    "Only six-minute isolated RTCP outage; no public SN restart, failover, hours-long offline, sleep or network switching",
+    "No browser extension/mobile auto-fill coverage",
+    "Existing BKO-VW-008 still needs image preload; cold automatic install not passed",
+    "Version-specific compiled artifact adapter; prefer normal upstream source build for future releases"
+  ],
+  "github_issue_or_pr_created": false,
+  "git_commit_or_push": false
+}

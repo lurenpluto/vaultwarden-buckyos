@@ -1,0 +1,153 @@
+# BuckyOS 平台问题与改进建议
+
+证据等级：源码确认、容器实测、Zone 实测、公网/SN 实测。未验证的猜测不写成缺陷。每条记录必须保存复现入口、基线、实际/期望、临时处理及平台建议；修复后追加回归结果，不删除原始现象。
+
+2026-12-26 已完成 [Issue 分流与提交](issue-triage.md)：#955/#956/#957 为 3 个 Bug，#958 为容器实例配置议题；已向 #769/#806 补充证据并回读。Cookbook 源目录 main 已提交 `b6015c1`，154 项离线测试通过，尚未推送。后续产品实验已通过独立数据恢复，并补到 Zone 重建遗留空匿名卷的证据；尚未新增 issue。
+
+| ID | 主题 | 当前证据 | 对本阶段的影响 |
+| --- | --- | --- | --- |
+| BKO-VW-001 | 普通 native 二进制 App 缺少完整执行契约 | 源码确认 | 容器路线可继续；后续 Windows 无容器阶段处理 |
+| BKO-VW-002 | 应用域名的 `/.well-known/*` 被系统接管 | 容器 200、节点与 SN 入口 404 已复现 | 影响应用完整路由及客户端关联能力 |
+| BKO-VW-003 | 第三方客户端与 BuckyOS 网关登录的边界 | Zone/SN 未认证 401、跨网络双端 Web Vault 认证与同步已实测；扩展/手机待验证 | 应用入口允许 guest，Vaultwarden 自行认证 |
+| BKO-VW-004 | 第三方服务配置缺少统一的结构化输入 | 当前文档/代码边界确认 | DOMAIN 等配置需选定可复现的传递方式 |
+| BKO-VW-005 | 有状态单实例的数据位置与升级恢复 | Zone 重建保留、独立内容恢复通过 | 升级、卸载、跨节点迁移及自动备份仍待验证 |
+| BKO-VW-006 | 上游镜像声明的匿名卷可能在重建后遗留 | 本地和 Zone 重建遗留均已复现 | 需要明确第三方镜像卷声明的管理策略 |
+| BKO-VW-007 | Cookbook 隐藏明确的登录错误 | 真实错误、合成 SDK 与终端测试 | 提示已修复；账号本身未修改 |
+| BKO-VW-008 | Docker 29 嵌套 OCI index 的加载与身份判断 | Zone 启动失败，源码对应，预载原镜像后恢复 | 自动首装被阻断，当前有人工预载步骤 |
+| BKO-VW-009 | Host 显式默认端口无法匹配应用 | 节点与 SN 入口实测 | 默认浏览器格式可用，显式 :443 返回 403 |
+| BKO-VW-010 | SN 路径、会话归属与隔离演练 | 认证业务及隔离 RTCP 自动重建实测 | 补充诊断/演练建议；本轮未确认新平台转发故障 |
+
+## BKO-VW-001：通用 native 托管
+
+- 基线：BuckyOS `a99e27235`。
+- 现状：`AppRunMode::Native` 的普通应用路径要求 script 包；`HostScript` 启动容器。Lite 自有 Deno 脚本不开放 subprocess 权限。
+- 期望：owner 安装受信任的二进制服务时，明确入口、参数、OS 账户、目录、端口和升级语义。
+- 本阶段选择：容器；不是绕过产品准入限制。
+- 建议：复用 `native_app.rs`；在进入实现前确定可信服务与不可信插件的隔离边界。
+- 验收：Windows 无 WSL 的安装、重启恢复、进程树清理、数据保留与升级。当前均未执行。
+
+## BKO-VW-002：应用完整域名路由
+
+- 源码入口：`buckyos/src/rootfs/etc/boot_gateway.yaml::get_service_info_from_req`。
+- 实际：`/.well-known/*` 被转给 system-config，不受当前 Host 已选中应用的影响。
+- 上游对应：`vaultwarden/src/api/web.rs` 的 `/.well-known/apple-app-site-association`。
+- 复现：分别访问容器直连和应用域名的同一路径，检查 HTTP 状态、Content-Type、JSON 的 `webcredentials.apps`；保留两份响应。
+- 期望：第三方独立应用域名下，该路由到达 Vaultwarden，同时系统自身域名的发现接口仍正常。
+- 临时处理：尚未修改任何网关配置。
+- 容器对照：2026-12-26 本地镜像返回 200 和有效 `webcredentials` JSON，见 evidence/20261226T074913Z-b08f70-container-smoke.json。尚未做 Zone 侧对照。
+- 建议：owner 可声明第三方应用域名的路径归属，精确区分系统发现接口和应用接口；避免应用直接覆盖整份网关配置。
+- 2026-12-26 Zone 实测：容器 /apple association 返回 200，有 webcredentials；相同请求经节点网关、默认公网、固定 SN IPv4 均返回 404。完整路径为 `/.well-known/apple-app-site-association`。普通 Web/API 正常，尚未修改网关规则。
+- 回归范围：Vaultwarden 路径、Zone DID 解析、SSO、现有 App SDK 路由。
+
+## BKO-VW-003：应用自行认证
+
+- 2026-12-26 后续：第二台真实电脑从其他网络通过公网 Web Vault 登录、读取和编辑，第一端刷新前后均读到修改，OOD 数据库更新时间一致。证明当前 public/guest 入口可承载应用自己的真实网页认证与同步；不把它外推为扩展/手机兼容或本次会话已固定走 SN。
+
+- 源码：`system_config_agent.rs::app_guest_allowed`、`boot_gateway.yaml::check_oauth`。
+- 已有能力：访问范围的 guest Allow 可让无 BuckyOS Cookie 的请求到达应用。AppDoc 的 `allow_guest` 是初始设置，升级不会自动覆盖运行期策略。
+- 期望：未认证 `/api/sync` 返回 Vaultwarden 的 401，而不是重定向到 BuckyOS 登录页面；合法客户端 Token 原样到达应用。
+- 分类：集成配置约束，不预先定性为平台缺陷。
+- 建议：安装/入口界面明确“由应用认证”的含义，避免把“入口允许访客”误读成业务数据公开。
+
+## BKO-VW-004：服务配置输入
+
+- 当前依据：`sdk/zh_CN/app-port-existing.md` 的环境变量章节及 AppLoader。
+- 当前可用：镜像 ENV、入口脚本、`container_param` 的 `-e`。文档明确 `bash_envs`、`start_param` 目前不作为容器参数执行。
+- 本实验需要：最终 `DOMAIN`、实验注册策略；管理令牌等敏感项不写入镜像或共享配置。
+- 2026-12-26 核对：App 安装器直接复制 AppDoc 的 `service_config_tips.container_param`；Cookbook 的 `serviceConfig` 是验包断言，不是安装参数注入。当前选择生成含非敏感 `-e DOMAIN=https://...` 的目标专用私有包；通过离线校验，尚未实测安装风险确认和容器实际环境。
+- 代价：同一应用迁移到另一个域名需要不同包内容；不适合作为最终的多用户发布方式。后续优先研究实例配置读取或正式配置输入，不把私有包方式当作平台通用能力。
+- Zone 实测补充：容器中的 DOMAIN 与实际分配的 HTTPS 域名一致，ROCKET_PORT=8080，SIGNUPS_ALLOWED=false；guest/public 路由下 /api/sync 原样返回 Vaultwarden 401，无 BuckyOS 登录重定向。
+- 建议：以后提供带敏感性、默认值、校验和变更/重启语义的配置声明。是否新增协议字段留待实验后决定。
+
+## BKO-VW-005：数据与升级
+
+- 2026-12-26 后续产品实测：1 个测试账号、1 个条目和1 个附件经公网 Web Vault 写入；停止实验容器后约 5.26 秒自动重建，新登录、字段和附件均保留。在线备份恢复到独立目录，全新浏览器能用原主密码登录并下载原附件，摘要一致。见 [产品验收记录](product-validation.md)。没有发现数据丢失；下面原有待验证项中的升级、卸载与跨节点部分仍未完成。
+- 能力建议收敛：明确应用私有数据与 managed RDB 的备份边界；提供应用感知的备份/恢复入口，记录数据路径、镜像版本、快照时间和最近一次恢复结果；明确单写实例节点放置和跨 OOD 恢复切换。此次私有 SQLite 备份由实验脚本执行，不能宣称平台已有统一自动备份能力。
+
+- 待验证：容器重建是否继续使用原数据；应用升级后配置是否保留；`single` 实例是否可能被重新调度到没有数据的节点；卸载保留是否可恢复。
+- 本地验证只覆盖适配后的数据目录和 SQLite 初始化状态，不代表 BuckyOS 的调度与卸载流程已通过。
+- 2026-12-26：本地停止、删除、重建容器后可以重新打开同一数据库；quick_check=ok。实际密码库条目与附件尚未创建。
+- 建议：为本地持久数据明确节点放置规则；区分包回滚和数据回滚。Vaultwarden 数据升级由上游处理，不接入 BuckyOS managed RDB 冒充兼容性。
+- 最终验收：测试账号、虚构条目和附件在重建/升级/恢复后仍可访问；备份包含数据库、附件和必要配置。
+
+## 环境事项
+
+本机没有 BuckyOS Zone、Docker socket 需要 sudo、uv 首次运行需要更新现有开发环境，均属于本次环境准备记录，不作为上述平台缺陷。
+
+## BKO-VW-006：上游镜像隐式卷
+
+- 2026-12-26 Zone 新证据：11:45 UTC 停止该实验容器后，BuckyOS 自动重建。旧 /data 匿名卷仍存在、0 个引用容器、目录为空。此项从源码/本地风险升级为真实 Zone 复现。证据保存后再次核对为空且无引用，仅删除该实验旧卷；新实例卷和数据 bind 保留。尚未验证卸载 retain/delete，不外推到所有卷都可删除。机器结果见 evidence/20261226-product-validation.json。
+
+- 日期/基线：2026-12-26，Docker 29.9.2，Vaultwarden 1.38.0，BuckyOS a99e27235。
+- 复现：镜像的 `Config.Volumes` 包含 `/data`；实验把 DATA_FOLDER 改为 bind mount 的 `/buckyos-data`，但 Docker 仍为 `/data` 分配匿名卷。执行 `docker rm -f` 后匿名卷保留。
+- 实测：最初两轮共创建三个空匿名卷，创建时间分别为 15:48:37、15:49:13、15:49:14，与实验容器对应；先逐个核对为空，再按明确卷 ID 删除，没有运行 volume prune。
+- 平台对应：`app_loader.rs::remove_current_docker_container` 使用 `docker rm -f`；卸载路径同样如此，数据删除分支另删已知 App 实例命名卷。没有看到对镜像隐式匿名卷的记录/回收。尚未在真实 Zone 运行该复现，不把源码对应写成线上故障。
+- 影响：重复启动/升级可能积累不被应用生命周期记录的卷。如果第三方程序仍向隐式卷写数据，还可能产生“应用目录以外的数据”问题。
+- 本实验处理：脚本只对自己创建的临时容器使用 `docker rm -v`，记录匿名卷 ID 并确认删除，bind mount 中的测试状态保留。最终报告：`evidence/20261226T075118Z-a2278b-container-smoke.json`。
+- 平台建议：安装前检查镜像声明的 VOLUME，让每项明确映射到受管数据/缓存/临时目录，或记录实例实际创建的卷并纳入保留/删除策略。不要未经数据分类就全局加 `-v`，以免删除用户原本依赖的状态。
+- 验收：真实 Zone 上多次重建不产生无归属卷；卸载 retain/delete 与数据目录、声明卷的行为一致。
+- Zone 实测补充：BuckyOS 创建的 Vaultwarden 容器确实另有 /data 匿名卷，而业务数据位于 BUCKYOS_DATA_DIR 的 bind mount。尚未执行该实例的删除/重建，不能将本机遗留复现写成 Zone 已遗留。
+
+## BKO-VW-007：登录错误可观测性
+
+- 两次首次登录由 verify-hub 明确拒绝 Invalid password；用户随后确认最初口令输入有误并成功重试。这不是应用配置错误，也没有发现认证算法缺陷。
+- Cookbook cli.mjs 只显示 DeliveryError，SDK RPCError 被统一写成“未完成，请核对文件、CLI、SDK 与目标服务”，使用户误以为包或环境配置出错。
+- 修复：只把已知的 RPCError `RPC call error: Invalid password` 映射为明确的 BuckyOS owner 登录密码提示，其他任意服务端错误仍不直接回显。最初变更在 Cookbook 的 codex/pikg-auth-errors 工作树，补丁见 patches/cookbook-auth-error.patch；已同步节点实验目录，原文件保留在 private/。随后按用户授权在原源目录 main 提交 b6015c1，重跑 154 项离线测试通过，未推送。
+- 验证：32 项 PIKG 回归、154 项 Cookbook 离线测试通过。真实分发 SDK 0.7.233 配合模拟传输验证普通登录/注销、nonce、目标、180 秒二次确认和错误映射；没有使用真实口令。PTY 合成测试覆盖 ASCII、中文、粘贴、长输入及 stdout 管道，输入一致且未回显。
+
+## BKO-VW-008：嵌套 OCI index 与镜像 ID
+
+- 基线：生成端 Docker 29.9.2；OOD Docker 29.1.3，containerd snapshotter；CLI/SDK 0.7.233；平台源代码 a99e27235 和实际日志均命中同一路径。
+- 现象：PIKG 内容校验通过，控制面板安装任务完成并生成路由；node-daemon 部署循环报 `docker image layout ... missing field config`，没有运行实例。安装任务完成不能等同应用 ready。
+- 归档结构：Docker manifest.json 指向 config 摘要 5284593f…；index.json 指向 f7a0126b… 的 OCI index，下一层包含 linux/amd64 image manifest 和 attestation manifest。Docker inspect 的镜像 ID 是 f7a0126b…，不是 config 摘要。
+- 源码：app_loader.rs::inspect_docker_image_layout 将 index.manifests[0] 的 blob 直接按 OciImageManifest 读取，未处理嵌套 index；prepare_docker_image 随后只接受 expected_digest == layout.config_digest。后一个限制是源码确认，本次首先被前一个错误阻断，不能写成两次线上错误。
+- 临时处理：对原 PIKG 子包核对 SHA-256，直接用 Docker load 导入；image inspect 确认 ID 与原 AppDoc 完全相同，再恢复原镜像标签。没有重打包、修改包缓存、直接 docker run 或重启 node-daemon。下一轮 reconciler 自动创建了健康容器。原有两个应用持续运行。
+- 建议：基于归档的 config 身份解析 OCI descriptor/index 的关联链，正确区分 image index、manifest、config；支持构建证明，不把证明误当作第二个可运行镜像。加载后再按实际 Docker 身份核对。保持既有 Docker archive 格式可读，设置递归/循环边界。
+- 回归：经典 Docker archive、单 manifest OCI、嵌套 index + attestation、无标签导出、错 config、错摘要、缺 blob 和循环 index；新节点冷安装和升级均需真实验证。当前未修改或部署平台加载器。
+
+## BKO-VW-009：默认端口的 Host 处理
+
+- 复现：HTTPS WebSocket 的 Host 为 `app.zone` 时返回 101 并完成 SignalR 握手；只改为 `app.zone:443` 即返回 403。无 query、token query、access_token query 均有同样差异；使用的值都是虚构匿名连接标识。
+- 定位：网关模板按 REQ.host 精确匹配 Zone 后缀，显式端口未归一化。容器直连正常；不是已经证实的 WebSocket 转发缺失，也不是查询参数被网关当成登录凭据。
+- 实验探针调整为浏览器通常采用的默认端口省略格式；节点和固定 SN IPv4 的 WebSocket 101 + messagepack SignalR 均通过。显式端口反例单独保留。
+- 建议：解析并校验 HTTP authority 后区分 hostname 与 port，覆盖 Host 和 HTTP/2 :authority 的默认端口、非默认端口、大小写、尾点与异常输入。未调整现场网关配置。
+
+
+## BKO-VW-010：SN 路径与会话关联诊断
+
+- 基线：2026-12-26，OOD 运行 BuckyOS 0.7.1 build `a8b04f04c17c7b966fdadc5113c0bf2685887cb4:linux:x86_64`；Vaultwarden 1.38.0 / Web Vault 2026.11.5。详细过程及机器结果见 [SN 验收记录](sn-reconnect-validation.md)。
+- 实测成功：浏览器固定 SN IPv4 后完成真实登录、条目写入、认证 WebSocket 和附件往返；唯一探针在 OOD 日志匹配，gateway 持有到配置 SN 的 RTCP socket。约 30 秒客户端断连后自动重连并补同步。未确认新的 SN 转发故障。
+- 当前诊断成本：默认公网连接可能选择 IPv6；单看域名成功或 relay_sn 配置不足以确认路径。本轮组合浏览器远端地址、代理上游 socket、唯一探针、OOD INFO 日志与进程 socket 才完成证据链；未取得 SN 服务端日志或请求到 RTCP stream 的统一关联 ID。这里记录本次可获得证据的边界，不宣称现有内部连接管理接口完全没有相关能力。
+- 建议：优先复用 gateway 连接管理与现有日志，提供应用级诊断视图/命令，展示实际 direct/SN 路径、选定 relay、连接状态、最近连接/断开时间及原因。HTTP 请求与中继会话可使用脱敏关联 ID，补充状态码、耗时和可选的重试状态；不记录认证令牌、Cookie、正文或敏感查询参数。
+- 验收建议：同一应用的直连、固定 SN、重连三组结果可分辨；能够把一次请求与相关中继连接关联，断开后可以说明是传输失败、客户端尚未重试还是业务认证失败。版本和证据可导出，默认脱敏。
+- 边界：OOD 相关请求的日志来源是 loopback、XFF 为空，尚未验证应用收到的可信客户端 IP 及限流行为，继续保留 V2-04，不据此直接提限流 Bug。
+- 分类/处理：平台可观测性改进建议，待核对现有诊断入口后再决定是否提 issue；本轮没有改平台实现、网关配置或新建 GitHub issue。
+
+## 本轮客户端行为与实验方法记录
+
+已部署 Web Vault 在通知连接关闭后随机等 2～5 分钟才重连，连接成功后补偿同步；实际网络恢复后约 168 秒成功。90 秒观察窗口不足不能记为平台不可恢复。该行为归属应用客户端，后续适配可显示最近同步时间和重试状态。它与 BKO-VW-010 的平台诊断建议分开跟踪。
+
+CDP offline 没有切断既有 WebSocket，首次成功提示文字断言也与实际页面不符；两次均属于实验工具问题。修正后只计入一次真实 30 秒 TCP 断连验收。当前没有做 OOD 共享 SN 隧道故障注入或长时稳定性结论。
+
+## 后续隔离 RTCP 实验与客户端问题
+
+隔离的同版本 RTCP 两端通过 30 秒和 6 分钟断连后的自动重建；六分钟轮恢复链路后约 22.2 秒 HTTPS 可用。但当前 Web Vault 第一次重连超时后没有继续重试，平台恢复后再观察 351.531 秒仍未补同步；手动刷新后数据、双向更新和原附件正常。真实公网 SN 共享隧道未中断。详见 [RTCP 隔离实验](rtcp-recovery-validation.md)。
+
+BKO-VW-010 新证据：现场连接列表可显示两端地址、协议和速率，但本轮未找到按应用归属安全断开共享 RTCP 控制连接的入口。实验需自建独立网络空间、合成 ZoneLocker 和命名设备，保留默认认证策略。建议维护可复用的版本配套演练夹具，并把平台隧道重建与应用 WebSocket 重连分别显示；不要为单应用演练直接中断共享控制连接。
+
+**VW-CLIENT-001（应用客户端，非平台 Bug；已修复并部署）**：真实源码、编译脚本和上游当前 main 均确认计时器触发后未清理订阅，失败分支被“已有计时器”判断挡住。两行补丁、13 项回归通过；六分钟离线时首次重连超时，之后自行再次连接并补同步，无刷新。0.1.1 正式升级及新浏览器登录、原条目与附件保留通过。详见 [修复验收](client-retry-fix.md)。没有新建 GitHub issue。
+
+## 2026-12-26 修复后的平台结论
+
+- BKO-VW-005：新增 0.1.0 → 0.1.1 正式升级证据。owner 经正式 PIKG 入口认证，只有实验应用重建，原数据路径、唯一账号/条目/附件保留。失败回滚、卸载保留和跨 OOD 切换仍未验证。
+- BKO-VW-008：本轮仍提前用 Docker 预载原包镜像，升级通过不能消除自动装载缺陷，也不算冷安装通过。
+- BKO-VW-010：第二轮六分钟隔离 RTCP 自动恢复通过；90 组离线对照中正式服务均正常。平台 HTTP 恢复后网页又等待约 139 秒才自动同步，来自保留的客户端随机重试。诊断应分别显示传输恢复和应用重连状态。
+- SDK 可为主动接入的应用提供连接状态与重试辅助；第三方网页必须自行消费这类能力。既有 Desktop Agent Browser 通道只服务自己的协议，不能直接替换 Web Vault 的 SignalR 逻辑。网关自动重放写请求或强制刷新页面不作为本问题的修复。
+
+本轮没有修改平台实现、共享类型、协议或持久格式，也未新增平台 issue。
+
+## 上游反馈与实验仓库归档
+
+VW-CLIENT-001 的复现、最小源码补丁和修复回归已用英文提交 [Vaultwarden #8154](https://github.com/dani-garcia/vaultwarden/issues/8154)，并回读核对。此项属于第三方客户端；没有把它另报为 BuckyOS 转发缺陷。
+
+BKO-VW-001～010、已有 #955～#958 与 #769/#806 的关联记录继续保留。0.1.1 正式升级已通过，镜像预载绕行、匿名卷、实例配置、路由、诊断和跨 OOD 生命周期建议保持原有证据边界。本轮只提交第三方客户端 issue，没有新建或修改平台 issue。

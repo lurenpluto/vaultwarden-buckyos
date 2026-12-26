@@ -1,0 +1,68 @@
+{
+  "checked_at_utc": "2026-12-26T11:59:42.722184+00:00",
+  "scope": "two-physical-computers-web-vault-cross-network",
+  "device_b": {
+    "login_and_edit": "user-confirmed",
+    "network": "different-network-public-access-user-confirmed",
+    "client": "Web Vault in a computer browser",
+    "browser_version": "not-recorded"
+  },
+  "before_manual_refresh": {
+    "a_marker": true,
+    "b_marker": true,
+    "username_unchanged": true,
+    "attachment_visible": true,
+    "last_edited_local": "2026-12-26 19:53:33 Asia/Shanghai"
+  },
+  "after_reload_and_unlock": {
+    "a_marker": true,
+    "b_marker": true,
+    "username_unchanged": true,
+    "attachment_visible": true,
+    "last_edited": "Dec 26, 2026, 7:53:33 PM"
+  },
+  "ood_database": {
+    "item_created_at_utc": "2026-12-26 11:30:05.726163518",
+    "item_updated_at_utc": "2026-12-26 11:53:33.921051434",
+    "users": 1,
+    "ciphers": 1,
+    "attachments": 1
+  },
+  "web_bidirectional_sync": "passed",
+  "automatic_update_observed": true,
+  "automatic_update_latency": "not-measured",
+  "websocket_transport_correlation": "not-recorded",
+  "extension_autofill": "deferred-by-user",
+  "desktop_iframe": "deferred-by-user",
+  "sn_relay_for_this_client_session": "not-proven",
+  "service_restarted_this_round": false,
+  "vault_item_modified_by_assistant_this_round": false,
+  "new_snapshot": {
+    "started_at_utc": "2026-12-26T11:57:27.634002+00:00",
+    "completed_at_utc": "2026-12-26T11:57:27.674039+00:00",
+    "counts": {
+      "users": 1,
+      "ciphers": 1,
+      "attachments": 1,
+      "sends": 0
+    },
+    "integrity_check": "ok",
+    "content_unchanged_during_capture": true,
+    "name": "snapshot-20261226-two-device",
+    "files_transferred_and_verified": 3,
+    "item_updated_at_utc": "2026-12-26 11:53:33.921051434",
+    "matches_server_item_timestamp": true,
+    "browser_restore_of_this_snapshot": "not-repeated",
+    "previous_restore_verified_snapshot_retained": true
+  },
+  "github_issue_readback": {
+    "checked_date": "2026-12-26",
+    "states": {
+      "955": "open",
+      "956": "open",
+      "957": "open",
+      "958": "open"
+    },
+    "mutated": false
+  }
+}

@@ -1,0 +1,223 @@
+{
+  "date": "2026-12-26",
+  "result": "platform-transport-passed-client-automatic-recovery-failed",
+  "scope": {
+    "same_existing_ood_and_app": true,
+    "synthetic_data_only": true,
+    "isolated_network_namespace": true,
+    "two_experimental_gateway_actors": true,
+    "same_binary_as_production": true,
+    "public_sn_fault_injected": false,
+    "production_shared_tunnel_fault_injected": false,
+    "synthetic_zone_locker_fixture": true,
+    "authentication_policy_relaxed": false,
+    "fault_model": "close existing RTCP control and data TCP streams; reject new connections; restore forwarding",
+    "two_profiles_on_same_development_machine": true,
+    "new_physical_second_device_test": false
+  },
+  "versions": {
+    "buckyos": "0.7.1",
+    "gateway_reported": "0.7.1+build261221.main.d8b7684fc705",
+    "gateway_binary_sha256": "5c8b1e10c11648a4db3e6b70ce2ea235fd7d491a9c627186612e423ccb5ec6eb",
+    "vaultwarden": "1.38.0",
+    "web_vault": "2026.11.5",
+    "chromium": "147.0.7727.15",
+    "served_main_js_sha256": "f06ba17735159451eddf92c680caafb98e4e3061a6ac0b0b8a60d5372fa0a342"
+  },
+  "platform_transport": {
+    "short": {
+      "offline_at_utc": "2026-12-26T13:18:48.779335+00:00",
+      "online_at_utc": "2026-12-26T13:19:18.824266+00:00",
+      "offline_seconds": 30.045,
+      "connections_aborted": 4,
+      "outbound_tunnel_registered_at_utc": "2026-12-26T13:19:43.620000+00:00",
+      "seconds_online_to_tunnel_registration": 24.796,
+      "first_http_200_at_utc": "2026-12-26T13:19:44.983390+00:00",
+      "seconds_online_to_http_200": 26.159,
+      "offline_probe_pairs": 8,
+      "isolated_http_failed_all_samples": true,
+      "production_http_200_all_samples": true,
+      "keep_tunnel_failed_probes": 1,
+      "liveness_exhausted_cycles": 0
+    },
+    "long": {
+      "offline_at_utc": "2026-12-26T13:20:51.814125+00:00",
+      "online_at_utc": "2026-12-26T13:26:51.874191+00:00",
+      "offline_seconds": 360.06,
+      "connections_aborted": 3,
+      "outbound_tunnel_registered_at_utc": "2026-12-26T13:27:13.669000+00:00",
+      "seconds_online_to_tunnel_registration": 21.795,
+      "first_http_200_at_utc": "2026-12-26T13:27:14.026005+00:00",
+      "seconds_online_to_http_200": 22.152,
+      "offline_probe_pairs": 90,
+      "isolated_http_failed_all_samples": true,
+      "production_http_200_all_samples": true,
+      "keep_tunnel_failed_probes": 12,
+      "liveness_exhausted_cycles": 4
+    }
+  },
+  "client": {
+    "result": "no automatic reconnect or catch-up sync in bounded observation after one failed retry",
+    "offline_edit_marker": "RTCP-LONG-OFFLINE-20261226-1",
+    "passive_cutoff_at_utc": "2026-12-26T13:33:05.556910+00:00",
+    "seconds_observed_after_platform_http_recovery": 351.531,
+    "visible_and_unlocked": true,
+    "manual_reload_or_sync_during_observation": false,
+    "missed_edit_received_at_cutoff": false,
+    "sync_response_count": 0,
+    "websocket_events": [
+      {
+        "time_utc": "2026-12-26T13:20:51.817058+00:00",
+        "kind": "ws-closed",
+        "path": "/notifications/hub"
+      },
+      {
+        "time_utc": "2026-12-26T13:22:59.243942+00:00",
+        "kind": "ws-created",
+        "path": "/notifications/hub"
+      },
+      {
+        "time_utc": "2026-12-26T13:23:29.271022+00:00",
+        "kind": "ws-error",
+        "path": "/notifications/hub",
+        "error": "WebSocket opening handshake timed out"
+      },
+      {
+        "time_utc": "2026-12-26T13:23:29.271960+00:00",
+        "kind": "ws-closed",
+        "path": "/notifications/hub"
+      }
+    ],
+    "manual_recovery_control": {
+      "started_at_utc": "2026-12-26T13:33:11.577385+00:00",
+      "manual_reload": true,
+      "purpose": "recovery control after completed failed passive observation",
+      "missed_marker_visible_at_utc": "2026-12-26T13:33:14.292148+00:00",
+      "missed_marker_recovered": true,
+      "updates": [
+        {
+          "marker": "RTCP-POST-RECOVERY-ISOLATED-20261226-1",
+          "confirmed_at_utc": "2026-12-26T13:33:14.571322+00:00",
+          "direction": "isolated_to_control",
+          "received_automatically": true,
+          "seconds_from_save_to_readback": 0.279
+        },
+        {
+          "marker": "RTCP-POST-RECOVERY-CONTROL-20261226-1",
+          "confirmed_at_utc": "2026-12-26T13:33:14.859042+00:00",
+          "direction": "control_to_isolated",
+          "received_automatically": true,
+          "seconds_from_save_to_readback": 0.287
+        }
+      ],
+      "attachment": {
+        "bytes": 165,
+        "sha256": "7484de244165412b176e8172f06e61fa3a6e62045986ebbd092a9a5e7ea63e42",
+        "matches_original": true
+      },
+      "original_a_b_preserved_both_ends": true,
+      "completed_at_utc": "2026-12-26T13:33:15.066686+00:00",
+      "passed": true,
+      "websocket_101_after_manual_reload": true,
+      "sync_200_after_manual_reload": true
+    }
+  },
+  "attachment": {
+    "before_long_outage": {
+      "bytes": 165,
+      "sha256": "7484de244165412b176e8172f06e61fa3a6e62045986ebbd092a9a5e7ea63e42",
+      "matches_original": true
+    },
+    "after_manual_client_recovery": {
+      "bytes": 165,
+      "sha256": "7484de244165412b176e8172f06e61fa3a6e62045986ebbd092a9a5e7ea63e42",
+      "matches_original": true
+    },
+    "upload_interruption_tested_this_round": false
+  },
+  "final_state": {
+    "containers_unchanged": true,
+    "production_gateway_unchanged": true,
+    "production_sn_connections_present": true,
+    "data_counts": {
+      "users": 1,
+      "ciphers": 1,
+      "attachments": 1,
+      "sends": 0
+    },
+    "quick_check": [
+      [
+        "ok"
+      ]
+    ],
+    "signups_allowed": "false",
+    "admin_token_configured": false,
+    "http_checks": [
+      {
+        "route": "ood-direct",
+        "path": "/alive",
+        "status": 200,
+        "exit_code": 0,
+        "expected": 200
+      },
+      {
+        "route": "ood-direct",
+        "path": "/api/sync",
+        "status": 401,
+        "exit_code": 0,
+        "expected": 401
+      },
+      {
+        "route": "ood-direct",
+        "path": "/admin",
+        "status": 404,
+        "exit_code": 0,
+        "expected": 404
+      },
+      {
+        "route": "configured-public-sn",
+        "path": "/alive",
+        "status": 200,
+        "exit_code": 0,
+        "expected": 200
+      },
+      {
+        "route": "configured-public-sn",
+        "path": "/api/sync",
+        "status": 401,
+        "exit_code": 0,
+        "expected": 401
+      },
+      {
+        "route": "configured-public-sn",
+        "path": "/admin",
+        "status": 404,
+        "exit_code": 0,
+        "expected": 404
+      }
+    ],
+    "additional_online_backup": {
+      "captured_at_utc": "2026-12-26T13:33:45.170260+00:00",
+      "complete": true,
+      "integrity_check": "ok",
+      "files_verified": 3,
+      "transferred_file_hashes_match": true,
+      "counts": {
+        "users": 1,
+        "ciphers": 1,
+        "attachments": 1,
+        "sends": 0
+      },
+      "browser_restore_repeated": false
+    },
+    "remote_test_processes_stopped": true,
+    "local_test_processes_stopped": true
+  },
+  "findings": {
+    "new_confirmed_platform_forwarding_bug": false,
+    "platform_diagnostics_and_isolated_fixture_suggestions": "BKO-VW-010",
+    "client_reconnect_finding": "VW-CLIENT-001",
+    "github_issues_created": false,
+    "platform_code_or_deployment_changed": false
+  }
+}

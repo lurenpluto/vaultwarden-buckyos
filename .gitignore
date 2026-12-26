@@ -1,0 +1,13 @@
+runtime/
+private/
+dist/
+dapp_meta/
+dapp_dist/
+node_modules/
+.env
+.env.*
+!.env.example
+*.pikg
+*.tar
+*.tar.gz
+__pycache__/

@@ -1,0 +1,21 @@
+{
+  "scope": "real-sdk-with-synthetic-transport",
+  "passed": true,
+  "network_requests": 0,
+  "real_credentials_used": false,
+  "cli_commands": 0,
+  "methods": [
+    "login_by_password",
+    "logout",
+    "sudo_by_password",
+    "login_by_password"
+  ],
+  "checks": [
+    "UTF-8 credential serialization",
+    "nonce and request sequence",
+    "control-panel target",
+    "ordinary login and logout",
+    "180-second confirmation request",
+    "password rejection message"
+  ]
+}

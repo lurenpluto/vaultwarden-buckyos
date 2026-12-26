@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>BuckyOS Vaultwarden 自动填充实验</title>
+</head>
+<body>
+  <main>
+    <h1>Vaultwarden 自动填充实验</h1>
+    <p>仅使用名为「VW Lab Login 20261226」的虚构条目。不要输入密码库主密码或真实账号密码。</p>
+    <p>此页面没有登录接口，也没有提交按钮。使用 Bitwarden 扩展填入下方字段后，核对用户名为 vw-lab-user-20261226 即可。</p>
+    <form autocomplete="on" action="about:blank" method="get">
+      <p><label for="username">测试用户名</label><br><input id="username" name="username" type="text" autocomplete="username"></p>
+      <p><label for="password">测试条目密码</label><br><input id="password" name="password" type="password" autocomplete="current-password"></p>
+      <button type="submit" hidden disabled>不可提交</button>
+    </form>
+    <p>预期测试条目密码为 VW-Lab-Only-20261226!A。它是公开的虚构数据，不是密码库主密码。</p>
+    <p>测试结束后关闭此页面即可。</p>
+  </main>
+</body>
+</html>

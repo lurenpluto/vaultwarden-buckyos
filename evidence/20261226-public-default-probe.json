@@ -1,0 +1,52 @@
+{
+  "timestamp_utc": "2026-12-26T08:30:09.920685+00:00",
+  "scope": "installed-application-endpoint",
+  "route": "public-default",
+  "tls_required": true,
+  "checks": {
+    "/alive": {
+      "status": 200,
+      "content_type": "application/json",
+      "redirected": false,
+      "passed": true
+    },
+    "/api/config": {
+      "status": 200,
+      "content_type": "application/json",
+      "redirected": false,
+      "passed": true
+    },
+    "/": {
+      "status": 200,
+      "content_type": "text/html; charset=utf-8",
+      "redirected": false,
+      "passed": true
+    },
+    "/api/sync": {
+      "status": 401,
+      "content_type": "text/html; charset=utf-8",
+      "redirected": false,
+      "passed": true
+    },
+    "/.well-known/apple-app-site-association": {
+      "status": 404,
+      "content_type": "application/json",
+      "redirected": false,
+      "passed": false
+    },
+    "websocket": {
+      "passed": false,
+      "error_type": "RuntimeError",
+      "upgrade_status": 403
+    }
+  },
+  "core_passed": false,
+  "all_passed": false,
+  "not_verified": [
+    "account login and sync",
+    "attachments",
+    "long-lived reconnect",
+    "mobile push"
+  ],
+  "request_host_style": "explicit-default-port"
+}

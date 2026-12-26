@@ -1,0 +1,88 @@
+{
+  "checked_date": "2026-12-26",
+  "scope": "authorized-ood-preparation-and-offline-package-validation",
+  "target": "authorized-test-ood",
+  "buckyos": {
+    "version": "0.7.1",
+    "installed_distribution_build_id": "a8b04f04c17c7b966fdadc5113c0bf2685887cb4:linux:x86_64",
+    "source_checkout_commit": "a99e27235a4604507e87bcdb9cf94e9d27cdde4e",
+    "cli_version": "0.7.233",
+    "sdk_version": "0.7.233",
+    "activation": "Activated",
+    "status": "Running",
+    "existing_running_app_containers": 2
+  },
+  "cookbook": {
+    "commit": "f9c05967999c098381b050d35de1ebaecd5095c3",
+    "tool": "tools/pikg-delivery",
+    "runtime_node": "24.12.0"
+  },
+  "package": {
+    "version": "0.1.0",
+    "platform": "linux/x86_64",
+    "bytes": 102328653,
+    "digest": "sha256:f8a223f98bae9606dbc95a8bbb948e8ed6e449990582a852c0ff035838c5893e",
+    "image_id": "sha256:f7a0126bda4bdff520d2012289a77200f826d6da8baaf1deb70f4eb351cc4738",
+    "doctor": true,
+    "build": true,
+    "pack": true,
+    "canonical_match": true,
+    "offline_content_validation": "passed",
+    "signature_validation": "not-present",
+    "local_cookbook_check": true,
+    "ood_cookbook_check": true,
+    "permissions": [],
+    "target_specific_domain_in_appdoc": true,
+    "published": false
+  },
+  "tls_baseline": {
+    "path": "node-loopback-with-planned-app-SNI",
+    "certificate_verified": true,
+    "protocol": "TLSv1.3",
+    "not_after": "2027-01-27T08:24:17Z",
+    "application_route_verified": false
+  },
+  "authentication": {
+    "available_owner_session": false,
+    "identity_result": "DEVELOPER_IDENTITY_DISABLED",
+    "planned_method": "password-with-on-demand-confirmation",
+    "device_credentials_used": false
+  },
+  "installation": {
+    "plan_created": false,
+    "submitted": false,
+    "installed": false,
+    "blocked_on": "owner-interactive-authentication"
+  },
+  "gateway_modified": false,
+  "sn_relay_verified": false,
+  "clients_verified": false,
+  "private_fields_omitted": [
+    "SSH target",
+    "hostnames",
+    "owner DID",
+    "App DID",
+    "absolute deployment paths"
+  ],
+  "public_entry_baseline": {
+    "dns_has_ipv4_and_ipv6": true,
+    "default_connection_family": "IPv6",
+    "ipv4_matches_configured_sn": true,
+    "default_https": {
+      "certificate_verified": true,
+      "http_status": 403
+    },
+    "forced_sn_ipv4": {
+      "certificate_verified": true,
+      "http_status": 403
+    },
+    "direct_ood": {
+      "certificate_verified": true,
+      "http_status": 403
+    },
+    "sn_and_ood_certificate_equal": true,
+    "app_installed_during_probe": false,
+    "end_to_end_application_verified": false,
+    "relay_session_or_access_logs_correlated": false
+  }
+}

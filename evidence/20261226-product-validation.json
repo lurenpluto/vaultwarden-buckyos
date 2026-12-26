@@ -1,0 +1,165 @@
+{
+  "updated_at_utc": "2026-12-26T12:01:31.635140+00:00",
+  "scope": "synthetic-web-vault-product-validation-and-recovery",
+  "buckyos_runtime": {
+    "version": "0.7.1",
+    "build_id": "a8b04f04c17c7b966fdadc5113c0bf2685887cb4:linux:x86_64",
+    "cli_sdk": "0.7.233"
+  },
+  "buckyos_source": "a99e27235a4604507e87bcdb9cf94e9d27cdde4e",
+  "app": {
+    "package": "0.1.0",
+    "server": "1.38.0",
+    "web_vault": "2026.11.5",
+    "api_compatibility": "2026.6.0",
+    "image_id": "sha256:f7a0126bda4bdff520d2012289a77200f826d6da8baaf1deb70f4eb351cc4738"
+  },
+  "client": {
+    "browser": "Chromium 147.0.7727.15",
+    "entry": "existing-public-https-app-domain-default-dns",
+    "secure_context": true
+  },
+  "account_setup": {
+    "dedicated_synthetic_account": true,
+    "official_admin_invitation": true,
+    "official_web_registration": true,
+    "signups_opened": false,
+    "temporary_admin_removed": true,
+    "buckyos_account_modified": false
+  },
+  "original_service": {
+    "login_after_logout": true,
+    "login_item_saved": true,
+    "attachment_uploaded": true,
+    "attachment_plaintext_bytes": 165,
+    "attachment_stored_bytes": 225,
+    "attachment_sha256": "7484de244165412b176e8172f06e61fa3a6e62045986ebbd092a9a5e7ea63e42",
+    "download_matches_original": true
+  },
+  "backup": {
+    "started_at_utc": "2026-12-26T11:37:57.000087+00:00",
+    "completed_at_utc": "2026-12-26T11:37:57.018786+00:00",
+    "complete": true,
+    "counts": {
+      "users": 1,
+      "ciphers": 1,
+      "attachments": 1,
+      "sends": 0
+    },
+    "integrity_check": "ok",
+    "content_unchanged_during_capture": true,
+    "persistent_files_transferred_and_verified": 3,
+    "device_identity_keys_copied": false,
+    "effective_snapshot": "snapshot-20261226-b",
+    "scope": "app-private-sqlite-and-attachments"
+  },
+  "restore": {
+    "restored_login_from_fresh_browser": true,
+    "username_matches": true,
+    "dummy_item_password_matches": true,
+    "notes_match_snapshot": true,
+    "attachment_download_bytes": 165,
+    "attachment_sha256": "7484de244165412b176e8172f06e61fa3a6e62045986ebbd092a9a5e7ea63e42",
+    "attachment_matches_original": true
+  },
+  "lifecycle": {
+    "started_at_utc": "2026-12-26T11:45:21.657632+00:00",
+    "completed_at_utc": "2026-12-26T11:45:26.970569+00:00",
+    "docker_restart_policy": "no",
+    "automatic_recovery": true,
+    "manual_fallback": false,
+    "seconds_to_ready": 5.26,
+    "container_recreated": true,
+    "same_image": true,
+    "same_persistent_bind": true,
+    "other_apps_unchanged": true
+  },
+  "after_rebuild": {
+    "secure_context": true,
+    "username_matches": true,
+    "password_matches": true,
+    "notes_a_present": true,
+    "notes_b_present": false,
+    "checked_at_utc": "2026-12-26T11:49:37.891456+00:00",
+    "fresh_login_after_rebuild": true,
+    "attachment_download_bytes": 165,
+    "attachment_sha256": "7484de244165412b176e8172f06e61fa3a6e62045986ebbd092a9a5e7ea63e42",
+    "attachment_matches_original": true
+  },
+  "orphan_volumes": [
+    {
+      "still_exists": true,
+      "referencing_containers": 0,
+      "empty": true,
+      "removed_after_evidence_empty_and_unreferenced": true
+    }
+  ],
+  "cleanup": {
+    "container_removed": true,
+    "anonymous_volumes_removed": true,
+    "temporary_tls_and_browser_stopped": true
+  },
+  "test_harness_corrections": [
+    "Initial snapshot manifest included transient SQLite sidecars; snapshot b closes handles before inventory and passed WAL fixture verification.",
+    "Current Web Vault rejected HTTP loopback URL; isolated restore used local HTTPS with only its temporary certificate pinned in a fresh browser.",
+    "Automation download-directory overrides required setting and triggering download in the same CDP session."
+  ],
+  "not_verified": [
+    "Browser extension login/sync/autofill",
+    "Mobile app and OS autofill",
+    "Cellular access",
+    "Authenticated client flow pinned to SN IPv4 with relay session correlation",
+    "WebSocket long-session reconnect",
+    "Mobile push",
+    "BuckyOS Desktop iframe integration",
+    "Application upgrade",
+    "Uninstall retain/delete",
+    "Owner CLI start/stop",
+    "Managed backup scheduling",
+    "Cross-OOD migration/failover"
+  ],
+  "platform_code_changed": false,
+  "original_ood_data_replaced": false,
+  "final_public_http_checks": {
+    "alive": 200,
+    "unauthenticated_sync": 401,
+    "admin": 404,
+    "autofill_fixture": 200
+  },
+  "repository_checks": {
+    "changed_files_checked": 11,
+    "python_syntax": true,
+    "json_parse": true,
+    "local_document_links": true,
+    "credential_scan": true,
+    "private_artifacts_ignored": true,
+    "synthetic_wal_backup_and_post_close_manifest": true
+  },
+  "two_device_sync": {
+    "result": "passed-web-vault-cross-network",
+    "evidence": "20261226-two-device-sync.json",
+    "a_to_b": "user confirmed reading and editing the item created on A",
+    "b_to_a": "B marker observed before refresh and after reload/unlock; OOD timestamp matched",
+    "network_b": "external network confirmed by user",
+    "extension_autofill": "deferred",
+    "desktop_iframe": "deferred"
+  },
+  "latest_additional_backup": {
+    "started_at_utc": "2026-12-26T11:57:27.634002+00:00",
+    "completed_at_utc": "2026-12-26T11:57:27.674039+00:00",
+    "counts": {
+      "users": 1,
+      "ciphers": 1,
+      "attachments": 1,
+      "sends": 0
+    },
+    "integrity_check": "ok",
+    "content_unchanged_during_capture": true,
+    "name": "snapshot-20261226-two-device",
+    "files_transferred_and_verified": 3,
+    "item_updated_at_utc": "2026-12-26 11:53:33.921051434",
+    "matches_server_item_timestamp": true,
+    "browser_restore_of_this_snapshot": "not-repeated",
+    "previous_restore_verified_snapshot_retained": true
+  }
+}

@@ -1,0 +1,168 @@
+# 工作日志
+
+## 2026-12-26：建立容器实验基线
+
+### 授权与范围
+
+用户同意容器版先行，并要求在 ~/work 下建立独立任务目录；重点记录 BuckyOS 平台问题与建议。当前未指定实际安装节点，已询问测试节点选择；独立材料准备和本机回环容器验证不依赖该答案。
+
+### 环境核对
+
+- 主机：开发机，Linux x86_64。工作盘约 1.9 TiB 可用。
+- BuckyOS 源码：a99e27235a4604507e87bcdb9cf94e9d27cdde4e，0.7.1。
+- `uv run src/check.py`：退出 1，Not Running；没有 /opt/buckyos 身份文件、node_daemon 或 3182 激活服务。
+- uv 为运行现有项目脚本更新了已有虚拟环境中的依赖；BuckyOS Git 工作区没有新增的受跟踪文件改动。
+- Docker 29.9.2，linux/x86_64；普通用户无 socket 权限，sudo -n docker 可用；开始时没有运行中的容器。
+- 没有发现当前 buckyos CLI 或同级 buckyos-websdk checkout。当前仅有旧 buckycli 构建产物，不将其当作新 CLI。
+
+### 准备内容
+
+- 核对上游最新 release 为 1.38.0，拉取官方 GHCR 镜像并固定摘要。
+- 添加 BUCKYOS_DATA_DIR → DATA_FOLDER 的最小入口适配，保留上游 /start.sh。
+- 准备固定端口 8080 的 www 服务声明、单实例 PIKG 草稿及发布者身份替换脚本。
+- 建立分阶段验证计划和平台侧跟踪记录；容器清理检查后累计六条。
+
+### 实测结果
+
+- 本地镜像 `local/buckyos-vaultwarden:0.1.0-amd64` 构建成功；镜像 ID 见机器报告。
+- 二进制报告：Vaultwarden 1.38.0、Web-Vault 2026.11.5。`/api/config.version` 为 2026.6.0，是兼容版本，不等于服务端版本。
+- 第一次探针在 WebSocket 101 之后超时：测试脚本误发 SignalR `protocol=json`，上游只接受对应的 `messagepack` 握手。按上游实现修正后通过。不是 BuckyOS/网关故障；失败报告保留，原报告中 `server_version` 是误命名的 API 兼容版本。
+- 第二次：[机器报告](../evidence/20261226T074913Z-b08f70-container-smoke.json) 的全部断言通过，包括 Web/API、未认证 401、Apple association JSON、WebSocket 101 与 SignalR 双向握手。
+- 停止容器后 SQLite quick_check=ok，初始化数据库共 32 张表；重建容器后相同数据库可重新打开，数据目录标记保留。没有创建账号或真实密码条目，不能据此宣称账号恢复通过。
+- 测试容器已删除；合成状态保留在 runtime/ 并被 Git 忽略，脱敏报告在 evidence/。
+- 清理复核发现上游镜像的 VOLUME /data 仍创建匿名卷；最初两轮遗留三个空卷。已确认创建时间和空目录后逐个删除，记录为 BKO-VW-006。实验脚本改为清理自己创建的匿名卷，并在 [最终报告](../evidence/20261226T075118Z-a2278b-container-smoke.json) 再次通过全部断言，`container_removed=true`、`anonymous_volumes_removed=true`。
+- Python/Shell 语法、JSON 解析及文档本地链接检查通过。没有运行 BuckyOS Cargo 测试、完整构建或 DV，因为本轮未修改平台代码，也没有运行中的 Zone。
+
+### 尚未完成
+
+测试节点/身份确认、当前 CLI 准备、PIKG 校验打包、正式 App 安装、网关/SN 联调、真实客户端和账号数据恢复。
+
+## 2026-12-26：指定 OOD，关联仓库并完成私有 PIKG
+
+用户创建专用 GitHub 仓库，授权在指定 OOD 部署测试，并提供本机 buckyos-app-cookbook 作为参考。已关联 origin；应用集成和交付采用 Cookbook 手册及现有 pikg-delivery 工具，版本 f9c05967999c098381b050d35de1ebaecd5095c3。
+
+- 目标 OOD 的 check.py 返回 Activated / Running；BuckyOS 0.7.1，已安装分发清单 build_id 为 a8b04f04c17c7b966fdadc5113c0bf2685887cb4:linux:x86_64，CLI/SDK 0.7.233。不能把开发机最新源码直接当成节点运行版本。
+- 节点已有两个应用容器，未修改它们；不升级、不重装、不重启整个 Zone。只在 owner home 下建立独立实验目录。
+- 核对实际 Zone owner 和节点网关后生成私有目标配置。未读取设备私钥或复制身份目录；从 OOD 复制的只有公开 CLI/SDK/Deno 分发文件。
+- 现有 CLI owner 身份尝试返回 DEVELOPER_IDENTITY_DISABLED，当前无可用 owner 会话。没有开启开发者模式或使用设备会话；交付准备为 --auth password 的正常登录和按需二次确认。尚未调用 app fetch，未产生安装计划或任务。
+- 配置路径已核对：DOMAIN 写入生成的私有 AppDoc container_param，安装器会复制此字段；不是在 Cookbook serviceConfig 中传值。平台记录 BKO-VW-004 已更新。
+- CLI Docker 导出只调用 docker。普通用户无 socket 权限，build-pikg.sh 按 permission denied 条件提供临时 sudo docker 包装器；整套 CLI 仍为普通用户运行，实际导出成功。
+- 0.1.0 PIKG 的 doctor/build/pack/info 均通过，canonical_match=true、offline_content_validation=passed、signature_validation=not-present。Cookbook check 在开发机和目标 OOD 均成功，包摘要一致，原始回执在 private/。
+- OOD 没有 PATH 中的 Node，因此复制开发机已有的 Node 24.12.0 到实验目录 runtime/ 运行 Cookbook；未安装系统级软件。目标机原装 /opt/buckyos/bin/buckyos 负责离线验包和后续安装。
+- 计划应用域名通过节点 loopback TLS 验证，TLSv1.3，证书有效至 2027-01-27；域名前缀未出现在当前网关应用路由中。安装分配尚未发生，不能保证计划域名最终不发生冲突。
+- sn_zone_info.json 声明 self_cert 和 relay_sn，但这是持久配置记录，不是实际中继成功证据。本轮没有把证书可用等同于公网或 SN 可用。
+- 已准备 scripts/ood-delivery.sh 的 check / plan / install / status；固定包摘要，复用 Cookbook 密码提示，输出写入私有回执。节点 check 已实跑，安装需要 owner 终端操作。
+
+当前等待：owner 在目标终端隐藏输入密码以完成正式安装；随后回读任务和实例，再开展网关、SN 及客户端验证。公开报告不包含真实 Zone 身份、IP、私有绝对路径或凭据。
+
+### 公网入口补充核对
+
+- 应用域名同时解析出 A 和 AAAA；默认连接选择 IPv6，不能把默认 HTTPS 成功当成 SN 证据。
+- A 记录与配置中的 relay_sn IPv4 一致。保留相同 Host/SNI，分别强制访问 SN IPv4 和 OOD 内网地址，TLS 校验均通过，证书摘要相同，未安装应用的 /alive 均返回 403。
+- 这证明计划域名的公网入口和节点证书可达；没有应用实例、业务请求或中继会话日志关联，尚未验收应用经 SN 工作。后续继续分别保存默认 IPv6、强制 SN IPv4、节点直连三条路径。
+- 完成 Shell/Python 语法、JSON、本地文档链接、无效 DOMAIN 拒绝和已有元数据防覆盖检查；公开目录未发现真实目标身份、内网地址或私有绝对路径。BuckyOS 源码未修改，未运行平台 Cargo、完整构建或 DV。Git 仅关联 origin，未创建提交或推送。
+
+## 2026-12-26：认证错误诊断、正式安装和公网基础链路
+
+- 用户最初两次输入密码后只得到通用错误。节点 verify-hub 在 16:18:33、16:19:02 返回 Invalid password；没有进入安装。核对目标 Zone/owner 一致，真实 SDK 配合模拟传输、PTY 合成输入均通过。用户随后确认最初口令输入有误并重试成功。没有读取、重置或代填真实口令。
+- 修复 Cookbook 把 SDK 明确密码拒绝隐藏成通用错误的问题；只允许固定错误映射，不直接输出任意 RPC 内容。独立工作树 codex/pikg-auth-errors，补丁在 patches/。节点实验工具已更新，原版留在 private/。原 Cookbook 主工作副本与 BuckyOS 未修改，未提交/推送。
+- PIKG 专项 32 项通过。首次受限环境的全量测试挂起并停止，不记为通过；随后显式列出所有测试文件重跑，154 项全部通过，git diff --check 通过。真实 SDK 合成契约、ASCII/中文/粘贴/长输入四种 PTY 场景通过，未访问真实账号。
+- 16:26:29 控制面板安装任务完成，调度器分配 www 端口和 public 路由，但没有运行实例。node-daemon 持续报归档中缺少 config 字段。确认 Docker 29 产生嵌套 OCI index 和 attestation，加载器误按 manifest 解析；另发现后续固定按 config 摘要比对与 Docker image ID 语义不匹配。记录 BKO-VW-008。
+- 对原子包 SHA-256 和原 AppDoc 镜像 ID 完整核对后，使用目标 Docker load 导入，恢复原标签。未改原包/缓存/AppSpec、未直接 docker run、未重启系统。16:28:47 后 node-daemon 自动创建 Vaultwarden，最终 running/healthy；其他两个原有应用保持运行。自动首装本身仍待平台修复。
+- DOMAIN、8080、关闭注册、真实持久数据 bind mount 均生效；另有上游 /data 匿名卷，记录 BKO-VW-006 的 Zone 观察，没有删除卷或测试真实数据重建。
+- 四条路径的机器结果保存到 evidence/：容器直连、节点网关、固定配置 SN IPv4、默认公网。初次 WS 探针用显式 Host :443 得到 403；对照证明无端口的 Host 可以 101，query token 不是原因。修正探针默认端口格式后，四条路径的 Web/API/401/WebSocket/SignalR 均通过。显式端口拒绝独立记录 BKO-VW-009，初次报告保留。
+- Apple association 容器 200、三条网关入口 404，完成 BKO-VW-002 的现场复现。没有手工修改网关规则。
+- 仍未创建试用账号，注册关闭。官方客户端、附件、长连接重连、备份恢复和独立蜂窝网络尚未验证。后续 CLI 应使用 status 回读，不重复 install。
+
+## 2026-12-26：多设备前端与 OOD 产品设计讨论
+
+用户要求已发现的平台问题先保留，后续再确认，转向讨论利用 Zone/OOD 的前后端与 Bitwarden 客户端形态。新增 docs/product-architecture.md，明确属于讨论建议，未转为实施授权。核对官方客户端仓库与授权、2026-10 商店发行调整、自托管配置、离线缓存行为，结合 BuckyOS iframe 实现整理阶段路线。只读检查实验前端响应头，确认当前 SAMEORIGIN/CSP 不允许跨域 Desktop 嵌入；未改变策略、注册开关、包或运行服务。现有平台问题记录保留。
+
+
+## 2026-12-26：平台 issue 分流与草稿
+
+按用户要求汇总问题和建议，复核当前源码与已有脱敏报告，并在线查询 BuckyOS、cyfs-gateway、Cookbook 的相关 issue/PR。建议首批 3 个 Bug（OCI 装载、well-known 路由、Host 默认端口）及 1 个容器实例配置议题；native 托管和入口认证说明分别补充已有 #769/#806。#858 的启动检查已有修复，本次没有 UI 回归证据，不重复提单；私有 SQLite 恢复不等同 #912/#879 的托管 RDB 问题。匿名卷与备份恢复继续补测，iframe 保留为应用适配项。
+
+新增 docs/issue-triage.md，包含复现、影响、源码定位、验收和评论草稿；同步 README 与平台问题表的当前状态。Cookbook 已有补丁仍作为单独 PR 候选。本轮未创建 issue、评论、PR 或 Git 提交，没有重跑节点实验、改变部署或平台源码。
+
+
+## 2026-12-26：提交平台 issue 与 Cookbook 源目录修复
+
+用户明确授权创建 4 个 issue、向 #769/#806 补充证据，并要求 Cookbook 在原源目录直接修改提交，其余继续待验证。
+
+- 已创建 [#955](https://github.com/buckyos/buckyos/issues/955) OCI 镜像装载、[#956](https://github.com/buckyos/buckyos/issues/956) well-known 路由、[#957](https://github.com/buckyos/buckyos/issues/957) Host 默认端口、[#958](https://github.com/buckyos/buckyos/issues/958) 容器实例配置；逐条回读标题和正文完全一致。
+- 已向 [#769](https://github.com/buckyos/buckyos/issues/769#issuecomment-8091582142) 和 [#806](https://github.com/buckyos/buckyos/issues/806#issuecomment-8091583516) 补充脱敏现场证据，逐条回读一致。#769 补充沿用维护者关于受信任 native 服务的讨论边界。
+- GitHub 连接器创建返回明确的 403 Resource not accessible by integration；改用本机已有 GitHub CLI 成功提交，没有重复创建。
+- Cookbook 原源目录 main 起初干净，fetch 确认与 origin/main 一致，rebase 无变化。应用现有四文件补丁，Node.js 24.12.0 下 `node --test tests/*.test.mjs` 全部 154 项通过，差异检查通过。
+- 源目录提交 `b6015c1009c963fe566f57b4f5335d138b15d01d`（Explain owner password rejection in PIKG delivery）；工作区干净，领先 origin/main 1 个提交。没有推送或创建 PR。
+- 更新问题清单、提交记录及 README，机器回执在 evidence/20261226-issue-submissions.json。没有修改平台源码、部署或节点运行状态，也没有重跑真实账号或客户端实验。
+
+## 2026-12-26：Web Vault、虚构数据、恢复与应用故障恢复
+
+用户授权两台设备的登录、保存、同步、自动填充、备份恢复，第二台设备选择另一台电脑的扩展；随后确认网页端也可承担多设备测试。当前继续使用原实验 OOD，没有迁往讨论中举例的另一个 Zone。
+
+- 用官方邀请和 Web Vault 流程创建唯一专用测试账号，始终保持注册关闭；临时管理配置已删除。凭据保存在 private/，不使用 BuckyOS owner 密码代替密码库主密码。
+- 公网 HTTPS Web Vault 的新建、退出后重新登录、读取字段、上传/下载附件通过；客户端为 Chromium 147。测试页仅含虚构字段，无登录接口，临时放在实验容器中。
+- SQLite Online Backup API 加附件与应用签名文件形成有效备份，integrity_check=ok，三个持久文件跨主机摘要一致；独立恢复副本用全新浏览器登录，条目与附件内容一致。初次旁文件清单错误和 HTTP 回环地址被拒绝均作为测试工具问题记录，修正后通过；未修改应用加解密或认证流程。
+- 11:45 UTC 停止唯一实验容器，约 5.26 秒自动重建；镜像、数据 bind 不变，其他两应用 ID/启动时间不变。再次退出、登录、读字段和下载附件通过。旧空匿名卷遗留已取证并定点清理，BKO-VW-006 升级为 Zone 复现。
+- 本地恢复容器、匿名卷、临时 HTTPS 与恢复浏览器已清理，保留私有备份/数据/回执。原 OOD 服务继续运行，重建后恢复了临时自动填充页。
+- 第二台真实设备、扩展自动填充、手机、蜂窝网络、SN 业务会话关联和长连接重连仍待验证。未把同一开发机上的恢复浏览器冒充第二台设备。
+- 新增 docs/product-validation.md、evidence/20261226-product-validation.json、限定合成账号的 capture-lab-backup.py 与静态 fixtures；同步 README、验证计划、设计状态和平台跟踪。实际操作与合成 WAL 备份检查通过。未修改 BuckyOS 源码、协议、共享类型、运行依赖或平台存储结构，未运行平台 Cargo/build/DV；没有新增 GitHub issue、提交或推送。
+
+- 收尾检查：11 个变更文件的 Python 语法、JSON、文档本地链接、尾部空白和凭据/私有地址检查通过，private/runtime 仍被忽略；公网 /alive=200、未认证 /api/sync=401、/admin=404，临时测试页 200。
+
+## 2026-12-26：确认跨网络的真实双设备网页同步
+
+用户完成第二台电脑 Web Vault 登录与备注修改，并明确该电脑位于其他网络、通过公网访问；扩展自动填充与 BuckyOS Desktop 内嵌延后。
+
+- 本轮没有修改条目。原第一端在手动刷新前即显示 DEVICE-B-CONFIRMED-20261226，A 标记、原用户名和附件仍在；刷新并正常解锁后再读一致。OOD 数据库更新时间 11:53:33.921051434 UTC 与页面 19:53:33 对应，用户/条目/附件各 1。双向同步由第一端创建、第二端用户读取编辑、第一端实测回读构成。
+- 第二端操作与外网位置以用户确认记录；第二端浏览器版本未知。看到自动显示更新，但未测延迟或关联具体 WebSocket；公网成功仍不证明本次会话通过 SN。
+- 11:57:27 UTC 创建并复制新的在线备份，完整性和三个文件摘要通过，包含该条目最新更新时间。保留旧的已恢复验证快照；本轮没有重复浏览器恢复、重启服务、修改网关或发布新 issue。
+- 回查 GitHub #955–#958 均 open。新增脱敏双端报告和下一阶段安排，更新阶段验收与产品状态；优先 SN 业务路径/断连恢复，再推进日常备份和可重复安装。扩展、桌面内嵌、手机 native 与跨 OOD 迁移保留后续项。
+
+- 本轮收尾检查：9 个变更文件的 JSON、本地文档链接、尾部空白、私有凭据/地址检查及双端报告一致性均通过。平台源码保持原状态，未运行无关的 Cargo、构建或 DV。
+
+
+## 2026-12-26：SN 认证业务、30 秒客户端断连与自动补同步
+
+用户授权继续在原实验 OOD、虚构数据上验证实际 SN 路径、断连恢复和附件，并记录平台建议。未升级或重启节点/应用，未改网关规则。
+
+- 专用 Chromium 固定原应用域名到配置 relay_sn 的 IPv4，正常校验 TLS；全部 HTTP 远端地址一致。官方 Web Vault 登录、认证 sync、附件上传下载及 WebSocket 101 通过。唯一缺失路径的预期 404 在浏览器和 OOD 日志匹配，OOD gateway 的 SN RTCP socket 同时存在。未获取 SN 服务端日志或逐 stream 统一关联 ID。
+- 同机两个独立浏览器资料承担故障实验，不替代之前用户的真实外网双电脑结果。仅断开专用浏览器的 TCP 路径约 30.386 秒，HTTP 失败且原 WS 关闭，对照端保存备注。恢复后 167.865 秒 WS 101、168.155 秒补偿 sync 200；原页面无刷新/手动同步读到遗漏修改。重连后的两个方向更新均通过，WS 继续约 375 秒无意外关闭。
+- 90 秒初步观察超时并非平台故障：现场实际 Web Vault 源码随机等待 2～5 分钟，重连成功后主动补同步。原超时报告保留，继续被动观察确认恢复。CDP offline 未切断已有 WS、首次保存提示断言错误及附件删除关闭窗口均作为工具修正记录，不冒充产品失败。
+- 165 字节原附件与 111 字节新附件经 SN 上传/下载，断连前后明文摘要一致。随后通过官方 UI 仅删除新附件，保留原条目、A/B 与 SN 标记及原附件。数据库 quick_check=ok；12:35:09 UTC 新在线快照 integrity_check=ok，三个持久文件传输摘要一致，未重复新快照的浏览器恢复。
+- 原应用容器 ID 不变、healthy，三个应用启动时间均早于实验。SN 与 OOD 直连的 alive=200、未认证 sync=401、admin=404；注册关闭。专用 SN 浏览器、观察器、CONNECT 故障代理均停止，临时端口关闭，工具副本和原始证据留在忽略目录。
+- 新增 BKO-VW-010 路径/会话诊断建议，尚非新确认的转发 Bug；转发头/限流继续待测。客户端的分钟级重试等待单独记录。SN 到 OOD 隧道重拨、较长离线、多次失败、长时稳定性、大附件、扩展与手机仍未覆盖。
+- 新增 docs/sn-reconnect-validation.md 与 evidence/20261226-sn-business-reconnect.json，更新 README、验证计划、产品结果、平台问题和后续安排。未修改平台源码、协议、共享类型、持久格式或运行依赖；未运行不相关的 Cargo/build/DV，没有新建 GitHub issue、提交或推送。
+
+- 收尾验证：8 个交付文件的 JSON、本地文档链接、尾部空白、敏感凭据/目标信息扫描和报告一致性通过，private 资料仍被 Git 忽略；BuckyOS 工作区仅保留原有两项未跟踪构建产物。
+
+## 2026-12-26：隔离 RTCP 短断连与六分钟离线
+
+隔离的同版本 RTCP 两端通过 30 秒和 6 分钟断连后的自动重建；六分钟轮恢复链路后约 22.2 秒 HTTPS 可用。但当前 Web Vault 第一次重连超时后没有继续重试，平台恢复后再观察 351.531 秒仍未补同步；手动刷新后数据、双向更新和原附件正常。真实公网 SN 共享隧道未中断。详见 [RTCP 隔离实验](rtcp-recovery-validation.md)。
+
+- 两个临时 gateway 使用正式进程同一二进制，实际进程 SHA-256 一致；独立网络空间、测试身份/ZoneLocker、默认认证策略，控制与数据连接统一经过故障代理。未修改正式路由、网卡或共享 SN 隧道。
+- 短轮关闭 4 条连接；长轮关闭 3 条，12 次探测失败、4 轮失活判定后仍持续重试，自动恢复。98 组离线对照中实验入口全失败、正式应用全 200；三个正式应用未重启。
+- 长轮原页面无操作观察结束后，明确记录手动刷新；遗漏标记恢复，后续双向更新及原附件摘要通过。准备阶段身份拒绝、登录/引导选择器错误及资源路径 404 单独留档，不计为平台失败。
+- 新在线快照完整性和跨主机文件摘要通过；原数据、旧快照保留。临时浏览器/代理/隧道/网关进程和端口已清理。没有新增依赖、改变平台源码/协议/持久格式，未运行无关 Cargo/build/DV，没有新 issue、提交或推送。
+- 更新机器报告、实验记录、平台/客户端问题与后续安排；BKO-VW-010 继续作为平台诊断与隔离演练建议，VW-CLIENT-001 单独归属应用客户端。
+
+- 收尾验证：9 个交付文件的 JSON、本地链接、占位符/尾部空白、凭据与目标信息扫描、报告一致性检查通过；private 原始证据和浏览器资料仍被 Git 忽略。BuckyOS 工作区保留原有两项未跟踪构建产物。
+
+## 2026-12-26：VW-CLIENT-001 修复与 0.1.1 正式升级
+
+- 从真实 Web Vault source map 和当前 Bitwarden main 确认重试订阅未清理；两行源码补丁恢复失败后的继续调度，保留 2～5 分钟随机间隔。固定镜像的编译产物适配以完整输入/输出摘要和唯一匹配点校验，更新脚本 URL；后续优先走正常上游源码构建。
+- 13 项源码/编译脚本回归通过，新镜像容器冒烟及 PIKG doctor/build/pack/info、目标离线验包通过。未安装新依赖；原版本包/镜像保留，打包脚本拒绝覆盖既有包。
+- 六分钟隔离 RTCP 离线 360.014 秒，平台隧道 22.316 秒、HTTPS 24.173 秒后恢复；网页第一次重连超时，245.267 秒后自行再次连接，网络恢复至自动补同步 163.054 秒。全程无刷新/手动同步，原标记、后续双向更新及附件一致。90 组离线对照正式应用均 200，12 次失败探测、4 轮失活判定后仍自动恢复。
+- 回归先用可撤销静态文件补丁；新在线备份及三份持久文件摘要通过后，用户通过目标终端 owner 认证正式升级 0.1.1。15:04:22 UTC 新容器创建，最终 healthy，镜像与回归文件字节一致，持久修复已生效。仍保留 BKO-VW-008 人工预载绕行记录，不把升级通过当作冷安装修复。
+- 全新浏览器经固定公网 SN 新登录，认证 sync、WS101、原条目/五个标记、原附件通过。数据 quick_check=ok、用户/条目/附件各 1，无新管理令牌，注册关闭。其他两应用和正式网关未重启。备份未重复浏览器恢复；回滚、卸载、小时级离线等保持待测。
+- 独立 gateway、网络空间、故障代理、桥接、专用浏览器和端口均清理，原资料保留 private。更新平台跟踪、计划、打包/交付文档和机器报告；没有改平台源码、协议、持久格式或共享类型，未运行无关 Cargo/build/DV，没有新增 GitHub issue/PR、提交或推送。
+
+## 2026-12-26：上游反馈与首次仓库发布
+
+用户明确授权将 VW-CLIENT-001 的证据和最小补丁反馈到 Vaultwarden，并提交、推送本实验仓库。
+
+- 在线核对 Vaultwarden / Web Vault README、英文 issue 模板和最新版本 1.38.0 / v2026.11.5；检索 open/closed issues 与公开 discussions，未找到相同问题。当前 Bitwarden main 的目标源码 blob 仍为 033e2b61d156942e621fc35540945220109656b9。
+- 提交并回读 [Vaultwarden #8154](https://github.com/dani-garcia/vaultwarden/issues/8154)，正文与本地草稿一致。连接器缺少外部仓库 issue 写权限，改用已登录的同一 GitHub 用户执行；没有修改账号权限。未开启目标服务的管理后台，报告明确使用手工核验的脱敏环境摘要，未伪造 Support String。
+- 本轮重跑真实 TypeScript / 编译脚本的 13 项回归全部通过；检查所有公开 JSON、脚本语法、相对链接和敏感目标信息。节点六分钟故障、正式升级及公网回归沿用上一轮已完成的证据，本轮没有再次中断链路或修改节点。
+- 远端仓库为空，按默认 main 初始化发布全部实验源码、模板、测试、脱敏证据和平台跟踪；原失败报告保留为历史基线。private/runtime、凭据、备份、浏览器资料与目标专用包保持忽略。未推送 Cookbook 仓库、发布容器镜像或新建平台 issue。

@@ -1,0 +1,63 @@
+# Vaultwarden on BuckyOS 实验
+
+目标不止是运行密码管理器：通过一个真实的第三方服务，验证 BuckyOS 的打包安装、持久数据、应用入口、客户端兼容性和 SN 公网链路，并持续产出平台问题及改进建议。
+
+2026-12-26 决定先使用容器版。Vaultwarden 保留自己的认证和 Bitwarden 协议；BuckyOS 管理应用生命周期、数据和外网入口。Windows 无容器 native service 是后续议题。
+
+## 当前状态
+
+- BuckyOS 源码基线：`a99e27235a4604507e87bcdb9cf94e9d27cdde4e`，版本 `0.7.1`。
+- 开发机：Linux x86_64、Docker 29.9.2 可用；没有运行中的 BuckyOS Zone。`uv run src/check.py` 返回 `Not Running`。
+- 上游基线：Vaultwarden `1.38.0`，官方镜像摘要已记录在 [image-baseline.json](evidence/image-baseline.json)，Dockerfile 使用该摘要。
+- 容器镜像已构建，本地冒烟通过：Web/API、401、Apple association、WebSocket/SignalR、SQLite 完整性、重建后重新打开原数据目录，以及容器/匿名卷清理。[机器报告](evidence/20261226T075118Z-a2278b-container-smoke.json)，[工作日志](docs/worklog.md)。
+- 用户已指定测试 OOD。现场为 BuckyOS 0.7.1、CLI/SDK 0.7.233，check.py 返回 Activated / Running；原有两个容器保持运行。
+- 已生成 0.1.0 Linux x86_64 容器 PIKG，通过 doctor/build/pack/info 和 Cookbook check；同一字节的包已传到 OOD，并由节点原装 CLI 再验通过。包未签名、未上架。
+- 用户完成 owner 登录及正式安装；启动阶段暴露嵌套 OCI index 解析缺陷。已用 Docker 官方 load 预载原包的同摘要镜像，再由 BuckyOS 自动启动，当前容器 healthy。平台自动装载缺陷尚未修复，不能把本次结果视为无人工步骤的完整首装通过。
+- 节点网关、默认公网和强制连接已配置 SN IPv4 的首页/API/未认证 401、WebSocket 101 与 SignalR 握手通过；Apple association 经网关仍为 404。显式 Host 带 :443 时网关返回 403，作为独立兼容性问题记录。
+- 注册仍关闭，已通过官方邀请流程创建专用实验账号。Web Vault 的注册、退出后登录、虚构条目保存、附件往返，以及独立副本的新登录和内容恢复通过。BuckyOS 在停止实验容器后约 5.26 秒自动重建，数据保留、其他应用未重启；旧空匿名卷遗留已记录并清理。两台真实电脑的跨网络网页双向同步已通过；扩展自动填充与桌面内嵌按用户选择延后，手机端仍待验收。详见 [产品验收记录](docs/product-validation.md)及[机器报告](evidence/20261226-product-validation.json)。
+- SN 业务实验通过：固定配置的 SN IPv4 后完成真实 Web Vault 登录、写入和附件往返，并用唯一探针关联 OOD 日志。客户端 TCP 中断约 30 秒后自动重连，恢复网络后约 168 秒完成补偿同步；当前 Web Vault 随机等待 2～5 分钟重试。重连后双向更新与附件摘要一致。后续同版本隔离 RTCP 两端在短断连/六分钟离线后自动重建通过；但网页首次重连失败后未继续自动同步，手动刷新恢复，记录 VW-CLIENT-001。真实公网 SN 故障和小时级稳定性仍待测。见 [SN 验收记录](docs/sn-reconnect-validation.md)。
+- VW-CLIENT-001 已确认并修复，0.1.1 已正式升级到实验 OOD；六分钟断线、首次重试失败后的再次自动重连/补同步、双向编辑及附件回归通过。正式升级后全新公网 SN 浏览器登录与数据保留通过；平台自动装载仍沿用人工预载，未视为已修复。详见 [修复与升级验收](docs/client-retry-fix.md)。
+- 实验代码、测试、脱敏证据和平台跟踪统一保存在 [vaultwarden-buckyos](https://github.com/lurenpluto/vaultwarden-buckyos) 的 `main` 分支；VW-CLIENT-001 已用英文反馈到 [Vaultwarden #8154](https://github.com/dani-garcia/vaultwarden/issues/8154)，附复现证据与最小补丁。[本轮节点及包报告](evidence/20261226-ood-package-baseline.json)已脱敏；部署配置、包和原始回执留在忽略目录。
+
+## 任务入口
+
+| 文件 | 用途 |
+| --- | --- |
+| [预研与决策](docs/research.md) | 已核对的能力、路线和来源 |
+| [Zone 密码库设计草案](docs/product-architecture.md) | 多设备前端、OOD 服务、开源路径与分布式数据边界 |
+| [平台问题与建议](docs/platform-findings.md) | 平台侧发现、证据强度、影响及后续动作 |
+| [Issue 提交与跟踪](docs/issue-triage.md) | #955–#958、已有议题评论、Cookbook 提交和待验证项 |
+| [SN 链路与恢复](docs/sn-reconnect-validation.md) | 认证业务路径、30 秒客户端断连、自动补同步与附件证据 |
+| [RTCP 隔离与长离线](docs/rtcp-recovery-validation.md) | 平台重建通过、客户端首次重试失败后的停止重试及正式服务隔离证据 |
+| [上游英文反馈](docs/upstream-vw-client-001.md) | Vaultwarden #8154 的复现、最小补丁与验证边界 |
+| [客户端重试修复](docs/client-retry-fix.md) | 两行源码补丁、六分钟自动同步回归及 0.1.1 正式升级 |
+| [下一阶段安排](docs/next-phase.md) | 日常备份、后续 SN 故障场景与可重复安装 |
+| [双端产品验收](docs/product-validation.md) | 网页端、扩展的分工，真实数据保留、独立恢复与待确认项 |
+| [验证计划](docs/validation-plan.md) | 分阶段验收，明确什么算通过 |
+| [工作日志](docs/worklog.md) | 本轮实际操作、结果与下一步 |
+| [容器适配](container/Dockerfile) | 数据目录入口与 Web Vault 重试修复 |
+| [打包说明](packaging/README.md) | 用现有 PIKG 工具进入 BuckyOS |
+| [OOD 交付步骤](docs/ood-delivery.md) | Cookbook 认证、安装、回读及当前阻断 |
+| `evidence/` | 可共享的脱敏机器结果和基线 |
+| `runtime/`、`private/` | 忽略的本机状态、测试数据、凭据及原始现场资料 |
+
+## 重跑本地容器验证
+
+```bash
+./scripts/build-image.sh
+python3 scripts/smoke.py
+```
+
+构建脚本先使用普通用户的 Docker；只有收到 permission denied 才使用 `sudo -n docker`。整个脚本仍以普通用户运行。
+
+冒烟脚本绑定一个动态分配的本机回环端口，运行独立命名的实验容器；完成后删除该容器，保留 `runtime/` 中的合成测试状态和 `evidence/` 中的报告。不会修改已有容器或 BuckyOS。脚本检查服务、Web Vault 文件、未认证 API、Apple association 路由、WebSocket/SignalR 握手、SQLite 完整性，以及重建容器后重新打开同一数据目录。
+
+这不是浏览器/手机客户端测试，也不是 BuckyOS 或 SN 验收。专用合成账号的真实 Web Vault 操作、重建保留和独立恢复已经另外验证；真实第二台电脑通过外部网络登录编辑，第一端已读到其修改；网页双向同步已通过。
+
+容器启动必须提供 `BUCKYOS_DATA_DIR` 和 `DOMAIN`。前者映射到 Vaultwarden 的 `DATA_FOLDER`；后者在正式链路测试时必须是实际 HTTPS 应用域名。默认关闭自助注册，未配置管理后台令牌。
+
+## 下一步
+
+1. 按 [Issue 提交与跟踪](docs/issue-triage.md) 跟踪 #955–#958；重建保留、独立恢复和 Zone 匿名卷遗留已补证据，未新增提单。
+2. 按 [下一阶段安排](docs/next-phase.md)，SN 业务路径和短时客户端断连已通过，接下来完善可重复备份/恢复及安装流程；隔离 RTCP 自动重建已验证，网页重试修复与 0.1.1 升级已完成，后续跟踪上游 #8154、小时级离线与回滚；真实公网 SN 故障需独立测试 Zone；扩展自动填充和桌面内嵌延后。
+3. 当前实例已经安装；需要 CLI 回读时使用 ood-upgrade.sh status，避免重复首装。
