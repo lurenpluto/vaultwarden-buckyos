@@ -5,7 +5,6 @@
   "issue_number": 8154,
   "url": "https://github.com/dani-garcia/vaultwarden/issues/8154",
   "title": "Web Vault stops notification reconnect retries after a failed scheduled attempt",
-  "state_at_readback": "open",
   "created_at": "2026-12-26T15:44:35Z",
   "language": "en",
   "submitted_by": "lurenpluto",
@@ -20,5 +19,23 @@
   },
   "source_blob_rechecked": "033e2b61d156942e621fc35540945220109656b9",
   "credential_or_target_config_uploaded": false,
-  "platform_issues_created_or_modified_this_round": false
+  "platform_issues_created_or_modified_this_round": false,
+  "initial_state_at_readback": "open",
+  "issue_state_at_final_readback": "closed",
+  "issue_closed_reason": "converted_to_discussion",
+  "converted_by": "BlackDex",
+  "converted_at_utc": "2026-12-26T15:45:49Z",
+  "discussion": {
+    "number": 8155,
+    "url": "https://github.com/dani-garcia/vaultwarden/discussions/8155",
+    "category": "Bitwarden Clients Q&A",
+    "answered_at_readback": false,
+    "maintainer_reply_url": "https://github.com/dani-garcia/vaultwarden/discussions/8155#discussioncomment-20772684",
+    "maintainer_position": "Client issue; the Vaultwarden server project does not maintain or develop this client code.",
+    "our_artifact_followup_url": "https://github.com/dani-garcia/vaultwarden/discussions/8155#discussioncomment-20772710",
+    "our_followup_body_readback_matches": true,
+    "patch_accepted_upstream": false
+  },
+  "published_artifact_commit": "59cfc157efffb283b4f5bda5ad7706ab92286fdc",
+  "published_artifact_branch": "main"
 }

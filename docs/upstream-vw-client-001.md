@@ -1,6 +1,8 @@
 # VW-CLIENT-001 upstream report
 
-Submitted to [dani-garcia/vaultwarden#8154](https://github.com/dani-garcia/vaultwarden/issues/8154) on 2026-12-26. The issue contains this technical report; repository artifact links are added after publication.
+Submitted to [dani-garcia/vaultwarden#8154](https://github.com/dani-garcia/vaultwarden/issues/8154) on 2026-12-26. The maintainer converted it to [Discussion #8155](https://github.com/dani-garcia/vaultwarden/discussions/8155) and classified it as a client issue outside the Vaultwarden server project. The patch has not been accepted upstream. [Our follow-up](https://github.com/dani-garcia/vaultwarden/discussions/8155#discussioncomment-20772710) provides immutable links to the published patch, tests and evidence.
+
+The technical report originally submitted follows.
 
 ### Summary
 

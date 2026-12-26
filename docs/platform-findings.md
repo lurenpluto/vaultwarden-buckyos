@@ -151,3 +151,5 @@ BKO-VW-010 新证据：现场连接列表可显示两端地址、协议和速率
 VW-CLIENT-001 的复现、最小源码补丁和修复回归已用英文提交 [Vaultwarden #8154](https://github.com/dani-garcia/vaultwarden/issues/8154)，并回读核对。此项属于第三方客户端；没有把它另报为 BuckyOS 转发缺陷。
 
 BKO-VW-001～010、已有 #955～#958 与 #769/#806 的关联记录继续保留。0.1.1 正式升级已通过，镜像预载绕行、匿名卷、实例配置、路由、诊断和跨 OOD 生命周期建议保持原有证据边界。本轮只提交第三方客户端 issue，没有新建或修改平台 issue。
+
+上游状态回读更新：维护者已将原 issue #8154 转为 [Discussion #8155](https://github.com/dani-garcia/vaultwarden/discussions/8155)，认为属于客户端而非 Vaultwarden 服务端维护范围；尚未确认采纳补丁。已在[跟进回复](https://github.com/dani-garcia/vaultwarden/discussions/8155#discussioncomment-20772710)补充固定提交的补丁、测试与证据链接。 此次分流不影响已确认的本地修复，也不改变 BuckyOS 平台问题的归属。

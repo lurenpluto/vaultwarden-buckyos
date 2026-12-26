@@ -14,7 +14,7 @@
 
 新脚本名 `main.vw-client-001.3448c77e56e276fa3.js` 同步进入 index.html，避免新页面复用旧 URL 的缓存。原 source map 不再随修改后的脚本引用；原始源码/补丁和摘要另存用于复核。修复标识在镜像 label 和 `/vw-client-001.json`，应用包版本升为 0.1.1；上游后端与 Web Vault 基础版本号不变。已经打开的旧页面需要加载一次新版本，此后长离线回归不允许手动刷新。
 
-这是固定实验版本的交付适配。后续优先纳入 Vaultwarden Web Vault 的正常源码构建，或者升级到已经包含修复的上游版本，再删除编译产物适配。候选上报入口先遵循 [Vaultwarden Web Vault 的说明](https://github.com/dani-garcia/bw_web_builds#readme)，后续已提交 [Vaultwarden #8154](https://github.com/dani-garcia/vaultwarden/issues/8154)；未向镜像仓库发布实验镜像。
+这是固定实验版本的交付适配。后续优先纳入 Vaultwarden Web Vault 的正常源码构建，或者升级到已经包含修复的上游版本，再删除编译产物适配。候选上报入口先遵循 [Vaultwarden Web Vault 的说明](https://github.com/dani-garcia/bw_web_builds#readme)，后续已提交 [Vaultwarden #8154](https://github.com/dani-garcia/vaultwarden/issues/8154)；维护者已转为 [Discussion #8155](https://github.com/dani-garcia/vaultwarden/discussions/8155) 并指向客户端归属，尚未采纳补丁。未向镜像仓库发布实验镜像。
 
 ## 验证入口
 

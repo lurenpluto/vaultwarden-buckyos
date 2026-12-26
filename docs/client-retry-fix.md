@@ -80,6 +80,6 @@ reconnectSubscription = null;
 
 ## 后续
 
-1. 后续公开反馈已提交 [Vaultwarden #8154](https://github.com/dani-garcia/vaultwarden/issues/8154)，使用英文，包含复现时间线、两行源码补丁和回归边界；详见 [英文报告](upstream-vw-client-001.md)。等待维护方确认及上游修复，再移除固定版本编译产物适配。
+1. 后续公开反馈已提交 [Vaultwarden #8154](https://github.com/dani-garcia/vaultwarden/issues/8154)，使用英文，包含复现时间线、两行源码补丁和回归边界；详见 [英文报告](upstream-vw-client-001.md)。维护者已将原 issue #8154 转为 [Discussion #8155](https://github.com/dani-garcia/vaultwarden/discussions/8155)，认为属于客户端而非 Vaultwarden 服务端维护范围；尚未确认采纳补丁。已在[跟进回复](https://github.com/dani-garcia/vaultwarden/discussions/8155#discussioncomment-20772710)补充固定提交的补丁、测试与证据链接。 后续向实际客户端源码维护方贡献另行推进；采用包含修复的上游版本后再移除固定版本编译产物适配。
 2. 升级路径本轮通过；失败回滚、卸载保留、冷安装自动装载仍单独验收。新快照已校验，未重复完整浏览器恢复演练。
 3. 小时级离线、休眠/切网、多轮抖动和独立公网测试 Zone 的 SN 故障继续待测。扩展自动填充、手机和 Desktop 内嵌仍按既定计划延后。

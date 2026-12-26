@@ -18,7 +18,7 @@
 
 2026-12-26 后续：VW-CLIENT-001 已确认并以两行客户端源码补丁修复。修复网页通过“六分钟离线、首次重试必失败、第二次自行重连与补同步”，随后实验 OOD 正式升级到 0.1.1，原条目和附件保留。详见 [修复与升级验收](client-retry-fix.md)。
 
-网络侧已提交 [Vaultwarden #8154](https://github.com/dani-garcia/vaultwarden/issues/8154)，接下来跟踪维护方确认，推进小时级离线、多轮抖动及休眠/切网；公网 SN 故障演练需独立测试 Zone。大附件及 V2-04 继续待验证。BKO-VW-010 保留连接归属与隔离夹具建议，本轮未提新 issue。
+网络侧已提交 [Vaultwarden #8154](https://github.com/dani-garcia/vaultwarden/issues/8154)，维护者已转为 [Discussion #8155](https://github.com/dani-garcia/vaultwarden/discussions/8155) 并认为不属于 Vaultwarden 服务端维护范围。接下来确定实际客户端源码的贡献路径，推进小时级离线、多轮抖动及休眠/切网；公网 SN 故障演练需独立测试 Zone。大附件及 V2-04 继续待验证。BKO-VW-010 保留连接归属与隔离夹具建议，本轮未提新 issue。
 
 ## 并行推进：把恢复演练变成可重复的日常操作
 

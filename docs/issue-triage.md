@@ -198,3 +198,5 @@ Vaultwarden 需要最终 HTTPS `DOMAIN` 和注册开关等实例参数。本次�
 客户端重试问题已提交 [dani-garcia/vaultwarden#8154](https://github.com/dani-garcia/vaultwarden/issues/8154)，使用仓库文档和 issue 模板的英文，附复现步骤、失败时间线、最小源码补丁、13 项回归及六分钟自动同步结果。遵循 Web Vault README 指定的 Vaultwarden 反馈入口，未向 Bitwarden 官方支持重复提交。完整记录见 [英文报告](upstream-vw-client-001.md)和[机器回执](../evidence/20261226-upstream-submission.json)。
 
 平台议题列表继续保留；BKO-VW-005 已补 0.1.0 → 0.1.1 升级及数据保留证据，回滚、卸载和迁移仍待验收。BKO-VW-010 路径/会话归属及隔离演练建议未新增提单。
+
+上游状态回读更新：维护者已将原 issue #8154 转为 [Discussion #8155](https://github.com/dani-garcia/vaultwarden/discussions/8155)，认为属于客户端而非 Vaultwarden 服务端维护范围；尚未确认采纳补丁。已在[跟进回复](https://github.com/dani-garcia/vaultwarden/discussions/8155#discussioncomment-20772710)补充固定提交的补丁、测试与证据链接。 此次分流不影响已确认的本地修复，也不改变 BuckyOS 平台问题的归属。

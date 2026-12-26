@@ -17,7 +17,7 @@
 - 注册仍关闭，已通过官方邀请流程创建专用实验账号。Web Vault 的注册、退出后登录、虚构条目保存、附件往返，以及独立副本的新登录和内容恢复通过。BuckyOS 在停止实验容器后约 5.26 秒自动重建，数据保留、其他应用未重启；旧空匿名卷遗留已记录并清理。两台真实电脑的跨网络网页双向同步已通过；扩展自动填充与桌面内嵌按用户选择延后，手机端仍待验收。详见 [产品验收记录](docs/product-validation.md)及[机器报告](evidence/20261226-product-validation.json)。
 - SN 业务实验通过：固定配置的 SN IPv4 后完成真实 Web Vault 登录、写入和附件往返，并用唯一探针关联 OOD 日志。客户端 TCP 中断约 30 秒后自动重连，恢复网络后约 168 秒完成补偿同步；当前 Web Vault 随机等待 2～5 分钟重试。重连后双向更新与附件摘要一致。后续同版本隔离 RTCP 两端在短断连/六分钟离线后自动重建通过；但网页首次重连失败后未继续自动同步，手动刷新恢复，记录 VW-CLIENT-001。真实公网 SN 故障和小时级稳定性仍待测。见 [SN 验收记录](docs/sn-reconnect-validation.md)。
 - VW-CLIENT-001 已确认并修复，0.1.1 已正式升级到实验 OOD；六分钟断线、首次重试失败后的再次自动重连/补同步、双向编辑及附件回归通过。正式升级后全新公网 SN 浏览器登录与数据保留通过；平台自动装载仍沿用人工预载，未视为已修复。详见 [修复与升级验收](docs/client-retry-fix.md)。
-- 实验代码、测试、脱敏证据和平台跟踪统一保存在 [vaultwarden-buckyos](https://github.com/lurenpluto/vaultwarden-buckyos) 的 `main` 分支；VW-CLIENT-001 已用英文反馈到 [Vaultwarden #8154](https://github.com/dani-garcia/vaultwarden/issues/8154)，附复现证据与最小补丁。[本轮节点及包报告](evidence/20261226-ood-package-baseline.json)已脱敏；部署配置、包和原始回执留在忽略目录。
+- 实验代码、测试、脱敏证据和平台跟踪统一保存在 [vaultwarden-buckyos](https://github.com/lurenpluto/vaultwarden-buckyos) 的 `main` 分支；VW-CLIENT-001 已用英文反馈到 [Vaultwarden #8154](https://github.com/dani-garcia/vaultwarden/issues/8154)，附复现证据与最小补丁；现已转为 [Discussion #8155](https://github.com/dani-garcia/vaultwarden/discussions/8155)，按客户端问题跟踪。[本轮节点及包报告](evidence/20261226-ood-package-baseline.json)已脱敏；部署配置、包和原始回执留在忽略目录。
 
 ## 任务入口
 
@@ -29,7 +29,7 @@
 | [Issue 提交与跟踪](docs/issue-triage.md) | #955–#958、已有议题评论、Cookbook 提交和待验证项 |
 | [SN 链路与恢复](docs/sn-reconnect-validation.md) | 认证业务路径、30 秒客户端断连、自动补同步与附件证据 |
 | [RTCP 隔离与长离线](docs/rtcp-recovery-validation.md) | 平台重建通过、客户端首次重试失败后的停止重试及正式服务隔离证据 |
-| [上游英文反馈](docs/upstream-vw-client-001.md) | Vaultwarden #8154 的复现、最小补丁与验证边界 |
+| [上游英文反馈](docs/upstream-vw-client-001.md) | Vaultwarden Discussion #8155 的复现、补丁及维护者分流 |
 | [客户端重试修复](docs/client-retry-fix.md) | 两行源码补丁、六分钟自动同步回归及 0.1.1 正式升级 |
 | [下一阶段安排](docs/next-phase.md) | 日常备份、后续 SN 故障场景与可重复安装 |
 | [双端产品验收](docs/product-validation.md) | 网页端、扩展的分工，真实数据保留、独立恢复与待确认项 |
@@ -59,5 +59,5 @@ python3 scripts/smoke.py
 ## 下一步
 
 1. 按 [Issue 提交与跟踪](docs/issue-triage.md) 跟踪 #955–#958；重建保留、独立恢复和 Zone 匿名卷遗留已补证据，未新增提单。
-2. 按 [下一阶段安排](docs/next-phase.md)，SN 业务路径和短时客户端断连已通过，接下来完善可重复备份/恢复及安装流程；隔离 RTCP 自动重建已验证，网页重试修复与 0.1.1 升级已完成，后续跟踪上游 #8154、小时级离线与回滚；真实公网 SN 故障需独立测试 Zone；扩展自动填充和桌面内嵌延后。
+2. 按 [下一阶段安排](docs/next-phase.md)，SN 业务路径和短时客户端断连已通过，接下来完善可重复备份/恢复及安装流程；隔离 RTCP 自动重建已验证，网页重试修复与 0.1.1 升级已完成，后续跟踪客户端上游贡献路径、小时级离线与回滚；真实公网 SN 故障需独立测试 Zone；扩展自动填充和桌面内嵌延后。
 3. 当前实例已经安装；需要 CLI 回读时使用 ood-upgrade.sh status，避免重复首装。
