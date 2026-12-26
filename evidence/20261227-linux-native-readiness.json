@@ -1,0 +1,919 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-27",
+  "finding": "BKO-VW-011",
+  "result": "fixed-and-verified-in-isolated-local-zone",
+  "source": {
+    "buckyos_head": "a99e27235a4604507e87bcdb9cf94e9d27cdde4e",
+    "platform_version": "0.7.1",
+    "patch": "patches/buckyos-install-readiness.patch",
+    "patch_sha256": "031629ed8ed4b7b51d7875ffc9680c4e9b215cb95a110fb1c7861328f6cd42fb",
+    "patch_applies_after": [
+      "patches/buckyos-linux-native.patch",
+      "patches/buckyos-native-zone-notes.patch"
+    ],
+    "source_files_sha256": {
+      "design/app_service/linux_native_app.md": "d9c6d83c6815e42e85117dc2a08e3acca904625b945190c9a3bca8fc25bec1a2",
+      "doc/zh_CN/flow-scheduler-loop.md": "ede68920a9d28824f76db9d60e3da3ec345fd9fc80dceeb21981ec5a5694758a",
+      "sdk/zh_CN/app-native-linux.md": "be1ff11b3d14428205de457a7182c312393834fd2328b49f1832e97da2602b83",
+      "sdk/zh_CN/app-static-web.md": "9b5ecfa29a77fa197b40c793d256d2c5fffc64334427c5834e9ef7197b14ef27",
+      "src/apps/jarvis_agent/agent/cmd_skills/buckyos_admin/references/native-linux.md": "fb18608d827f1874340e73973e530a30e62e4d75b4fbb3705f7347f93f2a96ef",
+      "src/apps/jarvis_agent/agent/cmd_skills/buckyos_app_dev/references/native-linux.md": "fb18608d827f1874340e73973e530a30e62e4d75b4fbb3705f7347f93f2a96ef",
+      "src/apps/jarvis_agent/agent/cmd_skills/buckyos_app_dev/references/package.md": "5047e33de996d4d3d3528bfaeae120d7e3bea49ba61713855565c78ca103cbc9",
+      "src/apps/jarvis_agent/agent/cmd_skills/buckyos_dev_release/SKILL.md": "cbc5e7451113ca00cea64af97ad5f3651bc13d51995cd3def5e14c4fbc1574d9",
+      "src/apps/jarvis_agent/agent/cmd_skills/buckyos_dev_release/references/native-linux.md": "fb18608d827f1874340e73973e530a30e62e4d75b4fbb3705f7347f93f2a96ef",
+      "src/frame/control_panel/src/app_install_deployer.rs": "38f1883a14c50ceaf1338d9f3cfd30f2f61d15fcfa69bd41632d0c7ffdff6ded",
+      "src/kernel/buckyos-api/src/app_lifecycle.rs": "76253c00d245994f6b2f3b627cffa8f3cc08a53d21de5f5e783dab5189cca808",
+      "src/kernel/scheduler/src/install_plan_executor.rs": "60e3c0d82a16f845f43eb6731c29e82935868566b0c2121404b8321b473c19c4",
+      "src/kernel/scheduler/src/install_plan_recovery_tests.rs": "7e2e0796db7e9346fb7b168acb5c2c04b985db4b9c31ab3cb4233a4dc307a244",
+      "src/kernel/scheduler/src/install_plan_upgrade.rs": "7560492b4f6cb8d7304e32ac46143a8129e97d601f31da5950835cb48f214bcd"
+    },
+    "committed": false,
+    "pushed": false
+  },
+  "scope": {
+    "zone": "native-lab.test",
+    "ood": "ood1",
+    "host_arch": "linux-x86_64",
+    "isolation": [
+      "mount",
+      "net",
+      "pid",
+      "uts"
+    ],
+    "external_route": false,
+    "docker_socket": false,
+    "remote_204_touched": false,
+    "container_baseline_touched": false,
+    "windows_tested": false,
+    "native_runtime_uid": 65534,
+    "uid_usage": "isolated experiment only; shared OOD requires a dedicated account"
+  },
+  "binaries_sha256": {
+    "bin/scheduler/scheduler": "dbebd01d3dac59af1f4f41bd0c8a8ffd08243d45bc2d4941ceee217a9e5b0cc5",
+    "bin/control-panel/control_panel": "f5276f327cf61c3d819caeee1c288c0f8f1d78edb4c837992a3aac45d120990c",
+    "bin/node-daemon/node_daemon": "6de348fb028afda860734a9b48e8adf5210d1cda898ad6c321f623654841082e",
+    "bin/cyfs-gateway/cyfs_gateway": "3e8359b6c18028cfbbcf4a7b83ea22dd1d7bcff257cc09bb5088b972cb2e41da"
+  },
+  "packages": {
+    "0.0.2": {
+      "sha256": "642b08e18455e37c80925eeb612805711065f4cf8cc0b17d827f6d1e0be45b12",
+      "bytes": 146116118
+    },
+    "0.0.3": {
+      "sha256": "62386ded9b1051ec51e662ad02aa30b7ca06d0be3949619d88b7eb8544380710",
+      "bytes": 146116118
+    },
+    "0.0.4": {
+      "sha256": "7e3b7f4e99c679f379a4575eba5c33ddb1059131634431c3cb76150983622e81",
+      "bytes": 146113398
+    }
+  },
+  "verification": {
+    "install_plan_tests": 28,
+    "scheduler_tests": 139,
+    "scheduler_integration_tests": 22,
+    "control_panel_install_tests": 59,
+    "unit_counts_overlap": true,
+    "standard_build_modules": [
+      "scheduler",
+      "control_panel"
+    ],
+    "target": "x86_64-unknown-linux-gnu",
+    "toolchain": "1.95.0",
+    "full_workspace_tests": false,
+    "full_release_build": false,
+    "real_static_web_or_container_regression": false,
+    "static_web_rdb_models": "covered by unit tests; RDB and demand-start model semantics retained"
+  },
+  "tasks": {
+    "install-002": {
+      "ok": true,
+      "task_id": "t-33006cedbd6c4bb7a1bee064bb9becfb",
+      "phase": "Terminal",
+      "outcome": "Succeeded",
+      "updated_at_ms": 1798314870206,
+      "completed_at": 1798314870,
+      "deployment": {
+        "app_doc_object_id": "appdoc:cc18b09ae65ccbed48676a74a50df3f1baa4e502649692a63f9a7c3eecb9f2dd",
+        "app_instance_id": "vaultwarden-native-probe.lab.bns.did@lab",
+        "pikg_digest": "642b08e18455e37c80925eeb612805711065f4cf8cc0b17d827f6d1e0be45b12",
+        "spec_generation": 1,
+        "task_id": "t-33006cedbd6c4bb7a1bee064bb9becfb"
+      },
+      "error_code": null,
+      "retryable": null,
+      "timeline_changes": [
+        {
+          "utc": "2026-12-26T19:54:12.999025+00:00",
+          "elapsed_seconds": 0.0,
+          "http_status": 403,
+          "processes": []
+        },
+        {
+          "utc": "2026-12-26T19:54:24.047835+00:00",
+          "elapsed_seconds": 11.049,
+          "http_status": 403,
+          "processes": [
+            {
+              "namespace_pid": 1009,
+              "package_meta_digest": "62a98de15a881bac8c6e44e279c3c4ed09e5a5195923eb71457d0db8bf5a9e40"
+            }
+          ]
+        },
+        {
+          "utc": "2026-12-26T19:54:25.051624+00:00",
+          "elapsed_seconds": 12.053,
+          "http_status": 200,
+          "processes": [
+            {
+              "namespace_pid": 1009,
+              "package_meta_digest": "62a98de15a881bac8c6e44e279c3c4ed09e5a5195923eb71457d0db8bf5a9e40"
+            }
+          ]
+        }
+      ]
+    },
+    "upgrade-003": {
+      "ok": true,
+      "task_id": "t-6b56434d257e44409fccca6a18eefd51",
+      "phase": "Terminal",
+      "outcome": "Succeeded",
+      "updated_at_ms": 1798314998901,
+      "completed_at": 1798314998,
+      "deployment": {
+        "app_doc_object_id": "appdoc:d87ecb13c578451df9f981eafc5b58440635c78ae021b7bcc56f0b777b17ce71",
+        "app_instance_id": "vaultwarden-native-probe.lab.bns.did@lab",
+        "pikg_digest": "62386ded9b1051ec51e662ad02aa30b7ca06d0be3949619d88b7eb8544380710",
+        "spec_generation": 2,
+        "task_id": "t-6b56434d257e44409fccca6a18eefd51"
+      },
+      "error_code": null,
+      "retryable": null,
+      "timeline_changes": [
+        {
+          "utc": "2026-12-26T19:56:23.975867+00:00",
+          "elapsed_seconds": 0.0,
+          "http_status": 200,
+          "processes": [
+            {
+              "namespace_pid": 1769,
+              "package_meta_digest": "62a98de15a881bac8c6e44e279c3c4ed09e5a5195923eb71457d0db8bf5a9e40"
+            }
+          ]
+        },
+        {
+          "utc": "2026-12-26T19:56:32.029380+00:00",
+          "elapsed_seconds": 8.054,
+          "http_status": 500,
+          "processes": []
+        },
+        {
+          "utc": "2026-12-26T19:56:33.036031+00:00",
+          "elapsed_seconds": 9.06,
+          "http_status": 200,
+          "processes": [
+            {
+              "namespace_pid": 2140,
+              "package_meta_digest": "a61d5dbe6e88367fc08373c36673d706cc0583f68d5e979b5791dfbe6e1d7f60"
+            }
+          ]
+        }
+      ]
+    },
+    "broken-004": {
+      "ok": false,
+      "task_id": "t-284255e8fb344f4b83b4df15a33255d7",
+      "phase": "Terminal",
+      "outcome": "Failed",
+      "updated_at_ms": 1798315034870,
+      "completed_at": null,
+      "deployment": null,
+      "error_code": "ACTIVATION_FAILED",
+      "retryable": false,
+      "timeline_changes": [
+        {
+          "utc": "2026-12-26T19:57:00.615360+00:00",
+          "elapsed_seconds": 0.0,
+          "http_status": 200,
+          "processes": [
+            {
+              "namespace_pid": 2140,
+              "package_meta_digest": "a61d5dbe6e88367fc08373c36673d706cc0583f68d5e979b5791dfbe6e1d7f60"
+            }
+          ]
+        },
+        {
+          "utc": "2026-12-26T19:57:08.670825+00:00",
+          "elapsed_seconds": 8.056,
+          "http_status": 500,
+          "processes": []
+        },
+        {
+          "utc": "2026-12-26T19:57:14.703512+00:00",
+          "elapsed_seconds": 14.088,
+          "http_status": 200,
+          "processes": [
+            {
+              "namespace_pid": 2496,
+              "package_meta_digest": "a61d5dbe6e88367fc08373c36673d706cc0583f68d5e979b5791dfbe6e1d7f60"
+            }
+          ]
+        }
+      ],
+      "completed_at_ms": 1798315034870
+    },
+    "rollback-002": {
+      "ok": true,
+      "task_id": "t-7515685550a04cd9b34cd83e2decdf07",
+      "phase": "Terminal",
+      "outcome": "Succeeded",
+      "updated_at_ms": 1798315092457,
+      "completed_at": 1798315092,
+      "deployment": {
+        "app_doc_object_id": "appdoc:cc18b09ae65ccbed48676a74a50df3f1baa4e502649692a63f9a7c3eecb9f2dd",
+        "app_instance_id": "vaultwarden-native-probe.lab.bns.did@lab",
+        "pikg_digest": "642b08e18455e37c80925eeb612805711065f4cf8cc0b17d827f6d1e0be45b12",
+        "spec_generation": 3,
+        "task_id": "t-7515685550a04cd9b34cd83e2decdf07"
+      },
+      "error_code": null,
+      "retryable": null,
+      "timeline_changes": [
+        {
+          "utc": "2026-12-26T19:57:57.342303+00:00",
+          "elapsed_seconds": 0.0,
+          "http_status": 200,
+          "processes": [
+            {
+              "namespace_pid": 2496,
+              "package_meta_digest": "a61d5dbe6e88367fc08373c36673d706cc0583f68d5e979b5791dfbe6e1d7f60"
+            }
+          ]
+        },
+        {
+          "utc": "2026-12-26T19:58:05.392662+00:00",
+          "elapsed_seconds": 8.05,
+          "http_status": 200,
+          "processes": [
+            {
+              "namespace_pid": 2970,
+              "package_meta_digest": "62a98de15a881bac8c6e44e279c3c4ed09e5a5195923eb71457d0db8bf5a9e40"
+            }
+          ]
+        }
+      ]
+    },
+    "upgrade-again-003": {
+      "ok": true,
+      "task_id": "t-8621f7f2c68c4f21a2ab29aa8cf7cd3a",
+      "phase": "Terminal",
+      "outcome": "Succeeded",
+      "updated_at_ms": 1798315132867,
+      "completed_at": 1798315132,
+      "deployment": {
+        "app_doc_object_id": "appdoc:d87ecb13c578451df9f981eafc5b58440635c78ae021b7bcc56f0b777b17ce71",
+        "app_instance_id": "vaultwarden-native-probe.lab.bns.did@lab",
+        "pikg_digest": "62386ded9b1051ec51e662ad02aa30b7ca06d0be3949619d88b7eb8544380710",
+        "spec_generation": 4,
+        "task_id": "t-8621f7f2c68c4f21a2ab29aa8cf7cd3a"
+      },
+      "error_code": null,
+      "retryable": null,
+      "timeline_changes": [
+        {
+          "utc": "2026-12-26T19:58:35.972003+00:00",
+          "elapsed_seconds": 0.0,
+          "http_status": 200,
+          "processes": [
+            {
+              "namespace_pid": 2970,
+              "package_meta_digest": "62a98de15a881bac8c6e44e279c3c4ed09e5a5195923eb71457d0db8bf5a9e40"
+            }
+          ]
+        },
+        {
+          "utc": "2026-12-26T19:58:47.042866+00:00",
+          "elapsed_seconds": 11.071,
+          "http_status": 200,
+          "processes": [
+            {
+              "namespace_pid": 3332,
+              "package_meta_digest": "a61d5dbe6e88367fc08373c36673d706cc0583f68d5e979b5791dfbe6e1d7f60"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "states": {
+    "status-installed": {
+      "app_version": "0.0.2",
+      "serving_version": "0.0.2",
+      "readiness": "READY",
+      "ready_instance_count": 1,
+      "deployment": {
+        "config_published": true,
+        "deployed": true,
+        "expected_instance_count": 1,
+        "healthy": true,
+        "identity": {
+          "app_doc_object_id": "appdoc:cc18b09ae65ccbed48676a74a50df3f1baa4e502649692a63f9a7c3eecb9f2dd",
+          "app_instance_id": "vaultwarden-native-probe.lab.bns.did@lab",
+          "pikg_digest": "642b08e18455e37c80925eeb612805711065f4cf8cc0b17d827f6d1e0be45b12",
+          "spec_generation": 1,
+          "task_id": "t-33006cedbd6c4bb7a1bee064bb9becfb"
+        },
+        "nodes": [
+          {
+            "config_current": true,
+            "deployed": true,
+            "expires_at": 1798314964,
+            "health": "healthy",
+            "healthy": true,
+            "instance_state": "started",
+            "node_id": "ood1",
+            "observed_at": 1798314874,
+            "report": "current",
+            "scheduled": true,
+            "state": "running",
+            "target_state": "started"
+          }
+        ],
+        "ready_instance_count": 1,
+        "should_run": true,
+        "state": "running"
+      },
+      "last_successful_deployment": {
+        "app_doc_object_id": "appdoc:cc18b09ae65ccbed48676a74a50df3f1baa4e502649692a63f9a7c3eecb9f2dd",
+        "app_instance_id": "vaultwarden-native-probe.lab.bns.did@lab",
+        "pikg_digest": "642b08e18455e37c80925eeb612805711065f4cf8cc0b17d827f6d1e0be45b12",
+        "spec_generation": 1,
+        "task_id": "t-33006cedbd6c4bb7a1bee064bb9becfb"
+      },
+      "install_record_state": "installed",
+      "reported_pids": [
+        0
+      ]
+    },
+    "status-upgraded": {
+      "app_version": "0.0.3",
+      "serving_version": "0.0.3",
+      "readiness": "READY",
+      "ready_instance_count": 1,
+      "deployment": {
+        "config_published": true,
+        "deployed": true,
+        "expected_instance_count": 1,
+        "healthy": true,
+        "identity": {
+          "app_doc_object_id": "appdoc:d87ecb13c578451df9f981eafc5b58440635c78ae021b7bcc56f0b777b17ce71",
+          "app_instance_id": "vaultwarden-native-probe.lab.bns.did@lab",
+          "pikg_digest": "62386ded9b1051ec51e662ad02aa30b7ca06d0be3949619d88b7eb8544380710",
+          "spec_generation": 2,
+          "task_id": "t-6b56434d257e44409fccca6a18eefd51"
+        },
+        "nodes": [
+          {
+            "config_current": true,
+            "deployed": true,
+            "expires_at": 1798315108,
+            "health": "healthy",
+            "healthy": true,
+            "instance_state": "started",
+            "node_id": "ood1",
+            "observed_at": 1798315018,
+            "report": "current",
+            "scheduled": true,
+            "state": "running",
+            "target_state": "started"
+          }
+        ],
+        "ready_instance_count": 1,
+        "should_run": true,
+        "state": "running"
+      },
+      "last_successful_deployment": {
+        "app_doc_object_id": "appdoc:d87ecb13c578451df9f981eafc5b58440635c78ae021b7bcc56f0b777b17ce71",
+        "app_instance_id": "vaultwarden-native-probe.lab.bns.did@lab",
+        "pikg_digest": "62386ded9b1051ec51e662ad02aa30b7ca06d0be3949619d88b7eb8544380710",
+        "spec_generation": 2,
+        "task_id": "t-6b56434d257e44409fccca6a18eefd51"
+      },
+      "install_record_state": "installed",
+      "reported_pids": [
+        0
+      ]
+    },
+    "status-candidate": {
+      "app_version": "0.0.3",
+      "serving_version": null,
+      "readiness": "NOT_READY",
+      "ready_instance_count": 0,
+      "deployment": {
+        "config_published": true,
+        "deployed": false,
+        "expected_instance_count": 1,
+        "healthy": false,
+        "identity": {
+          "app_doc_object_id": "appdoc:d87ecb13c578451df9f981eafc5b58440635c78ae021b7bcc56f0b777b17ce71",
+          "app_instance_id": "vaultwarden-native-probe.lab.bns.did@lab",
+          "pikg_digest": "62386ded9b1051ec51e662ad02aa30b7ca06d0be3949619d88b7eb8544380710",
+          "spec_generation": 2,
+          "task_id": "t-6b56434d257e44409fccca6a18eefd51"
+        },
+        "nodes": [
+          {
+            "config_current": true,
+            "deployed": false,
+            "error": {
+              "code": "spawn_failed",
+              "message": "Execute cmd start error:/opt/buckyos/bin/pkgs/nightly-linux-amd64.amd64_linux_app.vaultwarden-native-probe.lab.bns.did/37ecdd9897a383013563bc62478f5cfc79b7ce71c0fe565e41085d46bad2f2b3.pkg/entrypoint.sh exited right after it started (pid 2469)"
+            },
+            "expires_at": 1798315119,
+            "health": "unhealthy",
+            "healthy": false,
+            "instance_state": "exited",
+            "node_id": "ood1",
+            "observed_at": 1798315029,
+            "report": "other_deployment",
+            "scheduled": true,
+            "state": "config_published",
+            "target_state": "started"
+          }
+        ],
+        "ready_instance_count": 0,
+        "should_run": true,
+        "state": "config_published"
+      },
+      "last_successful_deployment": {
+        "app_doc_object_id": "appdoc:d87ecb13c578451df9f981eafc5b58440635c78ae021b7bcc56f0b777b17ce71",
+        "app_instance_id": "vaultwarden-native-probe.lab.bns.did@lab",
+        "pikg_digest": "62386ded9b1051ec51e662ad02aa30b7ca06d0be3949619d88b7eb8544380710",
+        "spec_generation": 2,
+        "task_id": "t-6b56434d257e44409fccca6a18eefd51"
+      },
+      "install_record_state": "installed",
+      "reported_pids": [
+        0
+      ]
+    },
+    "status-recovered": {
+      "app_version": "0.0.3",
+      "serving_version": "0.0.3",
+      "readiness": "READY",
+      "ready_instance_count": 1,
+      "deployment": {
+        "config_published": true,
+        "deployed": true,
+        "expected_instance_count": 1,
+        "healthy": true,
+        "identity": {
+          "app_doc_object_id": "appdoc:d87ecb13c578451df9f981eafc5b58440635c78ae021b7bcc56f0b777b17ce71",
+          "app_instance_id": "vaultwarden-native-probe.lab.bns.did@lab",
+          "pikg_digest": "62386ded9b1051ec51e662ad02aa30b7ca06d0be3949619d88b7eb8544380710",
+          "spec_generation": 2,
+          "task_id": "t-6b56434d257e44409fccca6a18eefd51"
+        },
+        "nodes": [
+          {
+            "config_current": true,
+            "deployed": true,
+            "expires_at": 1798315139,
+            "health": "healthy",
+            "healthy": true,
+            "instance_state": "started",
+            "node_id": "ood1",
+            "observed_at": 1798315049,
+            "report": "current",
+            "scheduled": true,
+            "state": "running",
+            "target_state": "started"
+          }
+        ],
+        "ready_instance_count": 1,
+        "should_run": true,
+        "state": "running"
+      },
+      "last_successful_deployment": {
+        "app_doc_object_id": "appdoc:d87ecb13c578451df9f981eafc5b58440635c78ae021b7bcc56f0b777b17ce71",
+        "app_instance_id": "vaultwarden-native-probe.lab.bns.did@lab",
+        "pikg_digest": "62386ded9b1051ec51e662ad02aa30b7ca06d0be3949619d88b7eb8544380710",
+        "spec_generation": 2,
+        "task_id": "t-6b56434d257e44409fccca6a18eefd51"
+      },
+      "install_record_state": "installed",
+      "reported_pids": [
+        0
+      ]
+    },
+    "status-rollback": {
+      "app_version": "0.0.2",
+      "serving_version": "0.0.2",
+      "readiness": "READY",
+      "ready_instance_count": 1,
+      "deployment": {
+        "config_published": true,
+        "deployed": true,
+        "expected_instance_count": 1,
+        "healthy": true,
+        "identity": {
+          "app_doc_object_id": "appdoc:cc18b09ae65ccbed48676a74a50df3f1baa4e502649692a63f9a7c3eecb9f2dd",
+          "app_instance_id": "vaultwarden-native-probe.lab.bns.did@lab",
+          "pikg_digest": "642b08e18455e37c80925eeb612805711065f4cf8cc0b17d827f6d1e0be45b12",
+          "spec_generation": 3,
+          "task_id": "t-7515685550a04cd9b34cd83e2decdf07"
+        },
+        "nodes": [
+          {
+            "config_current": true,
+            "deployed": true,
+            "expires_at": 1798315200,
+            "health": "healthy",
+            "healthy": true,
+            "instance_state": "started",
+            "node_id": "ood1",
+            "observed_at": 1798315110,
+            "report": "current",
+            "scheduled": true,
+            "state": "running",
+            "target_state": "started"
+          }
+        ],
+        "ready_instance_count": 1,
+        "should_run": true,
+        "state": "running"
+      },
+      "last_successful_deployment": {
+        "app_doc_object_id": "appdoc:cc18b09ae65ccbed48676a74a50df3f1baa4e502649692a63f9a7c3eecb9f2dd",
+        "app_instance_id": "vaultwarden-native-probe.lab.bns.did@lab",
+        "pikg_digest": "642b08e18455e37c80925eeb612805711065f4cf8cc0b17d827f6d1e0be45b12",
+        "spec_generation": 3,
+        "task_id": "t-7515685550a04cd9b34cd83e2decdf07"
+      },
+      "install_record_state": "installed",
+      "reported_pids": [
+        0
+      ]
+    },
+    "status-upgraded-again": {
+      "app_version": "0.0.3",
+      "serving_version": "0.0.3",
+      "readiness": "READY",
+      "ready_instance_count": 1,
+      "deployment": {
+        "config_published": true,
+        "deployed": true,
+        "expected_instance_count": 1,
+        "healthy": true,
+        "identity": {
+          "app_doc_object_id": "appdoc:d87ecb13c578451df9f981eafc5b58440635c78ae021b7bcc56f0b777b17ce71",
+          "app_instance_id": "vaultwarden-native-probe.lab.bns.did@lab",
+          "pikg_digest": "62386ded9b1051ec51e662ad02aa30b7ca06d0be3949619d88b7eb8544380710",
+          "spec_generation": 4,
+          "task_id": "t-8621f7f2c68c4f21a2ab29aa8cf7cd3a"
+        },
+        "nodes": [
+          {
+            "config_current": true,
+            "deployed": true,
+            "expires_at": 1798315246,
+            "health": "healthy",
+            "healthy": true,
+            "instance_state": "started",
+            "node_id": "ood1",
+            "observed_at": 1798315156,
+            "report": "current",
+            "scheduled": true,
+            "state": "running",
+            "target_state": "started"
+          }
+        ],
+        "ready_instance_count": 1,
+        "should_run": true,
+        "state": "running"
+      },
+      "last_successful_deployment": {
+        "app_doc_object_id": "appdoc:d87ecb13c578451df9f981eafc5b58440635c78ae021b7bcc56f0b777b17ce71",
+        "app_instance_id": "vaultwarden-native-probe.lab.bns.did@lab",
+        "pikg_digest": "62386ded9b1051ec51e662ad02aa30b7ca06d0be3949619d88b7eb8544380710",
+        "spec_generation": 4,
+        "task_id": "t-8621f7f2c68c4f21a2ab29aa8cf7cd3a"
+      },
+      "install_record_state": "installed",
+      "reported_pids": [
+        0
+      ]
+    },
+    "status-after-crash": {
+      "app_version": "0.0.3",
+      "serving_version": "0.0.3",
+      "readiness": "READY",
+      "ready_instance_count": 1,
+      "deployment": {
+        "config_published": true,
+        "deployed": true,
+        "expected_instance_count": 1,
+        "healthy": true,
+        "identity": {
+          "app_doc_object_id": "appdoc:d87ecb13c578451df9f981eafc5b58440635c78ae021b7bcc56f0b777b17ce71",
+          "app_instance_id": "vaultwarden-native-probe.lab.bns.did@lab",
+          "pikg_digest": "62386ded9b1051ec51e662ad02aa30b7ca06d0be3949619d88b7eb8544380710",
+          "spec_generation": 4,
+          "task_id": "t-8621f7f2c68c4f21a2ab29aa8cf7cd3a"
+        },
+        "nodes": [
+          {
+            "config_current": true,
+            "deployed": true,
+            "expires_at": 1798315287,
+            "health": "healthy",
+            "healthy": true,
+            "instance_state": "started",
+            "node_id": "ood1",
+            "observed_at": 1798315197,
+            "report": "current",
+            "scheduled": true,
+            "state": "running",
+            "target_state": "started"
+          }
+        ],
+        "ready_instance_count": 1,
+        "should_run": true,
+        "state": "running"
+      },
+      "last_successful_deployment": {
+        "app_doc_object_id": "appdoc:d87ecb13c578451df9f981eafc5b58440635c78ae021b7bcc56f0b777b17ce71",
+        "app_instance_id": "vaultwarden-native-probe.lab.bns.did@lab",
+        "pikg_digest": "62386ded9b1051ec51e662ad02aa30b7ca06d0be3949619d88b7eb8544380710",
+        "spec_generation": 4,
+        "task_id": "t-8621f7f2c68c4f21a2ab29aa8cf7cd3a"
+      },
+      "install_record_state": "installed",
+      "reported_pids": [
+        0
+      ]
+    },
+    "status-final-stopped": {
+      "app_version": "0.0.3",
+      "serving_version": null,
+      "readiness": "READY",
+      "ready_instance_count": 0,
+      "deployment": {
+        "config_published": true,
+        "deployed": true,
+        "expected_instance_count": 1,
+        "healthy": false,
+        "identity": {
+          "app_doc_object_id": "appdoc:d87ecb13c578451df9f981eafc5b58440635c78ae021b7bcc56f0b777b17ce71",
+          "app_instance_id": "vaultwarden-native-probe.lab.bns.did@lab",
+          "pikg_digest": "62386ded9b1051ec51e662ad02aa30b7ca06d0be3949619d88b7eb8544380710",
+          "spec_generation": 4,
+          "task_id": "t-8621f7f2c68c4f21a2ab29aa8cf7cd3a"
+        },
+        "nodes": [
+          {
+            "config_current": true,
+            "deployed": true,
+            "expires_at": 1798315332,
+            "health": "unknown",
+            "healthy": false,
+            "instance_state": "stopped",
+            "node_id": "ood1",
+            "observed_at": 1798315242,
+            "report": "current",
+            "scheduled": true,
+            "state": "stopped",
+            "target_state": "stopped"
+          }
+        ],
+        "ready_instance_count": 0,
+        "should_run": false,
+        "state": "stopped"
+      },
+      "last_successful_deployment": {
+        "app_doc_object_id": "appdoc:d87ecb13c578451df9f981eafc5b58440635c78ae021b7bcc56f0b777b17ce71",
+        "app_instance_id": "vaultwarden-native-probe.lab.bns.did@lab",
+        "pikg_digest": "62386ded9b1051ec51e662ad02aa30b7ca06d0be3949619d88b7eb8544380710",
+        "spec_generation": 4,
+        "task_id": "t-8621f7f2c68c4f21a2ab29aa8cf7cd3a"
+      },
+      "install_record_state": "installed",
+      "reported_pids": [
+        0
+      ]
+    }
+  },
+  "data": {
+    "pre-upgrade-data": {
+      "label": "pre-upgrade",
+      "integrity": "ok",
+      "users": 1,
+      "ciphers": 1,
+      "files": {
+        "rsa_key.pem": "f08038a57636fdee32e46599366182e249f1909e0545a7466e0d80af508e9522",
+        "config.json": "e74032280c554d0fed5694c8c972b37103c35e212d88bd1424e75a4c9e9c3aeb",
+        "lifecycle-file-fixture.bin": "e8ad0bd59ed81258106f76281a1eb6a5c5d014c8ac6f25b466b3d293566eb4cd"
+      },
+      "uid": 65534,
+      "mode": "0o700"
+    },
+    "after-upgrade-data": {
+      "label": "after-upgrade",
+      "integrity": "ok",
+      "users": 1,
+      "ciphers": 2,
+      "files": {
+        "rsa_key.pem": "f08038a57636fdee32e46599366182e249f1909e0545a7466e0d80af508e9522",
+        "config.json": "e74032280c554d0fed5694c8c972b37103c35e212d88bd1424e75a4c9e9c3aeb",
+        "lifecycle-file-fixture.bin": "e8ad0bd59ed81258106f76281a1eb6a5c5d014c8ac6f25b466b3d293566eb4cd"
+      },
+      "uid": 65534,
+      "mode": "0o700"
+    },
+    "after-auto-recovery-data": {
+      "label": "after-auto-recovery",
+      "integrity": "ok",
+      "users": 1,
+      "ciphers": 2,
+      "files": {
+        "rsa_key.pem": "f08038a57636fdee32e46599366182e249f1909e0545a7466e0d80af508e9522",
+        "config.json": "e74032280c554d0fed5694c8c972b37103c35e212d88bd1424e75a4c9e9c3aeb",
+        "lifecycle-file-fixture.bin": "e8ad0bd59ed81258106f76281a1eb6a5c5d014c8ac6f25b466b3d293566eb4cd"
+      },
+      "uid": 65534,
+      "mode": "0o700"
+    },
+    "after-rollback-data": {
+      "label": "after-rollback",
+      "integrity": "ok",
+      "users": 1,
+      "ciphers": 2,
+      "files": {
+        "rsa_key.pem": "f08038a57636fdee32e46599366182e249f1909e0545a7466e0d80af508e9522",
+        "config.json": "e74032280c554d0fed5694c8c972b37103c35e212d88bd1424e75a4c9e9c3aeb",
+        "lifecycle-file-fixture.bin": "e8ad0bd59ed81258106f76281a1eb6a5c5d014c8ac6f25b466b3d293566eb4cd"
+      },
+      "uid": 65534,
+      "mode": "0o700"
+    },
+    "after-crash-data": {
+      "label": "after-crash",
+      "integrity": "ok",
+      "users": 1,
+      "ciphers": 2,
+      "files": {
+        "rsa_key.pem": "f08038a57636fdee32e46599366182e249f1909e0545a7466e0d80af508e9522",
+        "config.json": "e74032280c554d0fed5694c8c972b37103c35e212d88bd1424e75a4c9e9c3aeb",
+        "lifecycle-file-fixture.bin": "e8ad0bd59ed81258106f76281a1eb6a5c5d014c8ac6f25b466b3d293566eb4cd"
+      },
+      "uid": 65534,
+      "mode": "0o700"
+    },
+    "final-stopped-data": {
+      "label": "final-stopped",
+      "integrity": "ok",
+      "users": 1,
+      "ciphers": 2,
+      "files": {
+        "rsa_key.pem": "f08038a57636fdee32e46599366182e249f1909e0545a7466e0d80af508e9522",
+        "config.json": "e74032280c554d0fed5694c8c972b37103c35e212d88bd1424e75a4c9e9c3aeb",
+        "lifecycle-file-fixture.bin": "e8ad0bd59ed81258106f76281a1eb6a5c5d014c8ac6f25b466b3d293566eb4cd"
+      },
+      "uid": 65534,
+      "mode": "0o700"
+    }
+  },
+  "all_private_file_hashes_preserved": true,
+  "api_checks": {
+    "seed": {
+      "mode": "seed",
+      "gateway": true,
+      "fresh_login": true,
+      "synthetic_ciphers": 1,
+      "cipher_preserved": true,
+      "cipher_payload_sha256": "997fb90065a858559b770dbc68ef7b2be7af1142fb5662dc77e54f2c38731257",
+      "fixture": "opaque API fixture; not a Web Vault encryption/client test"
+    },
+    "baseline-verify": {
+      "mode": "verify",
+      "gateway": true,
+      "fresh_login": true,
+      "synthetic_ciphers": 1,
+      "cipher_preserved": true,
+      "cipher_payload_sha256": "997fb90065a858559b770dbc68ef7b2be7af1142fb5662dc77e54f2c38731257",
+      "fixture": "opaque API fixture; not a Web Vault encryption/client test"
+    },
+    "upgrade-add": {
+      "mode": "add",
+      "gateway": true,
+      "fresh_login": true,
+      "synthetic_ciphers": 2,
+      "cipher_preserved": true,
+      "cipher_payload_sha256": "6cef58cfb4dbfb0d348f13cb6808bcdbaee1dfa0667132a0b0d57940052b324f",
+      "fixture": "opaque API fixture; not a Web Vault encryption/client test"
+    },
+    "recovered-verify": {
+      "mode": "verify",
+      "gateway": true,
+      "fresh_login": true,
+      "synthetic_ciphers": 2,
+      "cipher_preserved": true,
+      "cipher_payload_sha256": "6cef58cfb4dbfb0d348f13cb6808bcdbaee1dfa0667132a0b0d57940052b324f",
+      "fixture": "opaque API fixture; not a Web Vault encryption/client test"
+    },
+    "rollback-verify": {
+      "mode": "verify",
+      "gateway": true,
+      "fresh_login": true,
+      "synthetic_ciphers": 2,
+      "cipher_preserved": true,
+      "cipher_payload_sha256": "6cef58cfb4dbfb0d348f13cb6808bcdbaee1dfa0667132a0b0d57940052b324f",
+      "fixture": "opaque API fixture; not a Web Vault encryption/client test"
+    },
+    "crash-verify": {
+      "mode": "verify",
+      "gateway": true,
+      "fresh_login": true,
+      "synthetic_ciphers": 2,
+      "cipher_preserved": true,
+      "cipher_payload_sha256": "6cef58cfb4dbfb0d348f13cb6808bcdbaee1dfa0667132a0b0d57940052b324f",
+      "fixture": "opaque API fixture; not a Web Vault encryption/client test"
+    }
+  },
+  "gateway_and_actual_process": {
+    "checks": {
+      "/": {
+        "status": 200,
+        "bytes": 23186
+      },
+      "/api/config": {
+        "status": 200,
+        "bytes": 717,
+        "domain_correct": true,
+        "registration_closed": true
+      },
+      "/api/sync": {
+        "status": 401,
+        "bytes": 440
+      },
+      "/app/main.vw-client-001.3448c77e56e276fa3.js": {
+        "status": 200,
+        "bytes": 6078632,
+        "sha256": "3448c77e56e276fa3275302d1284ce43ca76aa6a1e24b757cd1311a92be9854a"
+      },
+      "websocket": {
+        "upgrade_status": 101,
+        "signalr_handshake": "passed"
+      }
+    },
+    "processes": [
+      {
+        "pid": 3661,
+        "uid": "65534\t65534\t65534\t65534",
+        "gid": "65534\t65534\t65534\t65534",
+        "no_new_privs": "1",
+        "seccomp": "2",
+        "platform_app_token_present": false,
+        "elf_sha256": "493a8db74b01082baa7a8ce1f36294c7dd2af09e2eeb1b6d6388f4d54d3057b9"
+      }
+    ]
+  },
+  "process_crash": {
+    "signal": "SIGKILL",
+    "recovered": true,
+    "recovery_seconds": 7.048,
+    "previous_namespace_pid": 3332,
+    "new_namespace_pid": 3661
+  },
+  "cleanup": {
+    "namespace_closed": true,
+    "host_services": [],
+    "containers_unchanged": true,
+    "host_opt_buckyos_exists": false,
+    "backups": [
+      {
+        "backup": "pre-upgrade",
+        "integrity": "ok",
+        "users": 1,
+        "ciphers": 1
+      },
+      {
+        "backup": "final",
+        "integrity": "ok",
+        "users": 1,
+        "ciphers": 2
+      }
+    ]
+  },
+  "remaining": [
+    "BKO-VW-012: cross-deployment backoff unchanged",
+    "BKO-VW-013: native PID/start_time and exit/log evidence gaps unchanged",
+    "staging handle expired cleanup warning repeated in four local-file operations; functional tasks and data succeeded/failed as expected",
+    "DOMAIN still configured manually in private config.json",
+    "package rollback does not roll back private database schemas",
+    "synthetic API fixtures are not Web Vault cryptographic/client or attachment tests",
+    "HTTPS/SN, 204, Windows, multi-OOD, uninstall retain/delete and dependency closure remain unverified"
+  ],
+  "raw_artifacts": "private/linux-native-readiness-20261227/"
+}

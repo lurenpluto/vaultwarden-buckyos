@@ -1,0 +1,2224 @@
+diff --git a/doc/zh_CN/reuse-for-apps.md b/doc/zh_CN/reuse-for-apps.md
+index ec5c46d60..eec3bff77 100644
+--- a/doc/zh_CN/reuse-for-apps.md
++++ b/doc/zh_CN/reuse-for-apps.md
+@@ -72,6 +72,7 @@ kevent 的 HTTP 入口不要求会话令牌，kmsg 不检查调用方，两者
+ | 要做的事 | 用什么 | 说明 |
+ | --- | --- | --- |
+ | 选择应用类型 | 能用静态网页、脚本应用或 AiWorkspace 控件时，不需要自己做 Docker 镜像 | [App 类型](../../sdk/zh_CN/app-types.md) |
++| 运行独立 Linux 前台二进制 | 复用 PIKG、NativeProcess 和 gateway；需要非 root 节点绑定 | [native 实验边界](../../sdk/zh_CN/app-native-linux.md) |
+ | 创建、检查、打包、签名 | `buckyos pikg` | [App 类型](../../sdk/zh_CN/app-types.md) |
+ | 准备测试用的 Zone | 开发环境 | [搭建开发环境](../../sdk/zh_CN/dev-environment.md) |
+ | 安装、升级应用 | `buckyos app` | [App 类型](../../sdk/zh_CN/app-types.md) |
+diff --git a/doc/zh_CN/reuse-for-services.md b/doc/zh_CN/reuse-for-services.md
+index ca54ec43b..2892f378f 100644
+--- a/doc/zh_CN/reuse-for-services.md
++++ b/doc/zh_CN/reuse-for-services.md
+@@ -115,6 +115,8 @@ BuckyOS 的系统服务大多用 Rust 写，通用能力分散在四个仓库的
+ | 检查 Task 的输入和结果是否符合 JSON Schema | `buckyos_api::validate_json_schema`，只支持常用的几个关键字 |
+ | 检查模型的回复是否符合 JSON Schema | `llm_context::json_check` |
+ 
++第三方 Linux 前台 App 可使用 `src/kernel/node_daemon/src/native_binary.rs` 接入已有 NativeProcess；不要复制 supervisor。参见 [native 实验入口](../../sdk/zh_CN/app-native-linux.md)。
++
+ ## 还没有统一实现的
+ 
+ 下面几项没有公共函数，现在由各个 crate 自己实现：
+diff --git a/sdk/zh_CN/README.md b/sdk/zh_CN/README.md
+index 22cea1b33..aed858615 100644
+--- a/sdk/zh_CN/README.md
++++ b/sdk/zh_CN/README.md
+@@ -24,6 +24,7 @@ BuckyOS 本身是怎么设计的，见[架构设计](../../doc/zh_CN/README.md)
+ | [开发工作区模板](app-aiws-template.md) | 把工作区做成模板：直接保存、带自定义控件、当作 App 开发和升级 |
+ | [静态网页应用](app-static-web.md) | 只有前端的应用 |
+ | [脚本应用](app-script-host.md) | 由系统的脚本宿主运行的应用 |
++| [Linux native 应用实验](app-native-linux.md) | 前台二进制、非 root 绑定与本地隔离边界 |
+ | [移植已有应用](app-port-existing.md) | 把已有的服务端程序打包成 BuckyOS 应用 |
+ | [自托管群扩展](app-self-host-group.md) | 给自托管群写扩展 |
+ | [Skills](app-skills.md) | 给 Agent 写、打包、安装 skill |
+diff --git a/sdk/zh_CN/app-port-existing.md b/sdk/zh_CN/app-port-existing.md
+index 0fbbe712c..71017c3b4 100644
+--- a/sdk/zh_CN/app-port-existing.md
++++ b/sdk/zh_CN/app-port-existing.md
+@@ -2,6 +2,8 @@
+ 
+ 很多自托管的服务端程序已经以 Docker 镜像的形式发布。把这样的程序装进 BuckyOS，不需要重写：写一份应用元数据，说明程序监听哪个端口、数据放在哪里，再把镜像打成 PIKG 包即可。这篇写给手里有一个现成服务端程序、想让它在 Zone 里运行的开发者，讲移植时要做的判断和改动：包配置、端口与入口、数据目录与持久化、环境变量、Zone 统一登录，以及打包、安装和升级。开始之前，请按[搭建开发环境](dev-environment.md)准备好 Zone 和 `buckyos` CLI。
+ 
++Linux x86_64 上的前台二进制也可采用源码中的 [native 实验入口](app-native-linux.md)，需要额外的内核与身份准入；本文其余步骤针对容器。
++
+ ## 移植前先确认
+ 
+ - Zone 要能运行容器。Linux 上的完整版可以；Windows 上可以用 WSL containers；BuckyOS Desktop Lite 不运行容器，装不了这类应用。
+diff --git a/sdk/zh_CN/app-script-host.md b/sdk/zh_CN/app-script-host.md
+index c0ec0e28c..5a995c49d 100644
+--- a/sdk/zh_CN/app-script-host.md
++++ b/sdk/zh_CN/app-script-host.md
+@@ -4,6 +4,8 @@
+ 
+ 如果你的应用只有前端，看[静态网页应用](app-static-web.md)；如果已经有一个服务端程序或 Docker 镜像，看[移植已有应用](app-port-existing.md)。几种类型的对比见 [App 类型：应该开发哪一种](app-types.md)。
+ 
++独立 Linux ELF 程序使用 [native 实验入口](app-native-linux.md)，不套用本文的 Deno 权限、令牌或脚本宿主契约。
++
+ ## 整体：一个脚本应用怎么跑起来
+ 
+ 脚本应用是一种 `dapp`：它的 AppDoc（应用的元数据文档，带发布者签名）`categories` 里写 `dapp`，包里有一个名为 `script` 的子包，装的就是你的源码。
+diff --git a/sdk/zh_CN/app-types.md b/sdk/zh_CN/app-types.md
+index 269c6bb01..0125b5f70 100644
+--- a/sdk/zh_CN/app-types.md
++++ b/sdk/zh_CN/app-types.md
+@@ -27,7 +27,7 @@
+ 2. 要做的是表格、卡片、看板这类放在工作区里、人和 Agent 一起编辑的内容：写 AiWorkspace 扩展。数据存在工作区里，不需要自己的后端。
+ 3. 只需要前端，数据可以放在系统服务里：做静态网页应用。它没有服务端进程，安装和运行成本最低，在没有容器运行时的 BuckyOS 版本上也能装。
+ 4. 需要自己的服务端逻辑，例如接收回调、定时处理、保存自己的状态：做脚本应用，用 TypeScript 写。系统负责准备运行环境，你不需要构建镜像。
+-5. 已经有一个服务端程序，或者依赖特定的语言、系统库：打包成 Docker 镜像移植过来。它只能在有容器运行时的节点上运行。
++5. 已经有一个服务端程序，或者依赖特定的语言、系统库：打包成 Docker 镜像移植过来。容器包需要有容器运行时的节点；Linux x86_64 前台二进制也可按 [native 实验入口](app-native-linux.md)验证，其隔离与验收边界另列。
+ 6. 功能和群有关，例如在群里加一个面板、在入群或发言前做检查：做自托管群扩展。它底下仍然是第 3、4 或 5 种应用。
+ 
+ 如果拿不准，先从静态网页应用或脚本应用开始：二者都用 TypeScript 和同一个 SDK，网页部分的代码可以通用。
+diff --git a/src/apps/jarvis_agent/agent/cmd_skills/buckyos_admin/SKILL.md b/src/apps/jarvis_agent/agent/cmd_skills/buckyos_admin/SKILL.md
+index 24dbbc427..c71e5ecfb 100644
+--- a/src/apps/jarvis_agent/agent/cmd_skills/buckyos_admin/SKILL.md
++++ b/src/apps/jarvis_agent/agent/cmd_skills/buckyos_admin/SKILL.md
+@@ -42,3 +42,5 @@ buckyos log query --service <id> --since <RFC3339> --limit 100
+ - Logs, diagnostic bundles, expired sessions, Agent recovery, node upgrades, backup / restore / moving the node to another computer, or tracing a fault into the running source: read `$OPENDAN_AGENT_ROOT/cmd_skills/buckyos_admin/references/diagnosis.md`.
+ 
+ For App development or release use `buckyos_app_dev` or `buckyos_dev_release`; for model calls use `xllm` or the relevant `aigc_*` skill.
++
++For Linux native binary experiments, read `references/native-linux.md` before packaging, installation or diagnosis.
+diff --git a/src/apps/jarvis_agent/agent/cmd_skills/buckyos_app_dev/SKILL.md b/src/apps/jarvis_agent/agent/cmd_skills/buckyos_app_dev/SKILL.md
+index 7f097f435..12b6fcc6f 100644
+--- a/src/apps/jarvis_agent/agent/cmd_skills/buckyos_app_dev/SKILL.md
++++ b/src/apps/jarvis_agent/agent/cmd_skills/buckyos_app_dev/SKILL.md
+@@ -27,3 +27,5 @@ Keep the existing RDB version for a code-only change. For managed SQLite on one
+ ## Page tests
+ 
+ Run `agent-browser version`, match `@playwright/test` to the reported `playwright-core` version and set `use: { channel: 'chromium' }` for Playwright tests. Read `$OPENDAN_AGENT_ROOT/cmd_skills/buckyos_app_dev/references/page-tests.md` for the commands, missing browser and pinned-version cases. For a user's live browser session use `browser`.
++
++For Linux native binary experiments, read `references/native-linux.md` before packaging, installation or diagnosis.
+diff --git a/src/apps/jarvis_agent/agent/cmd_skills/buckyos_dev_release/SKILL.md b/src/apps/jarvis_agent/agent/cmd_skills/buckyos_dev_release/SKILL.md
+index edeea0c4a..5cb4b1dcb 100644
+--- a/src/apps/jarvis_agent/agent/cmd_skills/buckyos_dev_release/SKILL.md
++++ b/src/apps/jarvis_agent/agent/cmd_skills/buckyos_dev_release/SKILL.md
+@@ -40,3 +40,5 @@ For PIKG reproducibility, identity, install errors, library packages, removal an
+ - For system release workflows, image tags, R2, SDK/npm, installer artifacts, licensing and Desktop Node Updater checks, read `$OPENDAN_AGENT_ROOT/cmd_skills/buckyos_dev_release/references/releases.md`. Maintainers run release steps using their own push/CI rights.
+ 
+ Use `buckyos_app_dev` to write/debug Apps, `opendan_agent_dev` for Agent templates/skills, and `buckyos_admin` to inspect the running Zone.
++
++For Linux native binary experiments, read `references/native-linux.md` before packaging, installation or diagnosis.
+diff --git a/src/frame/control_panel/src/app_install_driver.rs b/src/frame/control_panel/src/app_install_driver.rs
+index 7e9273500..63729c2ef 100644
+--- a/src/frame/control_panel/src/app_install_driver.rs
++++ b/src/frame/control_panel/src/app_install_driver.rs
+@@ -947,6 +947,73 @@ impl InstallStageDriver for ProductionInstallDriver {
+         } else {
+             (None, None)
+         };
++        buckyos_api::validate_native_app_doc(&app_doc).map_err(|error| {
++            InstallError::new(
++                InstallStage::Inspect,
++                InstallErrorCode::InvalidPackage,
++                false,
++                error,
++            )
++        })?;
++        let native = buckyos_api::native_app_requested(&app_doc.service_config_tips.runtime_caps);
++        if installed_spec.as_ref().is_some_and(|spec| {
++            buckyos_api::native_app_requested(&spec.spec_config.runtime_caps) != native
++        }) {
++            return Err(InstallError::new(InstallStage::Inspect, InstallErrorCode::UnsupportedTarget, false,
++                    "switching an installed App between host_native and another runtime requires a separate App identity"));
++        }
++        if native {
++            let node = target.node_id.as_deref().ok_or_else(|| {
++                InstallError::new(
++                    InstallStage::Inspect,
++                    InstallErrorCode::UnsupportedTarget,
++                    false,
++                    "host_native needs a concrete target node",
++                )
++            })?;
++            let client = runtime.get_system_config_client().await.map_err(|e| {
++                InstallError::new(
++                    InstallStage::Inspect,
++                    InstallErrorCode::Internal,
++                    true,
++                    e.to_string(),
++                )
++            })?;
++            let key = buckyos_api::native_apps_settings_key(node);
++            let raw = client.get(&key).await.map_err(|e| {
++                InstallError::new(
++                    InstallStage::Inspect,
++                    InstallErrorCode::ConfigBlocked,
++                    false,
++                    format!("native OS identity policy {key}: {e}"),
++                )
++            })?;
++            let policy = buckyos_api::NativeAppsSettings::parse(&raw.value).map_err(|e| {
++                InstallError::new(
++                    InstallStage::Inspect,
++                    InstallErrorCode::ConfigBlocked,
++                    false,
++                    e,
++                )
++            })?;
++            let instance =
++                buckyos_api::AppInstanceId::new(app_id.clone(), &owner_user_id).map_err(|e| {
++                    InstallError::new(
++                        InstallStage::Inspect,
++                        InstallErrorCode::InvalidRequest,
++                        false,
++                        e,
++                    )
++                })?;
++            if !policy.apps.contains_key(&instance) {
++                return Err(InstallError::new(
++                    InstallStage::Inspect,
++                    InstallErrorCode::ConfigBlocked,
++                    false,
++                    format!("native App {instance} has no OS identity binding on {node}"),
++                ));
++            }
++        }
+         let requested_params = data.state.requested_params.clone();
+         let install_params = requested_params.clone().unwrap_or_else(|| {
+             inherited_params
+diff --git a/src/frame/nfs_server/src/archive/zip.rs b/src/frame/nfs_server/src/archive/zip.rs
+index 11ff70939..e630febc8 100644
+--- a/src/frame/nfs_server/src/archive/zip.rs
++++ b/src/frame/nfs_server/src/archive/zip.rs
+@@ -257,7 +257,7 @@ pub fn data_start(src: &Arc<Source>, header_offset: u64, compressed: u64) -> Nfs
+ 
+ /// Opens a member for decoding (the crate checks a password against the
+ /// member's encryption header here: the quick check).
+-pub fn open<'a>(zip: &'a mut ZipArchive<PosReader>, m: &Member, password: Option<&[u8]>) -> NfsResult<zip::read::ZipFile<'a, PosReader>> {
++pub fn open<'a>(zip: &'a mut ZipArchive<PosReader>, m: &Member, password: Option<&[u8]>) -> NfsResult<zip::read::ZipFile<'a>> {
+     m.supported()?;
+     let Loc::Zip { index, .. } = &m.loc else { return Err(internal("not a ZIP member")) };
+     let index = index.ok_or_else(|| NfsError::new(ErrorCode::AmbiguousEntry, "another record has the same name"))?;
+diff --git a/src/kernel/buckyos-api/src/app_doc.rs b/src/kernel/buckyos-api/src/app_doc.rs
+index 2f1bb494d..7b565d734 100644
+--- a/src/kernel/buckyos-api/src/app_doc.rs
++++ b/src/kernel/buckyos-api/src/app_doc.rs
+@@ -881,6 +881,7 @@ impl AppDoc {
+     }
+ 
+     pub fn validate(&self) -> Result<()> {
++        crate::validate_native_app_doc(self).map_err(RPCErrors::ReasonError)?;
+         let expected = if let Some(upgrade) = &self.service_config_tips.rdb_upgrade {
+             upgrade.validate(self).map_err(RPCErrors::ReasonError)?;
+             2
+@@ -1190,6 +1191,11 @@ impl AppDocBuilder {
+         self
+     }
+ 
++    pub fn runtime_cap(mut self, name: impl Into<String>, value: impl Into<String>) -> Self {
++        self.service_config_tips.runtime_caps.insert(name.into(), value.into());
++        self
++    }
++
+     pub fn add_permission(mut self, permission: PermissionItem) -> Self {
+         self.permissions.push(permission);
+         self
+@@ -1365,6 +1371,7 @@ impl AppDocBuilder {
+             || self.pkg_list.aarch64_win_app.is_some()
+             || self.pkg_list.amd64_apple_app.is_some()
+             || self.pkg_list.aarch64_apple_app.is_some();
++        let native_binary = crate::native_app_requested(&self.service_config_tips.runtime_caps);
+         let has_agent = self.pkg_list.agent.is_some();
+         let has_agent_skills = self.pkg_list.agent_skills.is_some();
+         let has_aiws = self.pkg_list.others.contains_key(AIWS_SUB_PKG);
+@@ -1399,7 +1406,7 @@ impl AppDocBuilder {
+                 }
+             }
+             AppType::AppService => {
+-                if !has_docker && !has_script {
++                if !has_docker && !has_script && !native_binary {
+                     errors.push("AppService app must include a runtime package (set `pkg_list.script`, `amd64_docker_image`, and/or `aarch64_docker_image`)".to_string());
+                 }
+                 if has_web {
+@@ -1408,7 +1415,7 @@ impl AppDocBuilder {
+                             .to_string(),
+                     );
+                 }
+-                if has_native_app {
++                if has_native_app && !native_binary {
+                     errors.push("AppService app must not include `*_win_app`/`*_apple_app` packages (remove them or change AppType)".to_string());
+                 }
+                 if has_agent || has_agent_skills {
+@@ -1417,7 +1424,9 @@ impl AppDocBuilder {
+                             .to_string(),
+                     );
+                 }
+-                self.ensure_appservice_default_permissions();
++                if !native_binary {
++                    self.ensure_appservice_default_permissions();
++                }
+             }
+             AppType::Web => {
+                 if !has_web {
+diff --git a/src/kernel/buckyos-api/src/lib.rs b/src/kernel/buckyos-api/src/lib.rs
+index 8e17b1212..2ddd3c2f9 100644
+--- a/src/kernel/buckyos-api/src/lib.rs
++++ b/src/kernel/buckyos-api/src/lib.rs
+@@ -60,6 +60,8 @@ mod aicc_usage_log;
+ mod aicc_video;
+ mod app_availability;
+ mod app_doc;
++mod native_app;
++pub use native_app::*;
+ mod app_upgrade;
+ pub mod local_models;
+ pub use local_models::*;
+diff --git a/src/kernel/node_daemon/src/app_loader.rs b/src/kernel/node_daemon/src/app_loader.rs
+index bb8e586bb..dc0a2b660 100644
+--- a/src/kernel/node_daemon/src/app_loader.rs
++++ b/src/kernel/node_daemon/src/app_loader.rs
+@@ -212,6 +212,7 @@ pub(crate) enum RuntimeType {
+     /// BuckyOS Desktop Lite): one of the product's preinstalled ones or a
+     /// user's own.
+     NativeScript,
++    NativeBinary,
+     /// A `model` App: an inference engine process of this node
+     /// (`model_runtime`).
+     Model,
+@@ -430,6 +431,15 @@ pub struct AppLoader {
+     product_override: Option<ProductProfile>,
+     /// Tests: the model runtime (else the node's).
+     model_env_override: Option<Arc<crate::model_runtime::ModelEnv>>,
++    #[cfg(test)]
++    native_binary_fixture: Option<NativeBinaryFixture>,
++}
++
++#[cfg(test)]
++struct NativeBinaryFixture {
++    package: PathBuf,
++    root: PathBuf,
++    binding: Option<buckyos_api::ExecutorRunAs>,
+ }
+ 
+ impl AppLoader {
+@@ -457,6 +467,8 @@ impl AppLoader {
+             native_deno_override: None,
+             product_override: None,
+             model_env_override: None,
++            #[cfg(test)]
++            native_binary_fixture: None,
+         }
+     }
+ 
+@@ -476,6 +488,8 @@ impl AppLoader {
+             native_deno_override: None,
+             product_override: None,
+             model_env_override: None,
++            #[cfg(test)]
++            native_binary_fixture: None,
+         }
+     }
+ 
+@@ -522,6 +536,13 @@ impl AppLoader {
+         self
+     }
+ 
++    #[cfg(test)]
++    pub(crate) fn with_native_binary_fixture(mut self, package: PathBuf, root: PathBuf, binding: Option<buckyos_api::ExecutorRunAs>) -> Self {
++        self.native_state_root_override = Some(root.join("state"));
++        self.native_binary_fixture = Some(NativeBinaryFixture { package, root, binding });
++        self
++    }
++
+     #[cfg(test)]
+     pub(crate) fn with_model_env(mut self, env: Arc<crate::model_runtime::ModelEnv>) -> Self {
+         self.model_env_override = Some(env);
+@@ -554,6 +575,12 @@ impl AppLoader {
+         );
+ 
+         match runtime {
++            RuntimeType::NativeBinary => {
++                let root = self.native_binary_package_root(true).await?
++                    .ok_or_else(|| self.pkg_not_found("Linux native package"))?;
++                crate::native_binary::load_entry(&root).map_err(|e| exec_error("deploy", e))?;
++                self.native_binary_binding().await.map_err(|e| exec_error("deploy", e))?;
++            }
+             RuntimeType::Docker => {
+                 self.prepare_docker_image().await?;
+             }
+@@ -619,6 +646,7 @@ impl AppLoader {
+             RuntimeType::Agent => self.start_agent().await,
+             RuntimeType::NativeAgent => self.start_native_agent().await,
+             RuntimeType::NativeScript => self.start_native_script().await,
++            RuntimeType::NativeBinary => self.start_native(self.try_start_native_binary()).await,
+             RuntimeType::Model => {
+                 let env = self.model_env();
+                 crate::model_runtime::ModelInstance::new(&env, self.model_config()?)
+@@ -653,7 +681,7 @@ impl AppLoader {
+             RuntimeType::Docker => self.stop_docker().await,
+             RuntimeType::HostScript => self.stop_host_script().await,
+             RuntimeType::Agent => self.stop_agent().await,
+-            RuntimeType::NativeAgent | RuntimeType::NativeScript => {
++            RuntimeType::NativeAgent | RuntimeType::NativeScript | RuntimeType::NativeBinary => {
+                 // Stopped on purpose: no failure to report any more.
+                 let process = self.native_process();
+                 process.stop().await?;
+@@ -756,6 +784,25 @@ impl AppLoader {
+         );
+ 
+         match runtime {
++            RuntimeType::NativeBinary => {
++                let binding = match self.native_binary_binding().await {
++                    Ok(binding) => binding,
++                    Err(message) => {
++                        self.native_process().stop().await?;
++                        return Ok(AppDeploymentObservation::native(
++                            ServiceInstanceState::NotExist, DeploymentHealth::Unhealthy,
++                            Some(DeploymentError { code: ERR_NOT_ADMITTED.into(), message, detail: None }),
++                        ));
++                    }
++                };
++                let installed = self.native_binary_package_root(false).await?.is_some();
++                let key = self.native_binary_deployment_key(&binding);
++                let process = self.native_process();
++                if !installed || process.record().is_some_and(|record| record.deployment != key) {
++                    process.stop().await.map_err(|e| exec_error("stop", e.to_string()))?;
++                }
++                return self.observe_native_state(installed, &key).await;
++            }
+             RuntimeType::NativeAgent => {
+                 return self.observe_native(self.agent_pkg_id()).await;
+             }
+@@ -811,7 +858,7 @@ impl AppLoader {
+                 ));
+                 desc
+             }
+-            RuntimeType::NativeAgent | RuntimeType::NativeScript | RuntimeType::Model | RuntimeType::Vm => {
++            RuntimeType::NativeAgent | RuntimeType::NativeScript | RuntimeType::NativeBinary | RuntimeType::Model | RuntimeType::Vm => {
+                 return Err(ControlRuntItemErrors::NotSupport(
+                     "vm runtime is reserved but not implemented".to_string(),
+                 ));
+@@ -938,6 +985,16 @@ impl AppLoader {
+                 vec![CommandSpec::new("kill", ["<recorded process group>"])]
+             }
+             (RuntimeType::NativeAgent, ControlOperation::Status) => Vec::new(),
++            (RuntimeType::NativeBinary, ControlOperation::Deploy) => {
++                vec![CommandSpec::new("pkg-install", [self.native_binary_pkg_id().ok_or_else(|| self.pkg_not_found("Linux native package"))?])]
++            }
++            (RuntimeType::NativeBinary, ControlOperation::Start) => {
++                vec![CommandSpec::new("<native package entry>", std::iter::empty::<String>())]
++            }
++            (RuntimeType::NativeBinary, ControlOperation::Stop) => {
++                vec![CommandSpec::new("kill", ["<recorded process group>"])]
++            }
++            (RuntimeType::NativeBinary, ControlOperation::Status) => Vec::new(),
+             (RuntimeType::NativeScript, ControlOperation::Deploy) => {
+                 let pkg_id = self
+                     .script_pkg_id()
+@@ -1147,6 +1204,29 @@ impl AppLoader {
+ 
+     fn resolve_runtime(&self) -> Result<RuntimeType> {
+         let app_type = self.effective_app_type();
++        if buckyos_api::native_app_requested(&self.install_config().runtime_caps) {
++            let settings = self.install_config();
++            let service = match &self.config {
++                LoaderConfig::Service(config) => config,
++                LoaderConfig::Local(_) => return Err(ControlRuntItemErrors::NotSupport("host_native requires a managed App instance".into())),
++            };
++            if self.platform != (PlatformTarget { os: PlatformOs::Linux, arch: PlatformArch::Amd64 })
++                || self.run_mode() != AppRunMode::Native || app_type != AppType::AppService
++                || !self.product()?.capabilities.user_service_apps
++                || service.node_execution_spec.packages.len() != 1
++                || self.native_binary_pkg_id().is_none()
++                || !service.node_execution_spec.permission.is_empty()
++                || !settings.rdb_instances.is_empty() || settings.rdb_upgrade.is_some()
++                || !settings.buckets.is_empty() || !settings.data_mount_point.is_empty()
++                || !settings.external_mount_point.is_empty() || !settings.local_cache_mount_point.is_empty()
++                || settings.container_param.is_some() || settings.start_param.is_some() || !settings.bash_envs.is_empty()
++                || settings.storage_quota_mib.is_some() || settings.instance_volume != Default::default()
++                || settings.service_config.values().any(|endpoint| endpoint.protocol == buckyos_api::ServiceProtocol::Udp)
++            {
++                return Err(ControlRuntItemErrors::NotSupport("host_native v1 requires a Full Linux x86_64 dapp with one native package and private directories".into()));
++            }
++            return Ok(RuntimeType::NativeBinary);
++        }
+         if self.install_config().rdb_upgrade.is_some()
+             && (app_type != AppType::AppService
+                 || self.script_pkg_id().is_none()
+@@ -1683,7 +1763,7 @@ impl AppLoader {
+     /// still holds (cleared once it runs and listens).
+     pub(crate) fn native_failure(&self) -> Option<DeploymentError> {
+         match self.resolve_runtime() {
+-            Ok(RuntimeType::NativeAgent | RuntimeType::NativeScript) => {
++            Ok(RuntimeType::NativeAgent | RuntimeType::NativeScript | RuntimeType::NativeBinary) => {
+                 self.native_process().failure().map(|failure| failure.error)
+             }
+             Ok(RuntimeType::Model) => match &self.config {
+@@ -1753,12 +1833,16 @@ impl AppLoader {
+             Some(pkg_id) => self.try_load_pkg(&pkg_id).await.is_some(),
+             None => false,
+         };
++        self.observe_native_state(installed, &self.deployment_key()).await
++    }
++
++    async fn observe_native_state(&self, installed: bool, deployment: &str) -> Result<AppDeploymentObservation> {
+         if !installed {
+             return Ok(AppDeploymentObservation::without_container(ServiceInstanceState::NotExist));
+         }
+         let process = self.native_process();
+         if let Some(record) = process.running() {
+-            if record.deployment != self.deployment_key() {
++            if record.deployment != deployment {
+                 // Another deployment (an update): start replaces it.
+                 return Ok(AppDeploymentObservation::without_container(ServiceInstanceState::Stopped));
+             }
+@@ -1870,6 +1954,193 @@ impl AppLoader {
+         Ok(env)
+     }
+ 
++    fn native_binary_pkg_id(&self) -> Option<String> {
++        match &self.config {
++            LoaderConfig::Service(config) => config
++                .node_execution_spec
++                .packages
++                .get("amd64_linux_app")?
++                .get_pkg_id_with_objid(),
++            LoaderConfig::Local(_) => None,
++        }
++    }
++
++    async fn native_binary_package_root(&self, install: bool) -> Result<Option<PathBuf>> {
++        #[cfg(test)]
++        if let Some(fixture) = &self.native_binary_fixture {
++            return Ok(fixture.package.is_dir().then(|| fixture.package.clone()));
++        }
++        let id = self
++            .native_binary_pkg_id()
++            .ok_or_else(|| self.pkg_not_found("Linux native package"))?;
++        if install {
++            Ok(Some(self.ensure_pkg_installed(&id).await?.full_path))
++        } else {
++            Ok(self.try_load_pkg(&id).await.map(|media| media.full_path))
++        }
++    }
++
++    async fn native_binary_binding(&self) -> std::result::Result<buckyos_api::ExecutorRunAs, String> {
++        if !crate::native_binary::available() {
++            return Err(
++                "host_native requires a Linux x86_64 root supervisor and Landlock ABI >= 6".into(),
++            );
++        }
++        #[cfg(test)]
++        if let Some(fixture) = &self.native_binary_fixture {
++            let binding = fixture
++                .binding
++                .clone()
++                .ok_or("native App binding is absent")?;
++            crate::native_binary::validate_identity(&binding)?;
++            return Ok(binding);
++        }
++        let LoaderConfig::Service(config) = &self.config else {
++            return Err("native App must be managed".into());
++        };
++        let runtime = get_buckyos_api_runtime().map_err(|e| e.to_string())?;
++        let client = runtime
++            .get_system_config_client()
++            .await
++            .map_err(|e| e.to_string())?;
++        let key = buckyos_api::native_apps_settings_key(&config.node_id);
++        let raw = client
++            .get(&key)
++            .await
++            .map_err(|e| format!("native policy {key} unavailable: {e}"))?;
++        let policy = buckyos_api::NativeAppsSettings::parse(&raw.value)?;
++        let binding = policy
++            .apps
++            .get(&config.node_execution_spec.app_instance_id)
++            .cloned()
++            .ok_or("native App has no OS identity binding on this node")?;
++        crate::native_binary::validate_identity(&binding)?;
++        Ok(binding)
++    }
++
++    fn native_binary_directories(&self) -> [PathBuf; 5] {
++        #[cfg(test)]
++        if let Some(fixture) = &self.native_binary_fixture {
++            return ["data", "cache", "logs", "storage", "tmp"].map(|name| fixture.root.join(name));
++        }
++        [
++            self.app_data_dir(),
++            self.app_cache_dir(),
++            self.worker_log_dir(),
++            self.worker_storage_dir(),
++            self.app_local_cache_dir(),
++        ]
++    }
++
++    fn native_binary_deployment_key(&self, binding: &buckyos_api::ExecutorRunAs) -> String {
++        format!(
++            "{}#native-v1:{}:{}",
++            self.deployment_key(),
++            binding.uid,
++            binding.gid
++        )
++    }
++
++    async fn try_start_native_binary(&self) -> std::result::Result<(), (&'static str, String)> {
++        let binding = self
++            .native_binary_binding()
++            .await
++            .map_err(|e| (ERR_NOT_ADMITTED, e))?;
++        let root = self
++            .native_binary_package_root(true)
++            .await
++            .map_err(|e| (ERR_ENTRY, e.to_string()))?
++            .ok_or_else(|| (ERR_ENTRY, "native package is not installed".into()))?;
++        let root = root
++            .canonicalize()
++            .map_err(|e| (ERR_ENTRY, e.to_string()))?;
++        let (program, args) = crate::native_binary::load_entry(&root).map_err(|e| (ERR_ENTRY, e))?;
++        let ports: BTreeMap<String, u16> = self.service_ports_config().into_iter().collect();
++        let primary = primary_service_port(ports.iter().map(|(name, port)| (name.as_str(), *port)))
++            .ok_or_else(|| {
++                (
++                    ERR_PORT_CONFIG,
++                    "native App needs a www or sole service port".into(),
++                )
++            })?;
++        let dirs = self.native_binary_directories();
++        for dir in &dirs {
++            crate::native_binary::private_directory(dir, &binding)
++                .map_err(|e| (ERR_NOT_ADMITTED, e))?;
++        }
++        let sandbox = crate::native_binary::Sandbox::new(
++            &binding,
++            &root,
++            &dirs,
++            &ports.values().copied().collect::<Vec<_>>(),
++        )
++        .map_err(|e| (ERR_NOT_ADMITTED, e))?;
++        let mut env = HashMap::from([
++            ("PATH".into(), "/usr/bin:/bin".into()),
++            ("LANG".into(), "C.UTF-8".into()),
++            ("BUCKYOS_APP_ID".into(), self.app_id.clone()),
++            ("BUCKYOS_APP_DID".into(), self.app_did_string()),
++            (
++                "BUCKYOS_APP_INSTANCE_ID".into(),
++                self.app_instance_id().to_string(),
++            ),
++            ("BUCKYOS_OWNER_USER_ID".into(), self.owner_user_id.clone()),
++            ("BUCKYOS_APP_TYPE".into(), "native".into()),
++            ("BUCKYOS_SERVICE_PORT".into(), primary.to_string()),
++            (
++                "BUCKYOS_SERVICE_PORTS".into(),
++                serde_json::to_string(&ports).map_err(|e| (ERR_PORT_CONFIG, e.to_string()))?,
++            ),
++            (
++                "BUCKYOS_PKG_DIR".into(),
++                root.to_string_lossy().into_owned(),
++            ),
++        ]);
++        for (key, path) in [
++            ("BUCKYOS_DATA_DIR", &dirs[0]),
++            ("HOME", &dirs[0]),
++            ("BUCKYOS_CACHE_DIR", &dirs[1]),
++            ("XDG_CACHE_HOME", &dirs[1]),
++            ("BUCKYOS_LOG_DIR", &dirs[2]),
++            ("BUCKYOS_STORAGE_DIR", &dirs[3]),
++            ("TMPDIR", &dirs[4]),
++        ] {
++            env.insert(key.into(), path.to_string_lossy().into_owned());
++        }
++        let process = self.native_process();
++        process
++            .stop()
++            .await
++            .map_err(|e| (ERR_SPAWN, e.to_string()))?;
++        self.check_native_ports(&ports)?;
++        let log = process.supervisor_log();
++        process
++            .spawn_with(
++                &program,
++                &args,
++                &env,
++                &root,
++                &log,
++                &self.native_binary_deployment_key(&binding),
++                ports,
++                Some(&sandbox),
++            )
++            .map_err(|e| (ERR_SPAWN, e.to_string()))?;
++        tokio::time::sleep(Duration::from_millis(500)).await;
++        if process.running().is_none() {
++            let tail = crate::native_app::log_tail(&log);
++            process
++                .stop()
++                .await
++                .map_err(|e| (ERR_SPAWN, e.to_string()))?;
++            return Err((
++                ERR_SPAWN,
++                format!("native entry exited during startup: {tail}"),
++            ));
++        }
++        Ok(())
++    }
++
+     /// Start the Agent Service as a detached process of this node with the
+     /// same identity contract as the worker container (device-signed
+     /// `BUCKYOS_APP_TOKEN`, app identity env), host paths and the node's
+@@ -4193,7 +4464,7 @@ impl AppLoader {
+         let uses_docker = runtime.as_ref().is_some_and(|runtime| {
+             !matches!(
+                 runtime,
+-                RuntimeType::NativeAgent | RuntimeType::NativeScript | RuntimeType::Model
++                RuntimeType::NativeAgent | RuntimeType::NativeScript | RuntimeType::NativeBinary | RuntimeType::Model
+             )
+         });
+         if runtime == Some(RuntimeType::Model) {
+diff --git a/src/kernel/node_daemon/src/main.rs b/src/kernel/node_daemon/src/main.rs
+index 207399f7e..a8d810af3 100644
+--- a/src/kernel/node_daemon/src/main.rs
++++ b/src/kernel/node_daemon/src/main.rs
+@@ -20,6 +20,7 @@ mod model_runtime;
+ mod node_daemon;
+ mod node_executor_host;
+ mod native_app;
++mod native_binary;
+ mod paios_images;
+ mod product;
+ mod region_probe;
+diff --git a/src/kernel/node_daemon/src/native_app.rs b/src/kernel/node_daemon/src/native_app.rs
+index ffc2ed9f1..8d551abba 100644
+--- a/src/kernel/node_daemon/src/native_app.rs
++++ b/src/kernel/node_daemon/src/native_app.rs
+@@ -95,6 +95,10 @@ impl NativeProcess {
+         self.state_dir.join(format!("{}.failure.json", self.key))
+     }
+ 
++    pub(crate) fn supervisor_log(&self) -> PathBuf {
++        self.state_dir.join("logs").join(format!("{}.log", self.key))
++    }
++
+     /// The recorded process, whether or not it still runs.
+     pub(crate) fn record(&self) -> Option<NativeProcessRecord> {
+         let raw = fs::read_to_string(self.record_path()).ok()?;
+@@ -133,9 +137,26 @@ impl NativeProcess {
+         log: &Path,
+         deployment: &str,
+         ports: BTreeMap<String, u16>,
++    ) -> Result<NativeProcessRecord> {
++        self.spawn_with(program, args, env, cwd, log, deployment, ports, None)
++    }
++
++    pub(crate) fn spawn_with(
++        &self,
++        program: &Path,
++        args: &[String],
++        env: &HashMap<String, String>,
++        cwd: &Path,
++        log: &Path,
++        deployment: &str,
++        ports: BTreeMap<String, u16>,
++        sandbox: Option<&crate::native_binary::Sandbox>,
+     ) -> Result<NativeProcessRecord> {
+         rotate_log(log);
+-        let pid = crate::service_pkg::spawn_detached_logged(program, args, Some(env), Some(cwd), log)
++        let pid = match sandbox {
++            Some(_) => crate::service_pkg::spawn_detached_logged_with(program, args, Some(env), Some(cwd), log, sandbox),
++            None => crate::service_pkg::spawn_detached_logged(program, args, Some(env), Some(cwd), log),
++        }
+             .map_err(|error| exec_error("start", error.to_string()))?;
+         let identity = crate::service_pkg::read_process_identity(pid as i32).ok_or_else(|| {
+             exec_error(
+diff --git a/src/kernel/node_daemon/src/node_daemon.rs b/src/kernel/node_daemon/src/node_daemon.rs
+index b7b3240b1..24b2689d8 100644
+--- a/src/kernel/node_daemon/src/node_daemon.rs
++++ b/src/kernel/node_daemon/src/node_daemon.rs
+@@ -721,6 +721,11 @@ async fn update_device_info_checked(
+     syste_config_client: &SystemConfigClient,
+ ) -> SytemConfigResult<()> {
+     let device_key = format!("devices/{}/info", device_info.name.as_str());
++    let mut device_info = device_info.clone();
++    device_info.device_doc.capbilities.remove(buckyos_api::NATIVE_APP_CAPABILITY);
++    if crate::native_binary::available() {
++        device_info.device_doc.capbilities.insert(buckyos_api::NATIVE_APP_CAPABILITY.into(), buckyos_api::NATIVE_APP_VERSION);
++    }
+     #[cfg(windows)]
+     let device_info = {
+         let mut report = device_info.clone();
+diff --git a/src/kernel/node_daemon/src/service_pkg.rs b/src/kernel/node_daemon/src/service_pkg.rs
+index 1a98024eb..b385d1d8b 100644
+--- a/src/kernel/node_daemon/src/service_pkg.rs
++++ b/src/kernel/node_daemon/src/service_pkg.rs
+@@ -1000,7 +1000,7 @@ pub(crate) fn spawn_detached(
+     envs: Option<&HashMap<String, String>>,
+     cwd: Option<&Path>,
+ ) -> Result<u32> {
+-    spawn_detached_with(program, args, envs, cwd, Stdio::null(), Stdio::null())
++    spawn_detached_with(program, args, envs, cwd, Stdio::null(), Stdio::null(), None)
+ }
+ 
+ /// [`spawn_detached`] with stdout and stderr appended to `log`.
+@@ -1010,6 +1010,17 @@ pub(crate) fn spawn_detached_logged(
+     envs: Option<&HashMap<String, String>>,
+     cwd: Option<&Path>,
+     log: &Path,
++) -> Result<u32> {
++    spawn_detached_logged_with(program, args, envs, cwd, log, None)
++}
++
++pub(crate) fn spawn_detached_logged_with(
++    program: &Path,
++    args: &[String],
++    envs: Option<&HashMap<String, String>>,
++    cwd: Option<&Path>,
++    log: &Path,
++    sandbox: Option<&crate::native_binary::Sandbox>,
+ ) -> Result<u32> {
+     let open = || {
+         std::fs::OpenOptions::new()
+@@ -1022,7 +1033,7 @@ pub(crate) fn spawn_detached_logged(
+     };
+     let stdout = open()?;
+     let stderr = open()?;
+-    spawn_detached_with(program, args, envs, cwd, Stdio::from(stdout), Stdio::from(stderr))
++    spawn_detached_with(program, args, envs, cwd, Stdio::from(stdout), Stdio::from(stderr), sandbox)
+ }
+ 
+ fn spawn_detached_with(
+@@ -1032,8 +1043,14 @@ fn spawn_detached_with(
+     cwd: Option<&Path>,
+     stdout: Stdio,
+     stderr: Stdio,
++    sandbox: Option<&crate::native_binary::Sandbox>,
+ ) -> Result<u32> {
+     let mut cmd = std::process::Command::new(program);
++    if let Some(sandbox) = sandbox {
++        sandbox.configure(&mut cmd).map_err(|error| {
++            ServiceControlError::ReasonError(format!("prepare native isolation failed: {error}"))
++        })?;
++    }
+     cmd.args(args);
+     cmd.stdin(Stdio::null());
+     cmd.stdout(stdout);
+diff --git a/src/kernel/node_daemon/src/test_app_loader.rs b/src/kernel/node_daemon/src/test_app_loader.rs
+index bbac444eb..d5aabe8cd 100644
+--- a/src/kernel/node_daemon/src/test_app_loader.rs
++++ b/src/kernel/node_daemon/src/test_app_loader.rs
+@@ -2972,3 +2972,361 @@ async fn removal_retains_or_deletes_only_the_owners_managed_databases() {
+         assert_eq!(fs::read_to_string(neighbour).unwrap(), "untouched");
+     }
+ }
++
++
++fn native_binary_loader(
++    package: &Path,
++    root: &Path,
++    port: u16,
++    binding: Option<buckyos_api::ExecutorRunAs>,
++) -> AppLoader {
++    let mut doc = build_appservice_doc();
++    doc.create_time = 1_800_000_000;
++    doc.last_update_time = 1_800_000_000;
++    doc.exp = 1_957_680_000;
++    doc.pkg_list = Default::default();
++    doc.pkg_list.amd64_linux_app = Some(
++        SubPkgDesc::new("native.demo.example#0.1.0")
++            .package_meta_object_id(test_package_object_id(11)),
++    );
++    doc.service_config_tips
++        .runtime_caps
++        .insert("host_native".into(), "enabled".into());
++    doc.req_capbilities.insert("host_native".into(), 1);
++    doc.permissions.clear();
++    let mut install = build_spec_config(&doc);
++    install.runtime_caps = doc.service_config_tips.runtime_caps.clone();
++    let spec = build_test_app_spec(doc, install);
++    let mut config = AppServiceInstanceConfig::new("ood1", &spec).unwrap();
++    config.run_mode = buckyos_api::AppRunMode::Native;
++    config.service_ports_config = HashMap::from([("www".into(), port)]);
++    AppLoader::new_for_service(&spec.app_instance_id.to_string(), config)
++        .with_platform(PlatformTarget::new(PlatformOs::Linux, PlatformArch::Amd64))
++        .with_container_support_override(true)
++        .with_native_binary_fixture(package.to_path_buf(), root.to_path_buf(), binding)
++}
++
++#[test]
++fn native_binary_selection_is_explicit_and_linux_only() {
++    let root = tempdir().unwrap();
++    let loader = native_binary_loader(root.path(), root.path(), 12345, None);
++    assert_eq!(
++        native_binary_loader(root.path(), root.path(), 12345, None)
++            .with_container_support_override(false)
++            .preview_operation(ControlOperation::Start).unwrap().runtime,
++        RuntimeType::NativeBinary,
++    );
++    assert_eq!(
++        loader
++            .preview_operation(ControlOperation::Start)
++            .unwrap()
++            .runtime,
++        RuntimeType::NativeBinary
++    );
++    for platform in [
++        PlatformTarget::new(PlatformOs::Linux, PlatformArch::Aarch64),
++        PlatformTarget::new(PlatformOs::Windows, PlatformArch::Amd64),
++        PlatformTarget::new(PlatformOs::Macos, PlatformArch::Amd64),
++    ] {
++        assert!(native_binary_loader(root.path(), root.path(), 12345, None)
++            .with_platform(platform)
++            .preview_operation(ControlOperation::Start)
++            .is_err());
++    }
++    assert_eq!(
++        build_service_loader(
++            build_appservice_doc(),
++            HashMap::new(),
++            PlatformTarget::new(PlatformOs::Linux, PlatformArch::Amd64),
++            true
++        )
++        .preview_operation(ControlOperation::Start)
++        .unwrap()
++        .runtime,
++        RuntimeType::Docker
++    );
++}
++
++#[cfg(all(target_os = "linux", target_arch = "x86_64"))]
++struct NativeTestCleanup(crate::native_app::NativeProcess);
++
++#[cfg(all(target_os = "linux", target_arch = "x86_64"))]
++impl Drop for NativeTestCleanup {
++    fn drop(&mut self) {
++        if let Some(record) = self.0.running() {
++            unsafe {
++                libc::kill(-record.pid, libc::SIGKILL);
++            }
++        }
++    }
++}
++
++#[cfg(all(target_os = "linux", target_arch = "x86_64"))]
++#[tokio::test]
++#[ignore = "requires root and Landlock ABI >= 6; only temporary synthetic data"]
++async fn native_binary_isolation_and_lifecycle() {
++    use std::os::unix::fs::PermissionsExt;
++    assert!(crate::native_binary::available());
++    let binding = buckyos_api::ExecutorRunAs {
++        uid: 65534,
++        gid: 65534,
++    };
++    let root = tempdir().unwrap();
++    fs::set_permissions(root.path(), fs::Permissions::from_mode(0o755)).unwrap();
++    let package = root.path().join("package");
++    fs::create_dir(&package).unwrap();
++    let outside = root.path().join("other-app");
++    fs::create_dir(&outside).unwrap();
++    fs::set_permissions(&outside, fs::Permissions::from_mode(0o777)).unwrap();
++    fs::write(outside.join("secret"), "synthetic-other-app-secret").unwrap();
++    fs::set_permissions(outside.join("secret"), fs::Permissions::from_mode(0o666)).unwrap();
++    let code = r#"#!/usr/bin/python3
++import os, json, socket, pathlib, sys, signal
++root = pathlib.Path(os.environ['BUCKYOS_DATA_DIR'])
++outside = pathlib.Path(sys.argv[1])
++checks = {'uid': os.getuid(), 'gid': os.getgid(), 'groups': os.getgroups(), 'token_absent': 'BUCKYOS_APP_TOKEN' not in os.environ, 'inherited_absent': 'NATIVE_TEST_SENTINEL' not in os.environ}
++def denied(name, fn):
++    try:
++        fn()
++        checks[name] = False
++    except PermissionError:
++        checks[name] = True
++denied('outside_read', lambda: (outside/'secret').read_text())
++denied('outside_write', lambda: (outside/'new').write_text('bad'))
++denied('outside_truncate', lambda: (outside/'secret').write_text('bad'))
++denied('package_write', lambda: pathlib.Path(__file__).write_text('bad'))
++denied('unix_socket', lambda: socket.socket(socket.AF_UNIX))
++denied('unix_datagram_pair', lambda: socket.socketpair(socket.AF_UNIX, socket.SOCK_DGRAM))
++pair = socket.socketpair()
++pair[0].send(b'ok')
++checks['stream_pair'] = pair[1].recv(2) == b'ok'
++pair[0].close(); pair[1].close()
++denied('wrong_port', lambda: socket.socket().bind(('127.0.0.1', 1)))
++link = root/'outside-link'
++link.symlink_to(outside/'secret')
++denied('symlink_read', lambda: link.read_text())
++(root/'persistent').write_text('synthetic-item')
++checks['own_write'] = (root/'persistent').read_text() == 'synthetic-item'
++(root/'probe.json').write_text(json.dumps(checks))
++s = socket.socket()
++s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
++s.bind(('127.0.0.1', int(os.environ['BUCKYOS_SERVICE_PORT'])))
++s.listen()
++while True:
++    c, _ = s.accept()
++    c.close()
++"#;
++    fs::write(package.join("server"), code).unwrap();
++    fs::set_permissions(package.join("server"), fs::Permissions::from_mode(0o755)).unwrap();
++    fs::write(
++        package.join("buckyos_native.json"),
++        serde_json::json!({"schema_version":1,"entry":"server","args":[outside]}).to_string(),
++    )
++    .unwrap();
++    let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
++    let port = listener.local_addr().unwrap().port();
++    let instance = root.path().join("instance");
++    let _cleanup = NativeTestCleanup(crate::native_app::NativeProcess::new(
++        instance.join("state"),
++        test_runtime_key("demo.example"),
++    ));
++    let loader = native_binary_loader(&package, &instance, port, Some(binding.clone()));
++    let unsafe_parent = root.path().join("writable-parent");
++    fs::create_dir(&unsafe_parent).unwrap();
++    fs::set_permissions(&unsafe_parent, fs::Permissions::from_mode(0o777)).unwrap();
++    assert!(crate::native_binary::private_directory(&unsafe_parent.join("data"), &binding).is_err());
++    assert!(!unsafe_parent.join("data").exists());
++    let linked_parent = root.path().join("linked-parent");
++    std::os::unix::fs::symlink(&outside, &linked_parent).unwrap();
++    assert!(crate::native_binary::private_directory(&linked_parent.join("data"), &binding).is_err());
++    loader.deploy().await.unwrap();
++    assert!(loader
++        .start()
++        .await
++        .unwrap_err()
++        .to_string()
++        .contains("port"));
++    drop(listener);
++    loader.stop().await.unwrap();
++    std::env::set_var("NATIVE_TEST_SENTINEL", "must-not-inherit");
++    loader.start().await.unwrap();
++    std::env::remove_var("NATIVE_TEST_SENTINEL");
++    let outcome = async {
++        assert_eq!(
++            loader.observe_deployment().await.unwrap().state,
++            ServiceInstanceState::Started
++        );
++        let probe: serde_json::Value =
++            serde_json::from_slice(&fs::read(instance.join("data/probe.json")).unwrap()).unwrap();
++        assert_eq!(probe["uid"], 65534);
++        assert_eq!(probe["gid"], 65534);
++        assert_eq!(probe["groups"], serde_json::json!([65534]));
++        for key in [
++            "token_absent",
++            "inherited_absent",
++            "outside_read",
++            "outside_write",
++            "outside_truncate",
++            "package_write",
++            "unix_socket",
++            "unix_datagram_pair",
++            "stream_pair",
++            "wrong_port",
++            "symlink_read",
++            "own_write",
++        ] {
++            assert_eq!(probe[key], true, "{key}: {probe}");
++        }
++        assert_eq!(
++            fs::read_to_string(outside.join("secret")).unwrap(),
++            "synthetic-other-app-secret"
++        );
++        let adopted = native_binary_loader(&package, &instance, port, Some(binding.clone()));
++        assert_eq!(
++            adopted.observe_deployment().await.unwrap().state,
++            ServiceInstanceState::Started
++        );
++        let revoked = native_binary_loader(&package, &instance, port, None);
++        assert_ne!(
++            revoked.observe_deployment().await.unwrap().state,
++            ServiceInstanceState::Started
++        );
++        assert!(!crate::native_app::port_accepts(port));
++        assert_eq!(
++            fs::read_to_string(instance.join("data/persistent")).unwrap(),
++            "synthetic-item"
++        );
++        fs::remove_file(instance.join("data/outside-link")).unwrap();
++        loader.start().await.unwrap();
++        let process = crate::native_app::NativeProcess::new(
++            instance.join("state"),
++            test_runtime_key("demo.example"),
++        );
++        let pid = process.running().unwrap().pid;
++        unsafe {
++            libc::kill(pid, libc::SIGKILL);
++        }
++        for _ in 0..30 {
++            if process.running().is_none() {
++                break;
++            }
++            tokio::time::sleep(Duration::from_millis(50)).await;
++        }
++        let _ = loader.observe_deployment().await.unwrap();
++        assert!(process
++            .backoff(buckyos_kit::buckyos_get_unix_timestamp())
++            .is_some());
++        assert!(loader.start().await.is_err());
++    };
++    outcome.await;
++    loader.stop().await.unwrap();
++    assert!(!crate::native_app::port_accepts(port));
++    let denied = native_binary_loader(
++        &package,
++        &root.path().join("root-refused"),
++        port,
++        Some(buckyos_api::ExecutorRunAs { uid: 0, gid: 0 }),
++    );
++    assert!(denied.start().await.is_err());
++    assert!(!root.path().join("root-refused/data").exists());
++}
++
++#[cfg(all(target_os = "linux", target_arch = "x86_64"))]
++#[tokio::test]
++#[ignore = "requires root, Landlock ABI >= 6 and NATIVE_VAULTWARDEN_PACKAGE; temporary empty database only"]
++async fn native_binary_vaultwarden_smoke() {
++    use std::os::unix::fs::PermissionsExt;
++    assert!(crate::native_binary::available());
++    let package = std::path::PathBuf::from(
++        std::env::var("NATIVE_VAULTWARDEN_PACKAGE").expect("explicit local package required"),
++    );
++    let root = tempdir().unwrap();
++    fs::set_permissions(root.path(), fs::Permissions::from_mode(0o755)).unwrap();
++    let port = std::net::TcpListener::bind("127.0.0.1:0")
++        .unwrap()
++        .local_addr()
++        .unwrap()
++        .port();
++    let instance = root.path().join("instance");
++    let _cleanup = NativeTestCleanup(crate::native_app::NativeProcess::new(
++        instance.join("state"),
++        test_runtime_key("demo.example"),
++    ));
++    let loader = native_binary_loader(
++        &package,
++        &instance,
++        port,
++        Some(buckyos_api::ExecutorRunAs {
++            uid: 65534,
++            gid: 65534,
++        }),
++    );
++    loader.deploy().await.unwrap();
++    loader.start().await.unwrap();
++    let result = async {
++        let client = reqwest::Client::builder().no_proxy().build().unwrap();
++        let origin = format!("http://127.0.0.1:{port}");
++        let mut ready = false;
++        for _ in 0..60 {
++            if let Ok(response) = client.get(format!("{origin}/alive")).send().await {
++                if response.status().is_success() {
++                    ready = true;
++                    break;
++                }
++            }
++            tokio::time::sleep(Duration::from_millis(250)).await;
++        }
++        assert!(ready, "Vaultwarden did not become ready");
++        let page = client.get(&origin).send().await.unwrap();
++        assert!(page.status().is_success());
++        assert!(page.text().await.unwrap().contains("<html"));
++        assert_eq!(
++            client
++                .get(format!("{origin}/api/sync"))
++                .send()
++                .await
++                .unwrap()
++                .status()
++                .as_u16(),
++            401
++        );
++        let config: serde_json::Value = client
++            .get(format!("{origin}/api/config"))
++            .send()
++            .await
++            .unwrap()
++            .json()
++            .await
++            .unwrap();
++        assert_eq!(config["server"]["name"], "Vaultwarden");
++        assert!(instance.join("data/db.sqlite3").is_file());
++        assert_eq!(
++            loader.observe_deployment().await.unwrap().health,
++            buckyos_api::DeploymentHealth::Healthy
++        );
++    }
++    .await;
++    loader.stop().await.unwrap();
++    assert!(!crate::native_app::port_accepts(port));
++    let db = rusqlite::Connection::open(instance.join("data/db.sqlite3")).unwrap();
++    assert_eq!(
++        db.query_row("PRAGMA integrity_check", [], |r| r.get::<_, String>(0))
++            .unwrap(),
++        "ok"
++    );
++    assert_eq!(
++        db.query_row("SELECT count(*) FROM users", [], |r| r.get::<_, i64>(0))
++            .unwrap(),
++        0
++    );
++    drop(db);
++    fs::copy(
++        instance.join("data/db.sqlite3"),
++        instance.join("data/backup.sqlite3"),
++    )
++    .unwrap();
++    loader.start().await.unwrap();
++    assert!(instance.join("data/backup.sqlite3").is_file());
++    loader.stop().await.unwrap();
++    result
++}
+diff --git a/src/kernel/node_updater/readers.toml b/src/kernel/node_updater/readers.toml
+index ad82c2834..65ddefcb6 100644
+--- a/src/kernel/node_updater/readers.toml
++++ b/src/kernel/node_updater/readers.toml
+@@ -91,6 +91,16 @@ schema = "registry 1, app 4, agent 1, install plan execution 1, shortcut mutatio
+ audit = ["kernel/buckyos-api/src/app_schema.rs", "kernel/scheduler/src/install_plan_executor.rs", "kernel/buckyos-api/src/pikg_trust.rs", "frame/control_panel/src/agent_signing.rs", "kernel/buckyos-api/src/scheduler_client.rs", "kernel/buckyos-api/src/app_install.rs", "kernel/scheduler/src/system_config_builder.rs", "rootfs/etc/scheduler/boot.template.toml", "kernel/buckyos-api/src/app_availability.rs", "frame/control_panel/src/app_servcie_mgr.rs", "frame/control_panel/src/app_installer.rs", "kernel/buckyos-api/src/app_lifecycle.rs", "kernel/scheduler/src/app.rs", "kernel/node_daemon/src/app_mgr.rs", "kernel/buckyos-api/src/gateway_control.rs", "kernel/buckyos-api/src/ext_tools.rs", "frame/control_panel/src/ext_tools_feed.rs", "frame/control_panel/src/ext_tools_mgr.rs", "kernel/buckyos-api/src/control_panel.rs", "kernel/buckyos-api/src/node_executor.rs", "kernel/node_daemon/src/node_executor_host.rs", "frame/control_panel/src/agent_runtimes.rs", "kernel/buckyos-api/src/local_models.rs", "kernel/node_daemon/src/model_runtime/mod.rs", "kernel/buckyos-api/src/app_doc.rs", "kernel/buckyos-api/src/content_handler.rs"]
+ depends = ["system-config"]
+ 
++[[reader]]
++id = "native-app-policy"
++library = "buckyos-api"
++rust = "config::native_apps"
++owner = "node-daemon, scheduler"
++areas = ["kv/nodes/*/native_apps/settings"]
++schema = "1"
++audit = ["kernel/buckyos-api/src/native_app.rs", "kernel/node_daemon/src/native_binary.rs"]
++depends = ["system-config"]
++
+ [[reader]]
+ id = "invoke-handlers"
+ library = "buckyos-api"
+diff --git a/src/kernel/node_updater/src/readers/config.rs b/src/kernel/node_updater/src/readers/config.rs
+index 32ff7898e..90e32d8a0 100644
+--- a/src/kernel/node_updater/src/readers/config.rs
++++ b/src/kernel/node_updater/src/readers/config.rs
+@@ -86,6 +86,16 @@ pub(super) fn kernel(ctx: &mut Context) -> Result<(), Failure> {
+     Ok(())
+ }
+ 
++pub(super) fn native_apps(ctx: &mut Context) -> Result<(), Failure> {
++    for (key, value) in &ctx.snapshot {
++        let Ok(key) = std::str::from_utf8(key) else { continue };
++        if matches!(key.split('/').collect::<Vec<_>>().as_slice(), ["nodes", _, "native_apps", "settings"]) {
++            NativeAppsSettings::parse(text(ctx, key, value)?).map_err(|e| ctx.unsupported(key, e))?;
++        }
++    }
++    Ok(())
++}
++
+ pub(super) fn applications(ctx: &mut Context) -> Result<(), Failure> {
+     let mut install_settings = None;
+     let mut rewrites = Vec::new();
+diff --git a/src/kernel/node_updater/src/readers/tests.rs b/src/kernel/node_updater/src/readers/tests.rs
+index 0c47a0b25..d5a186e1e 100644
+--- a/src/kernel/node_updater/src/readers/tests.rs
++++ b/src/kernel/node_updater/src/readers/tests.rs
+@@ -485,6 +485,21 @@ fn set_config(root: &Path, key: &str, value: &[u8]) {
+     db.flush().unwrap();
+ }
+ 
++#[test]
++fn native_app_policy_is_absent_or_valid_current_schema() {
++    assert!(run(tempdir().unwrap().path(), tempdir().unwrap().path()).is_ok());
++    for (value, accepted) in [
++        (serde_json::json!({"schema_version":1,"apps":{"demo.example@alice":{"uid":65534,"gid":65534}}}), true),
++        (serde_json::json!({"schema_version":2,"apps":{}}), false),
++        (serde_json::json!({"apps":{}}), false),
++        (serde_json::json!({"schema_version":1,"apps":{"demo.example@alice":{"uid":0,"gid":0}}}), false),
++    ] {
++        let root = tempdir().unwrap();
++        set_config(root.path(), "nodes/ood1/native_apps/settings", value.to_string().as_bytes());
++        assert_eq!(run(root.path(), tempdir().unwrap().path()).is_ok(), accepted, "{value}");
++    }
++}
++
+ #[test]
+ fn domain_hosting_requires_its_schema_version() {
+     let hosting = |version: serde_json::Value, mode: &str| {
+diff --git a/src/kernel/scheduler/src/app.rs b/src/kernel/scheduler/src/app.rs
+index ebb9be353..df652fdf7 100644
+--- a/src/kernel/scheduler/src/app.rs
++++ b/src/kernel/scheduler/src/app.rs
+@@ -60,6 +60,9 @@ pub fn app_run_mode(
+         AppType::Model => return AppRunMode::Native,
+         _ => {}
+     }
++    if native_app_requested(&app_config.spec_config.runtime_caps) {
++        return AppRunMode::Native;
++    }
+     if app_config.app_doc.pkg_list.script.is_some() && !node_info.support_container {
+         return AppRunMode::Native;
+     }
+@@ -99,7 +102,16 @@ fn build_app_service_config(
+     } else if run_mode == AppRunMode::Native {
+         // The node's own OpenDAN runs the Agent package and its own Deno a
+         // script package: no image needed.
+-        if app_config.app_doc.get_app_type() == AppType::Agent {
++        if native_app_requested(&app_config.spec_config.runtime_caps) {
++            validate_native_app_doc(&app_config.app_doc).map_err(anyhow::Error::msg)?;
++            let key = native_app_package_key(&node_info.os, &node_info.arch)
++                .ok_or_else(|| anyhow::anyhow!("host_native v1 requires Linux x86_64"))?;
++            if node_info.capbilities.get(NATIVE_APP_CAPABILITY).copied().unwrap_or(0) < NATIVE_APP_VERSION
++                || !result_config.node_execution_spec.packages.contains_key(key)
++            {
++                return Err(anyhow::anyhow!("native runtime capability or selected Linux package is missing"));
++            }
++        } else if app_config.app_doc.get_app_type() == AppType::Agent {
+             if app_config.app_doc.pkg_list.agent.is_none() {
+                 return Err(anyhow::anyhow!("a natively run Agent needs its agent package"));
+             }
+@@ -226,6 +238,11 @@ pub fn instance_app_service(
+         ));
+     }
+     let node_info = node_info.unwrap();
++    if native_app_requested(&app_config.spec_config.runtime_caps)
++        && native_app_node(input_config, &app_instance_id).map_err(anyhow::Error::msg)? != new_instance.node_id
++    {
++        return Err(anyhow::anyhow!("native App is bound to another node"));
++    }
+ 
+     //write to node_config
+     info!(
+diff --git a/src/kernel/scheduler/src/system_config_agent.rs b/src/kernel/scheduler/src/system_config_agent.rs
+index 08d9dfd34..ab7e875c6 100644
+--- a/src/kernel/scheduler/src/system_config_agent.rs
++++ b/src/kernel/scheduler/src/system_config_agent.rs
+@@ -98,15 +98,23 @@ fn create_service_spec_by_app_config(
+     let is_model = app_config.app_doc.get_app_type() == AppType::Model;
+     // The zone owner's Agent on its host-native runtime: its Agent Service
+     // runs natively on that node, without a container.
+-    let native_node = is_agent
+-        .then(|| buckyos_api::native_agent_node(input_config, owner_user_id, &app_config.app_id()))
+-        .flatten();
++    let native_binary = buckyos_api::native_app_requested(&app_config.spec_config.runtime_caps);
++    let native_node = if native_binary {
++        Some(buckyos_api::native_app_node(input_config, app_config.app_instance_id()).unwrap_or_else(|error| {
++            warn!("native App {} has no runnable binding: {error}", app_config.app_instance_id());
++            format!("unavailable-native:{}", app_config.app_instance_id())
++        }))
++    } else {
++        is_agent
++            .then(|| buckyos_api::native_agent_node(input_config, owner_user_id, &app_config.app_id()))
++            .flatten()
++    };
+ 
+     // An App with a script package runs in a container or natively,
+     // whichever its node offers (`app_run_mode`); any other App needs one.
+     let need_container = if is_agent {
+         native_node.is_none()
+-    } else if is_model {
++    } else if is_model || native_binary {
+         false
+     } else {
+         app_config.app_doc.pkg_list.script.is_none()
+@@ -721,7 +729,9 @@ fn reconcile_app_instance_specs(
+             // An Agent's run mode follows its owner's runtime choice
+             // (native on the node of its host-native default runtime); an
+             // App keeps the one its node gave it when placed.
+-            let desired_run_mode = if desired_spec.app_doc.get_app_type() == AppType::Agent {
++            let desired_run_mode = if buckyos_api::native_app_requested(&desired_spec.spec_config.runtime_caps) {
++                buckyos_api::AppRunMode::Native
++            } else if desired_spec.app_doc.get_app_type() == AppType::Agent {
+                 crate::app::agent_run_mode(node_id, &desired_spec, input_system_config)
+             } else {
+                 instance_config.run_mode
+@@ -2515,6 +2525,91 @@ pub(crate) mod app_lifecycle_tests {
+     /// An App with a script package needs no container: on a node with a
+     /// container runtime its instance runs in a container, on one without
+     /// natively, and it keeps that run mode once placed.
++    #[test]
++    fn native_binary_requires_one_binding_and_supported_node() {
++        let mut spec = app_spec();
++        spec.app_doc.permissions.clear();
++        spec.app_doc.service_config_tips = Default::default();
++        spec.spec_config = ServiceSpecConfig::default();
++        spec.spec_config
++            .runtime_caps
++            .insert("host_native".into(), "enabled".into());
++        spec.app_doc.service_config_tips.runtime_caps = spec.spec_config.runtime_caps.clone();
++        spec.app_doc.req_capbilities.insert("host_native".into(), 1);
++        let package = spec.app_doc.pkg_list.amd64_docker_image.take().unwrap();
++        spec.app_doc.pkg_list.amd64_linux_app = Some(package.clone());
++        spec.packages = vec![buckyos_api::DeploymentPackage {
++            sub_pkg_name: "amd64_linux_app".into(),
++            pkg_id: package.get_pkg_id_with_objid().unwrap(),
++            package_meta_object_id: package.pkg_objid.clone().unwrap(),
++            docker_image_name: None,
++            docker_image_digest: None,
++        }];
++        spec.state = ServiceState::New;
++        let mut doc = DeviceDocument::new(
++            "node1",
++            "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA".into(),
++        );
++        doc.support_container = true;
++        doc.capbilities.insert("host_native".into(), 1);
++        let mut device = DeviceInfo::from_device_doc(&doc);
++        device.os = "linux".into();
++        device.arch = "amd64".into();
++        let mut input = HashMap::from([
++            ("devices/node1/info".into(), serde_json::to_string(&device).unwrap()),
++            (buckyos_api::user_app_spec_key("alice", spec.app_id()), serde_json::to_string(&spec).unwrap()),
++            ("nodes/node1/config".into(), json!({"node_id":"node1","node_did":device.id,"kernel":{},"frame_services":{},"state":buckyos_api::NodeState::Running,"apps":{}}).to_string()),
++        ]);
++        let (mut scheduler, _) = create_scheduler_by_system_config(&input).unwrap();
++        assert!(
++            !scheduler
++                .get_service_spec(&spec.app_instance_id.to_string())
++                .unwrap()
++                .need_container
++        );
++        assert!(scheduler.schedule(None).is_err());
++        input.insert(buckyos_api::native_apps_settings_key("node1"), json!({"schema_version":1,"apps":{spec.app_instance_id.to_string():{"uid":65534,"gid":65534}}}).to_string());
++        let (mut scheduler, devices) = create_scheduler_by_system_config(&input).unwrap();
++        let instance = scheduler
++            .schedule(None)
++            .unwrap()
++            .into_iter()
++            .find_map(|a| match a {
++                SchedulerAction::InstanceReplica(i) => Some(i),
++                _ => None,
++            })
++            .unwrap();
++        let actions = instance_app_service(&instance, &devices, &input).unwrap();
++        let Some(KVAction::SetByJsonPath(paths)) = actions.get("nodes/node1/config") else {
++            panic!("node config missing")
++        };
++        assert_eq!(
++            paths[&format!("/apps/{}", spec.app_instance_id)]
++                .as_ref()
++                .unwrap()["run_mode"],
++            "native"
++        );
++        for (os, arch, capability) in [
++            ("windows", "amd64", true),
++            ("linux", "aarch64", true),
++            ("linux", "amd64", false),
++        ] {
++            let mut invalid = devices.clone();
++            let node = invalid.get_mut("node1").unwrap();
++            node.os = os.into();
++            node.arch = arch.into();
++            if !capability {
++                node.device_doc.capbilities.remove("host_native");
++            }
++            assert!(instance_app_service(&instance, &invalid, &input).is_err());
++        }
++        input.insert(
++            buckyos_api::native_apps_settings_key("node2"),
++            input[&buckyos_api::native_apps_settings_key("node1")].clone(),
++        );
++        assert!(instance_app_service(&instance, &devices, &input).is_err());
++    }
++
+     #[test]
+     fn a_script_app_runs_in_a_container_where_its_node_has_one_else_natively() {
+         use buckyos_api::AppRunMode;
+diff --git a/design/app_service/linux_native_app.md b/design/app_service/linux_native_app.md
+new file mode 100644
+index 000000000..004ccbce4
+--- /dev/null
++++ b/design/app_service/linux_native_app.md
+@@ -0,0 +1,23 @@
++# Linux native App 最小链路
++
++2026-12-27；实验范围为 Linux x86_64 的单实例前台服务。对外契约与限制见 `sdk/zh_CN/app-native-linux.md`；本次没有修改 gateway/SN，没有新增服务、Cargo 依赖或进程管理框架。
++
++## 复用与新增内容
++
++沿用 `AppType::AppService`、`AppRunMode::Native`、`amd64_linux_app`、AppDoc 能力字典和现有 NodeExecutionSpec。`runtime_caps.host_native=enabled` 选择执行入口，`req_capbilities.host_native=1` 让不支持的目标在安装预检拒绝。node-daemon 仅在 Linux x86_64、root supervisor、Landlock ABI ≥ 6 时上报能力。安装器检查目标节点的身份绑定，scheduler 要求全 Zone 唯一绑定并使用既有 node affinity。
++
++新增两份版本 1 格式：包内 `buckyos_native.json` 和 `nodes/<node>/native_apps/settings`。前者只允许包内相对入口与 argv；后者使用既有 ExecutorRunAs，只允许不重复、非 root UID，启动时再检查本机账户和主组。设置缺失表示未授权，未知版本报错。节点设置已登记 Node Updater reader；这是尚未发布的新 key，不修改已有设置形状，也不为不存在的旧格式制造默认数据。
++
++NativeProcessRecord 未加字段；其不透明 deployment 标识附加 native 契约版本及 UID/GID。执行身份或部署发生变化时停止旧进程，下一轮按新配置启动。绑定撤销或隔离能力不可用时停止已有实例。stdout/stderr 放 supervisor 的状态树，应用不能把日志文件换成越界符号链接后诱使 root 写入。
++
++隔离组合使用已有 libc：setgroups/setresgid/setresuid、no_new_privs、清理环境及 exec 时关闭继承 FD；Landlock 的文件、TCP bind 与 signal/abstract-UNIX scope；seccomp 拒绝外部 UNIX socket、非 INET socket、io_uring 和 x32 ABI，保留 Tokio 需要的匿名 UNIX stream pair，拒绝 datagram pair。系统库和解析配置只读，应用目录 0700。任一步失败都不执行入口。
++
++## 本轮边界和后续
++
++当前测试层级为 API/调度单测、包工具离线校验、真实 AppLoader 的本地临时目录夹具。夹具替换包定位、节点设置读取及目录根；没有模拟已经完成真实 owner 安装或 Zone 调度。真实 Vaultwarden 仍用官方 ELF，应用代码没有改动；修复的 Web Vault 继续随包携带。
++
++不宣称完整容器隔离：无 cgroup CPU/内存/PID/磁盘限制，共享宿主网络并允许出站；端口约束不强制监听地址，应用必须使用 loopback。已有进程组管理要求入口前台运行；对主动脱离进程组的子进程和 leader 崩溃后的孤儿收容，需要独立验证/能力补齐。不会用这种模式运行任意不可信程序。
++
++后续应先在独立 Zone 验证正式 inspect/submit、节点能力和身份变更、native 升级失败与回滚、retain/delete、备份恢复，再安排 204 的独立实例与 gateway/SN 验收。原容器 AppId、数据和端口均保留。本轮不改 204。
++
++编译时发现已有 NFS ZIP 返回类型使用了依赖不提供的泛型参数；仅移除这个类型参数以完成相关组件验证，无 ZIP 处理逻辑变更。既有 OpenSSL、rustix 锁版本不满足当前 main 依赖的 API，刷新本机被忽略的 Cargo.lock 到当前兼容解析，不更改依赖声明。
+diff --git a/sdk/zh_CN/app-native-linux.md b/sdk/zh_CN/app-native-linux.md
+new file mode 100644
+index 000000000..63d93180d
+--- /dev/null
++++ b/sdk/zh_CN/app-native-linux.md
+@@ -0,0 +1,47 @@
++# Linux native 应用实验
++
++当前源码提供 `host_native` v1 的实验入口：Linux x86_64、单实例 `dapp`，由 node-daemon 在宿主机以专用非 root 账户运行前台程序。需要 root supervisor 和 Landlock ABI 至少 6；不满足条件时拒绝启动。它复用 PIKG、调度、NativeProcess 和网关，不新增系统服务。此入口尚未完成正式 Zone 安装、升级及公网验收，不代表已发布节点具有该能力。
++
++## 包与准入
++
++在 `app.json` 同时声明 `req_capbilities: {"host_native": 1}` 和 `service_config_tips.runtime_caps: {"host_native": "enabled"}`，`categories` 为 `["dapp"]`、`selector_type` 为 `single`、`permissions` 为空。CLI 需要支持透传已有的 `req_capbilities` 字段。只允许 `amd64_linux_app`，selector 是 `{"os":"linux","arch":"x86_64"}`，不允许混入容器或其他平台子包。
++
++子包根目录增加 `buckyos_native.json`：
++
++```json
++{"schema_version":1,"entry":"entrypoint.sh","args":[]}
++```
++
++`entry` 必须是包内相对路径，解析后的可执行文件不得越出包、不得组写或全局可写。清单不接受未知版本、UID、GID、任意环境注入。入口必须保持前台运行，脚本最终用 `exec` 交给服务；进程管理沿用记录 PID、启动时间和进程组的已有实现。
++
++管理员在 `nodes/<node>/native_apps/settings` 配置该实例的身份：
++
++```json
++{"schema_version":1,"apps":{"example.alice.bns.did@alice":{"uid":1101,"gid":1101}}}
++```
++
++账户须由管理员预先创建并专用于此应用，不可选择 root 或复用其他应用的 UID。程序包不能创建或选择运行身份；同一实例必须只绑定一个节点，调度固定到该节点。安装检查要求目标能力及身份绑定；实际启动重新检查本机账户、主组和内核支持。删除绑定会在后续状态检查时停止实例。切换 UID/GID 不自动迁移目录属主，需停机处理数据后再启动。
++
++## 环境和隔离
++
++只传入身份字符串、分配端口、包路径与私有目录，清除父进程环境，不传 `BUCKYOS_APP_TOKEN` 或节点身份。主要变量为 `BUCKYOS_SERVICE_PORT`、`BUCKYOS_SERVICE_PORTS`、`BUCKYOS_PKG_DIR`、`BUCKYOS_DATA_DIR`、`BUCKYOS_CACHE_DIR`、`BUCKYOS_LOG_DIR`、`BUCKYOS_STORAGE_DIR`、`TMPDIR`；`HOME` 是实例数据目录。
++
++数据、缓存、应用日志、实例存储和临时目录使用已有路径，但必须由绑定 UID/GID 持有，权限为 0700，父目录受 supervisor 控制。拒绝已有宽松权限目录或符号链接，不接管旧容器的数据。标准输出由 supervisor 单独保存到 `local/app_native/logs/<runtime_key>.log`，应用不能修改进程记录或 supervisor 日志路径。
++
++Landlock 只允许读取程序包和明确列出的系统运行库、工具、证书及解析配置，写入限于本实例目录；降权、no-new-privileges、文件描述符清理和 seccomp 在执行入口前生效。限制 TCP 监听到分配的非特权端口，拒绝外部 UNIX socket 与 io_uring 创建；允许运行库使用匿名 UNIX stream pair，拒绝 datagram pair。没有容器式网络命名空间，出站 TCP/UDP 与宿主网络共用；应用须主动绑定 `127.0.0.1`。这一层不提供 CPU、内存、进程数或磁盘配额，不适合作为运行任意不可信程序的完整沙箱。
++
++v1 只声明 TCP/HTTP(S) 服务，不接受 UDP 服务端点、存储配额或非默认容器卷配置；也不接受平台权限、RDB、bucket、挂载声明、`bash_envs`、`container_param`、`start_param`。Vaultwarden 等应用使用自己的文件/SQLite 数据，不使用平台 managed RDB。动态库和 ABI 由应用打包者核对；不能将“PIKG 文件有效”当成“目标节点能运行”。
++
++## 生命周期与网关
++
++继续使用现有 NativeProcess 的就绪探测、崩溃退避、接管和有界停止。入口不应后台化或让子进程脱离进程组；严格的进程资源收容仍需要后续能力。升级只允许同一 native 类型内更新，不支持直接把已安装容器实例切换成 native；实验应使用独立 AppId、独立数据和端口。
++
++服务端口仍经现有 gateway/SN 暴露，HTTPS 在网关终止，应用保留自身认证；自行认证的服务按原规则声明 guest/public 路由。本阶段限定服务和网关在同一节点。正式安装、跨版本回滚、保留/删除数据、原网关与 SN 的 native 实例验收尚待独立环境验证。
++
++## 对应实现
++
++- `src/kernel/buckyos-api/src/native_app.rs`
++- `src/kernel/scheduler/src/app.rs`、`src/kernel/scheduler/src/system_config_agent.rs`
++- `src/kernel/node_daemon/src/app_loader.rs`、`src/kernel/node_daemon/src/native_binary.rs`、`src/kernel/node_daemon/src/native_app.rs`
++- `src/frame/control_panel/src/app_install_driver.rs`
++- `src/kernel/node_updater/readers.toml`、`src/kernel/node_updater/src/readers/config.rs`
+diff --git a/src/kernel/buckyos-api/src/native_app.rs b/src/kernel/buckyos-api/src/native_app.rs
+new file mode 100644
+index 000000000..10a88cbbd
+--- /dev/null
++++ b/src/kernel/buckyos-api/src/native_app.rs
+@@ -0,0 +1,232 @@
++use crate::{AppDoc, AppInstanceId, AppType, ExecutorRunAs, SelectorType};
++use serde::{Deserialize, Serialize};
++use std::collections::{BTreeMap, HashMap, HashSet};
++use std::path::{Component, Path};
++
++pub const NATIVE_APP_CAPABILITY: &str = "host_native";
++pub const NATIVE_APP_VERSION: i64 = 1;
++pub const NATIVE_APP_MANIFEST: &str = "buckyos_native.json";
++
++pub fn native_app_requested(caps: &HashMap<String, String>) -> bool {
++    caps.get(NATIVE_APP_CAPABILITY)
++        .is_some_and(|v| v == "enabled")
++}
++
++pub fn validate_native_app_doc(doc: &AppDoc) -> Result<(), String> {
++    let requested = native_app_requested(&doc.service_config_tips.runtime_caps);
++    let required = doc.req_capbilities.get(NATIVE_APP_CAPABILITY).copied();
++    if !requested && required.is_none() {
++        if let Some(value) = doc
++            .service_config_tips
++            .runtime_caps
++            .get(NATIVE_APP_CAPABILITY)
++        {
++            if value != "disabled" {
++                return Err("host_native must be enabled or disabled".into());
++            }
++        }
++        return Ok(());
++    }
++    if !requested || required != Some(NATIVE_APP_VERSION) {
++        return Err("host_native requires runtime_caps.host_native=enabled and req_capbilities.host_native=1".into());
++    }
++    if doc.get_app_type() != AppType::AppService || doc.selector_type != SelectorType::Single {
++        return Err("host_native requires a single-instance dapp".into());
++    }
++    let packages = doc.pkg_list.iter();
++    if packages.len() != 1 || packages[0].0 != "amd64_linux_app" {
++        return Err("host_native v1 requires only amd64_linux_app".into());
++    }
++    let tips = &doc.service_config_tips;
++    if !tips.rdb_instances.is_empty()
++        || tips.rdb_upgrade.is_some()
++        || !tips.buckets.is_empty()
++        || tips.container_param.is_some()
++        || tips.start_param.is_some()
++        || !tips.bash_envs.is_empty()
++        || !tips.data_mount_points.is_empty()
++        || !tips.external_mount_points.is_empty()
++        || !tips.local_cache_mount_points.is_empty()
++        || tips.storage_quota_mib.is_some()
++        || tips.instance_volume != Default::default()
++        || tips
++            .service_endpoints
++            .values()
++            .any(|endpoint| endpoint.protocol == crate::ServiceProtocol::Udp)
++        || !doc.permissions.is_empty()
++    {
++        return Err("host_native v1 accepts private files and package argv, without RDB, buckets, mounts or platform permissions".into());
++    }
++    Ok(())
++}
++
++pub fn native_app_package_key(os: &str, arch: &str) -> Option<&'static str> {
++    (crate::normalize_os(os) == "linux" && crate::normalize_arch(arch) == "x86_64")
++        .then_some("amd64_linux_app")
++}
++
++pub fn native_apps_settings_key(node: &str) -> String {
++    format!("nodes/{node}/native_apps/settings")
++}
++
++#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
++#[serde(deny_unknown_fields)]
++pub struct NativeAppsSettings {
++    pub schema_version: u32,
++    pub apps: BTreeMap<AppInstanceId, ExecutorRunAs>,
++}
++
++impl NativeAppsSettings {
++    pub fn parse(raw: &str) -> Result<Self, String> {
++        let value: Self = serde_json::from_str(raw).map_err(|e| e.to_string())?;
++        value.validate()?;
++        Ok(value)
++    }
++
++    pub fn validate(&self) -> Result<(), String> {
++        if self.schema_version != 1 {
++            return Err("unsupported native Apps settings schema_version".into());
++        }
++        let mut uids = HashSet::new();
++        for identity in self.apps.values() {
++            if identity.uid == 0 || identity.gid == 0 || !uids.insert(identity.uid) {
++                return Err("native Apps need distinct non-root OS identities on each node".into());
++            }
++        }
++        Ok(())
++    }
++}
++
++pub fn native_app_node(
++    input: &HashMap<String, String>,
++    app: &AppInstanceId,
++) -> Result<String, String> {
++    let mut nodes = Vec::new();
++    for (key, raw) in input {
++        let fields: Vec<_> = key.split('/').collect();
++        if let ["nodes", node, "native_apps", "settings"] = fields.as_slice() {
++            let settings = NativeAppsSettings::parse(raw).map_err(|e| format!("{key}: {e}"))?;
++            if settings.apps.contains_key(app) {
++                nodes.push((*node).to_string());
++            }
++        }
++    }
++    if nodes.len() != 1 {
++        return Err(format!(
++            "native App {app} requires exactly one node binding, found {}",
++            nodes.len()
++        ));
++    }
++    Ok(nodes.remove(0))
++}
++
++#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
++#[serde(deny_unknown_fields)]
++pub struct NativeAppManifest {
++    pub schema_version: u32,
++    pub entry: String,
++    #[serde(default)]
++    pub args: Vec<String>,
++}
++
++impl NativeAppManifest {
++    pub fn parse(raw: &[u8]) -> Result<Self, String> {
++        let value: Self = serde_json::from_slice(raw).map_err(|e| e.to_string())?;
++        if value.schema_version != 1
++            || value.entry.is_empty()
++            || value.entry.contains(['\\', '\0'])
++            || Path::new(&value.entry)
++                .components()
++                .any(|part| !matches!(part, Component::Normal(_)))
++            || value.args.len() > 128
++            || value
++                .args
++                .iter()
++                .any(|a| a.contains('\0') || a.len() > 8192)
++        {
++            return Err("invalid native entry, argv or schema_version".into());
++        }
++        Ok(value)
++    }
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++
++    #[test]
++    fn native_manifest_rejects_paths_versions_and_unknown_fields() {
++        let manifest = br#"{"schema_version":1,"entry":"bin/server","args":["literal;argument"]}"#;
++        assert_eq!(
++            NativeAppManifest::parse(manifest).unwrap().args,
++            ["literal;argument"]
++        );
++        for entry in [
++            "",
++            "/bin/sh",
++            "../server",
++            "bin/../server",
++            "./server",
++            "C:\\server",
++        ] {
++            let raw = serde_json::json!({"schema_version":1,"entry":entry}).to_string();
++            assert!(NativeAppManifest::parse(raw.as_bytes()).is_err(), "{entry}");
++        }
++        assert!(NativeAppManifest::parse(br#"{"schema_version":2,"entry":"server"}"#).is_err());
++        assert!(
++            NativeAppManifest::parse(br#"{"schema_version":1,"entry":"server","uid":0}"#).is_err()
++        );
++    }
++
++    #[test]
++    fn native_bindings_are_versioned_non_root_unique_and_single_node() {
++        let app: AppInstanceId = "vault.example@alice".parse().unwrap();
++        let raw = serde_json::json!({"schema_version":1,"apps":{app.to_string():{"uid":65534,"gid":65534}}}).to_string();
++        assert!(NativeAppsSettings::parse(&raw).is_ok());
++        let mut input = HashMap::from([(native_apps_settings_key("ood1"), raw.clone())]);
++        assert_eq!(native_app_node(&input, &app).unwrap(), "ood1");
++        input.insert(native_apps_settings_key("ood2"), raw);
++        assert!(native_app_node(&input, &app).is_err());
++        assert!(native_app_node(&HashMap::new(), &app).is_err());
++        for raw in [
++            r#"{"schema_version":2,"apps":{}}"#,
++            r#"{"schema_version":1,"apps":{"vault.example@alice":{"uid":0,"gid":65534}}}"#,
++            r#"{"schema_version":1,"apps":{"a.example@alice":{"uid":1001,"gid":1001},"b.example@alice":{"uid":1001,"gid":1001}}}"#,
++        ] {
++            assert!(NativeAppsSettings::parse(raw).is_err());
++        }
++    }
++
++    #[test]
++    fn native_document_requires_both_markers_and_private_file_contract() {
++        let owner = name_lib::DID::new("bns", "alice");
++        let mut doc = AppDoc::builder(AppType::AppService, "native", "0.1.0", "alice", &owner)
++            .amd64_linux_app(crate::SubPkgDesc::new("native.alice.bns.did#0.1.0")
++                .package_meta_object_id(ndn_lib::ObjId::new_by_raw("pkg".into(), vec![1; 32])))
++            .runtime_cap("host_native", "enabled")
++            .req_capability("host_native", 1)
++            .build()
++            .unwrap();
++        assert!(doc.permissions.is_empty());
++        assert!(validate_native_app_doc(&doc).is_ok());
++        doc.req_capbilities.clear();
++        assert!(validate_native_app_doc(&doc).is_err());
++        doc.req_capbilities.insert("host_native".into(), 1);
++        assert!(validate_native_app_doc(&doc).is_ok());
++        doc.service_config_tips.start_param = Some("--root".into());
++        assert!(validate_native_app_doc(&doc).is_err());
++        doc.service_config_tips.start_param = None;
++        doc.pkg_list.aarch64_linux_app = doc.pkg_list.amd64_linux_app.clone();
++        assert!(validate_native_app_doc(&doc).is_err());
++    }
++
++    #[test]
++    fn native_platform_selection_has_no_architecture_fallback() {
++        assert_eq!(
++            native_app_package_key("linux", "amd64"),
++            Some("amd64_linux_app")
++        );
++        assert_eq!(native_app_package_key("linux", "aarch64"), None);
++        assert_eq!(native_app_package_key("windows", "x86_64"), None);
++    }
++}
+diff --git a/src/kernel/node_daemon/src/native_binary.rs b/src/kernel/node_daemon/src/native_binary.rs
+new file mode 100644
+index 000000000..395e19f3b
+--- /dev/null
++++ b/src/kernel/node_daemon/src/native_binary.rs
+@@ -0,0 +1,441 @@
++use buckyos_api::{ExecutorRunAs, NativeAppManifest, NATIVE_APP_MANIFEST};
++use std::path::{Path, PathBuf};
++
++pub(crate) fn load_entry(root: &Path) -> Result<(PathBuf, Vec<String>), String> {
++    let root = root.canonicalize().map_err(|e| e.to_string())?;
++    let manifest = root.join(NATIVE_APP_MANIFEST);
++    let metadata = std::fs::symlink_metadata(&manifest).map_err(|e| e.to_string())?;
++    if !metadata.is_file() || metadata.len() > 65536 {
++        return Err("native manifest must be a regular file no larger than 64 KiB".into());
++    }
++    let manifest = NativeAppManifest::parse(&std::fs::read(manifest).map_err(|e| e.to_string())?)?;
++    let program = root
++        .join(&manifest.entry)
++        .canonicalize()
++        .map_err(|e| e.to_string())?;
++    if !program.starts_with(&root) || !program.is_file() {
++        return Err("native entry must resolve to a regular file inside the package".into());
++    }
++    #[cfg(unix)]
++    {
++        use std::os::unix::fs::PermissionsExt;
++        let mode = program
++            .metadata()
++            .map_err(|e| e.to_string())?
++            .permissions()
++            .mode();
++        if mode & 0o111 == 0 || mode & 0o022 != 0 {
++            return Err("native entry must be executable and not group/world writable".into());
++        }
++    }
++    Ok((program, manifest.args))
++}
++
++pub(crate) fn validate_identity(identity: &ExecutorRunAs) -> Result<(), String> {
++    if identity.uid == 0 || identity.gid == 0 {
++        return Err("native OS identity must not be root".into());
++    }
++    let user = buckyos_api::node_control::lookup_os_user_by_uid(identity.uid)
++        .ok_or("native OS account does not exist")?;
++    if user.gid != identity.gid {
++        return Err("native OS account primary gid does not match".into());
++    }
++    Ok(())
++}
++
++#[cfg(all(target_os = "linux", target_arch = "x86_64"))]
++pub(crate) use linux::{available, private_directory, Sandbox};
++
++#[cfg(not(all(target_os = "linux", target_arch = "x86_64")))]
++pub(crate) struct Sandbox;
++
++#[cfg(not(all(target_os = "linux", target_arch = "x86_64")))]
++pub(crate) fn available() -> bool {
++    false
++}
++
++#[cfg(not(all(target_os = "linux", target_arch = "x86_64")))]
++pub(crate) fn private_directory(_: &Path, _: &ExecutorRunAs) -> Result<(), String> {
++    Err("host_native v1 requires Linux x86_64".into())
++}
++
++#[cfg(not(all(target_os = "linux", target_arch = "x86_64")))]
++impl Sandbox {
++    pub(crate) fn new(
++        _: &ExecutorRunAs,
++        _: &Path,
++        _: &[PathBuf],
++        _: &[u16],
++    ) -> Result<Self, String> {
++        Err("host_native v1 requires Linux x86_64".into())
++    }
++    pub(crate) fn configure(&self, _: &mut std::process::Command) -> std::io::Result<()> {
++        Err(std::io::Error::new(
++            std::io::ErrorKind::Unsupported,
++            "Linux native isolation unavailable",
++        ))
++    }
++}
++
++#[cfg(all(target_os = "linux", target_arch = "x86_64"))]
++mod linux {
++    use super::*;
++    use std::ffi::CString;
++    use std::io;
++    use std::os::fd::{AsRawFd, FromRawFd, OwnedFd};
++    use std::os::unix::ffi::OsStrExt;
++    use std::os::unix::fs::{DirBuilderExt, MetadataExt, PermissionsExt};
++    use std::os::unix::process::CommandExt;
++
++    const FS_ALL: u64 = (1 << 16) - 1;
++    const FS_READ: u64 = (1 << 0) | (1 << 2) | (1 << 3);
++    const FS_WRITE: u64 = FS_ALL & !((1 << 0) | (1 << 6) | (1 << 9) | (1 << 11) | (1 << 15));
++
++    #[repr(C)]
++    struct Ruleset {
++        filesystem: u64,
++        network: u64,
++        scoped: u64,
++    }
++    #[repr(C, packed)]
++    struct PathRule {
++        access: u64,
++        fd: i32,
++    }
++    #[repr(C)]
++    struct PortRule {
++        access: u64,
++        port: u64,
++    }
++
++    pub(crate) struct Sandbox {
++        rules: OwnedFd,
++        uid: u32,
++        gid: u32,
++    }
++
++    pub(crate) fn available() -> bool {
++        unsafe {
++            libc::geteuid() == 0
++                && libc::syscall(
++                    libc::SYS_landlock_create_ruleset,
++                    std::ptr::null::<Ruleset>(),
++                    0,
++                    1,
++                ) >= 6
++        }
++    }
++
++    fn checked_fd(fd: libc::c_long) -> io::Result<OwnedFd> {
++        if fd < 0 {
++            Err(io::Error::last_os_error())
++        } else {
++            Ok(unsafe { OwnedFd::from_raw_fd(fd as i32) })
++        }
++    }
++
++    pub(crate) fn private_directory(path: &Path, identity: &ExecutorRunAs) -> Result<(), String> {
++        validate_identity(identity)?;
++        for ancestor in path.ancestors() {
++            match std::fs::symlink_metadata(ancestor) {
++                Ok(meta) if meta.file_type().is_symlink() || !meta.is_dir() => {
++                    return Err(format!(
++                        "native directory has a non-directory or symlink ancestor: {}",
++                        ancestor.display()
++                    ));
++                }
++                Ok(meta)
++                    if ancestor != path
++                        && (meta.uid() != unsafe { libc::geteuid() }
++                            || (meta.mode() & 0o022 != 0
++                                && !(meta.uid() == 0 && meta.mode() & 0o1000 != 0))) =>
++                {
++                    return Err(format!(
++                        "native directory parent is not controlled by the supervisor: {}",
++                        ancestor.display()
++                    ));
++                }
++                Ok(_) => {}
++                Err(e) if e.kind() == io::ErrorKind::NotFound => {}
++                Err(e) => return Err(e.to_string()),
++            }
++        }
++        match std::fs::symlink_metadata(path) {
++            Ok(meta) => {
++                if meta.uid() != identity.uid
++                    || meta.gid() != identity.gid
++                    || meta.mode() & 0o777 != 0o700
++                {
++                    return Err(format!(
++                        "native directory requires its bound uid/gid and mode 0700: {}",
++                        path.display()
++                    ));
++                }
++                return Ok(());
++            }
++            Err(e) if e.kind() == io::ErrorKind::NotFound => {}
++            Err(e) => return Err(e.to_string()),
++        }
++        std::fs::DirBuilder::new()
++            .recursive(true)
++            .mode(0o755)
++            .create(path)
++            .map_err(|e| e.to_string())?;
++        std::fs::set_permissions(path, std::fs::Permissions::from_mode(0o700))
++            .map_err(|e| e.to_string())?;
++        let name = CString::new(path.as_os_str().as_bytes()).map_err(|e| e.to_string())?;
++        if unsafe { libc::chown(name.as_ptr(), identity.uid, identity.gid) } != 0 {
++            return Err(io::Error::last_os_error().to_string());
++        }
++        Ok(())
++    }
++
++    impl Sandbox {
++        pub(crate) fn new(
++            identity: &ExecutorRunAs,
++            package: &Path,
++            writable: &[PathBuf],
++            ports: &[u16],
++        ) -> Result<Self, String> {
++            if !available() {
++                return Err("host_native requires root supervisor and Landlock ABI >= 6".into());
++            }
++            validate_identity(identity)?;
++            if ports.is_empty() || ports.iter().any(|p| *p < 1024) {
++                return Err("native services require allocated unprivileged TCP ports".into());
++            }
++            let attrs = Ruleset {
++                filesystem: FS_ALL,
++                network: 1,
++                scoped: 3,
++            };
++            let fd = checked_fd(unsafe {
++                libc::syscall(
++                    libc::SYS_landlock_create_ruleset,
++                    &attrs,
++                    std::mem::size_of::<Ruleset>(),
++                    0,
++                )
++            })
++            .map_err(|e| format!("create native ruleset: {e}"))?;
++            let sandbox = Self {
++                rules: fd,
++                uid: identity.uid,
++                gid: identity.gid,
++            };
++            let package = package.canonicalize().map_err(|e| e.to_string())?;
++            let mut allow = vec![package.clone()];
++            for path in [
++                "/usr/bin",
++                "/bin",
++                "/usr/lib",
++                "/lib",
++                "/lib64",
++                "/usr/lib64",
++                "/usr/share/zoneinfo",
++                "/usr/share/ca-certificates",
++                "/etc/ssl/certs",
++                "/etc/ld.so.cache",
++                "/etc/resolv.conf",
++                "/etc/hosts",
++                "/etc/nsswitch.conf",
++                "/etc/localtime",
++                "/dev/urandom",
++                "/dev/random",
++            ] {
++                match Path::new(path).canonicalize() {
++                    Ok(path) => allow.push(path),
++                    Err(e) if e.kind() == io::ErrorKind::NotFound => {}
++                    Err(e) => return Err(format!("native runtime path {path}: {e}")),
++                }
++            }
++            allow.sort();
++            allow.dedup();
++            for path in allow {
++                sandbox.path(&path, FS_READ)?;
++            }
++            sandbox.path(Path::new("/dev/null"), (1 << 1) | (1 << 2))?;
++            for path in writable {
++                let path = path.canonicalize().map_err(|e| e.to_string())?;
++                if path == Path::new("/")
++                    || package.starts_with(&path)
++                    || path.starts_with(&package)
++                {
++                    return Err("native writable directory overlaps package or root".into());
++                }
++                sandbox.path(&path, FS_WRITE)?;
++            }
++            for port in ports {
++                let rule = PortRule {
++                    access: 1,
++                    port: u64::from(*port),
++                };
++                if unsafe {
++                    libc::syscall(
++                        libc::SYS_landlock_add_rule,
++                        sandbox.rules.as_raw_fd(),
++                        2,
++                        &rule,
++                        0,
++                    )
++                } != 0
++                {
++                    return Err(format!("native TCP rule: {}", io::Error::last_os_error()));
++                }
++            }
++            Ok(sandbox)
++        }
++
++        fn path(&self, path: &Path, mut access: u64) -> Result<(), String> {
++            let name = CString::new(path.as_os_str().as_bytes()).map_err(|e| e.to_string())?;
++            let fd = checked_fd(
++                unsafe { libc::open(name.as_ptr(), libc::O_PATH | libc::O_CLOEXEC) }.into(),
++            )
++            .map_err(|e| format!("native allowed path {}: {e}", path.display()))?;
++            if !path.is_dir() {
++                access &= (1 << 0) | (1 << 1) | (1 << 2) | (1 << 14) | (1 << 15);
++            }
++            let rule = PathRule {
++                access,
++                fd: fd.as_raw_fd(),
++            };
++            if unsafe {
++                libc::syscall(
++                    libc::SYS_landlock_add_rule,
++                    self.rules.as_raw_fd(),
++                    1,
++                    &rule,
++                    0,
++                )
++            } != 0
++            {
++                return Err(format!(
++                    "native filesystem rule {}: {}",
++                    path.display(),
++                    io::Error::last_os_error()
++                ));
++            }
++            Ok(())
++        }
++
++        pub(crate) fn configure(&self, command: &mut std::process::Command) -> io::Result<()> {
++            let rules = self.rules.try_clone()?;
++            let (uid, gid) = (self.uid, self.gid);
++            let statement = |code, k| libc::sock_filter {
++                code,
++                jt: 0,
++                jf: 0,
++                k,
++            };
++            let jump = |k, jt, jf| libc::sock_filter {
++                code: 0x15,
++                jt,
++                jf,
++                k,
++            };
++            let deny = statement(0x06, 0x00050000 | libc::EPERM as u32);
++            let filters = vec![
++                statement(0x20, 4),
++                jump(0xc000003e, 1, 0),
++                statement(0x06, 0x80000000),
++                statement(0x20, 0),
++                libc::sock_filter {
++                    code: 0x45,
++                    jt: 0,
++                    jf: 1,
++                    k: 0x40000000,
++                },
++                deny,
++                jump(libc::SYS_socket as u32, 4, 0),
++                jump(libc::SYS_socketpair as u32, 8, 0),
++                jump(libc::SYS_io_uring_setup as u32, 0, 1),
++                deny,
++                statement(0x06, 0x7fff0000),
++                statement(0x20, 16),
++                jump(libc::AF_INET as u32, 2, 0),
++                jump(libc::AF_INET6 as u32, 1, 0),
++                deny,
++                statement(0x06, 0x7fff0000),
++                statement(0x20, 16),
++                jump(libc::AF_UNIX as u32, 1, 0),
++                deny,
++                statement(0x20, 24),
++                statement(0x54, 0xf),
++                jump(libc::SOCK_STREAM as u32, 1, 0),
++                deny,
++                statement(0x06, 0x7fff0000),
++            ];
++            command.env_clear();
++            unsafe {
++                command.pre_exec(move || {
++                    if libc::prctl(libc::PR_SET_NO_NEW_PRIVS, 1, 0, 0, 0) != 0
++                        || libc::prctl(
++                            libc::PR_CAP_AMBIENT,
++                            libc::PR_CAP_AMBIENT_CLEAR_ALL,
++                            0,
++                            0,
++                            0,
++                        ) != 0
++                        || libc::setgroups(1, &gid) != 0
++                        || libc::setresgid(gid, gid, gid) != 0
++                        || libc::setresuid(uid, uid, uid) != 0
++                        || libc::geteuid() != uid
++                        || libc::getegid() != gid
++                        || libc::prctl(libc::PR_SET_DUMPABLE, 0, 0, 0, 0) != 0
++                        || libc::syscall(libc::SYS_landlock_restrict_self, rules.as_raw_fd(), 0)
++                            != 0
++                        || libc::syscall(libc::SYS_close_range, 3u32, u32::MAX, 4u32) != 0
++                    {
++                        return Err(io::Error::last_os_error());
++                    }
++                    let program = libc::sock_fprog {
++                        len: filters.len() as u16,
++                        filter: filters.as_ptr() as *mut _,
++                    };
++                    if libc::prctl(libc::PR_SET_SECCOMP, libc::SECCOMP_MODE_FILTER, &program) != 0 {
++                        return Err(io::Error::last_os_error());
++                    }
++                    libc::umask(0o077);
++                    Ok(())
++                });
++            }
++            Ok(())
++        }
++    }
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++
++    #[cfg(unix)]
++    #[test]
++    fn entry_requires_version_executable_and_package_containment() {
++        use std::os::unix::fs::{symlink, PermissionsExt};
++        let root = tempfile::tempdir().unwrap();
++        let package = root.path().join("package");
++        std::fs::create_dir(&package).unwrap();
++        assert!(load_entry(&package).is_err());
++        let entry = package.join("server");
++        std::fs::write(&entry, "#!/bin/sh\nexit 0\n").unwrap();
++        std::fs::write(
++            package.join(NATIVE_APP_MANIFEST),
++            r#"{"schema_version":1,"entry":"server"}"#,
++        )
++        .unwrap();
++        assert!(load_entry(&package).is_err());
++        std::fs::set_permissions(&entry, std::fs::Permissions::from_mode(0o755)).unwrap();
++        assert!(load_entry(&package).is_ok());
++        std::fs::set_permissions(&entry, std::fs::Permissions::from_mode(0o777)).unwrap();
++        assert!(load_entry(&package).is_err());
++        std::fs::remove_file(&entry).unwrap();
++        symlink("/bin/sh", &entry).unwrap();
++        assert!(load_entry(&package).is_err());
++        assert!(validate_identity(&ExecutorRunAs { uid: 0, gid: 0 }).is_err());
++        assert!(validate_identity(&ExecutorRunAs {
++            uid: u32::MAX,
++            gid: u32::MAX
++        })
++        .is_err());
++    }
++}
+diff --git a/src/apps/jarvis_agent/agent/cmd_skills/buckyos_admin/references/native-linux.md b/src/apps/jarvis_agent/agent/cmd_skills/buckyos_admin/references/native-linux.md
+new file mode 100644
+index 000000000..db9f33fe5
+--- /dev/null
++++ b/src/apps/jarvis_agent/agent/cmd_skills/buckyos_admin/references/native-linux.md
+@@ -0,0 +1,9 @@
++# Linux native experiment
++
++For a foreground Linux x86_64 binary, read the current `sdk/zh_CN/app-native-linux.md` and `src/kernel/buckyos-api/src/native_app.rs` in the BuckyOS checkout. This is distinct from the existing native Deno and Agent runtimes. It is not enabled by the presence of an ELF package alone.
++
++Require `req_capbilities.host_native=1`, `service_config_tips.runtime_caps.host_native=enabled`, one `amd64_linux_app` and a versioned `buckyos_native.json`. Verify the running node capability and an administrator-provisioned, non-root OS identity at `nodes/<node>/native_apps/settings`. Use the CLI command schema to read settings; do not choose an OS account or modify policy as part of package execution.
++
++A valid PIKG does not establish target compatibility. Keep container and native experiments under separate App identities, data, ports and accounts. Native v1 uses private files, clears inherited environment and supplies no node credentials or App token. Do not grant platform permissions or reuse container mounts. Check supervisor logs under `local/app_native/logs/` and instance-owned application logs separately.
++
++Before rollout, verify the exact built source, real isolated execution, retained data, stop/crash behavior, installed-task state and gateway/SN path. State which layers were actually tested. Current local tests do not prove a formal install, upgrade/rollback or SN validation. No cgroup resource accounting or complete network isolation is provided; do not describe this as an arbitrary-code container replacement.
+diff --git a/src/apps/jarvis_agent/agent/cmd_skills/buckyos_app_dev/references/native-linux.md b/src/apps/jarvis_agent/agent/cmd_skills/buckyos_app_dev/references/native-linux.md
+new file mode 100644
+index 000000000..db9f33fe5
+--- /dev/null
++++ b/src/apps/jarvis_agent/agent/cmd_skills/buckyos_app_dev/references/native-linux.md
+@@ -0,0 +1,9 @@
++# Linux native experiment
++
++For a foreground Linux x86_64 binary, read the current `sdk/zh_CN/app-native-linux.md` and `src/kernel/buckyos-api/src/native_app.rs` in the BuckyOS checkout. This is distinct from the existing native Deno and Agent runtimes. It is not enabled by the presence of an ELF package alone.
++
++Require `req_capbilities.host_native=1`, `service_config_tips.runtime_caps.host_native=enabled`, one `amd64_linux_app` and a versioned `buckyos_native.json`. Verify the running node capability and an administrator-provisioned, non-root OS identity at `nodes/<node>/native_apps/settings`. Use the CLI command schema to read settings; do not choose an OS account or modify policy as part of package execution.
++
++A valid PIKG does not establish target compatibility. Keep container and native experiments under separate App identities, data, ports and accounts. Native v1 uses private files, clears inherited environment and supplies no node credentials or App token. Do not grant platform permissions or reuse container mounts. Check supervisor logs under `local/app_native/logs/` and instance-owned application logs separately.
++
++Before rollout, verify the exact built source, real isolated execution, retained data, stop/crash behavior, installed-task state and gateway/SN path. State which layers were actually tested. Current local tests do not prove a formal install, upgrade/rollback or SN validation. No cgroup resource accounting or complete network isolation is provided; do not describe this as an arbitrary-code container replacement.
+diff --git a/src/apps/jarvis_agent/agent/cmd_skills/buckyos_dev_release/references/native-linux.md b/src/apps/jarvis_agent/agent/cmd_skills/buckyos_dev_release/references/native-linux.md
+new file mode 100644
+index 000000000..db9f33fe5
+--- /dev/null
++++ b/src/apps/jarvis_agent/agent/cmd_skills/buckyos_dev_release/references/native-linux.md
+@@ -0,0 +1,9 @@
++# Linux native experiment
++
++For a foreground Linux x86_64 binary, read the current `sdk/zh_CN/app-native-linux.md` and `src/kernel/buckyos-api/src/native_app.rs` in the BuckyOS checkout. This is distinct from the existing native Deno and Agent runtimes. It is not enabled by the presence of an ELF package alone.
++
++Require `req_capbilities.host_native=1`, `service_config_tips.runtime_caps.host_native=enabled`, one `amd64_linux_app` and a versioned `buckyos_native.json`. Verify the running node capability and an administrator-provisioned, non-root OS identity at `nodes/<node>/native_apps/settings`. Use the CLI command schema to read settings; do not choose an OS account or modify policy as part of package execution.
++
++A valid PIKG does not establish target compatibility. Keep container and native experiments under separate App identities, data, ports and accounts. Native v1 uses private files, clears inherited environment and supplies no node credentials or App token. Do not grant platform permissions or reuse container mounts. Check supervisor logs under `local/app_native/logs/` and instance-owned application logs separately.
++
++Before rollout, verify the exact built source, real isolated execution, retained data, stop/crash behavior, installed-task state and gateway/SN path. State which layers were actually tested. Current local tests do not prove a formal install, upgrade/rollback or SN validation. No cgroup resource accounting or complete network isolation is provided; do not describe this as an arbitrary-code container replacement.

@@ -1,7 +1,7 @@
 # Vaultwarden on BuckyOS 实验
 
 - 本任务同时验证 Vaultwarden 的使用价值、BuckyOS 第三方应用能力与 SN 公网链路。平台问题和改进建议是正式交付物。
-- 当前路线是容器 App；Windows 无容器 native service 留作下一阶段。保留 Vaultwarden 认证及 Bitwarden 客户端协议。
+- 保留容器 App 基线，并行推进 Linux x86_64 OOD 的 native PIKG 能力核对与隔离验证；Windows 延后。保留 Vaultwarden 认证及 Bitwarden 客户端协议。
 - 修改或试验前读 README.md、docs/platform-findings.md、docs/validation-plan.md、docs/worklog.md。
 - 遇到平台限制，先记现象、版本、入口、复现与证据，再记录临时处理。不要把临时配置当成平台已支持的功能。
 - 区分源码核对、本地容器验证、BuckyOS 安装、节点直连与真实 SN 中继。只读了测试源码不能记为测试通过。

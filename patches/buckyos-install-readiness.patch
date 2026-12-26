@@ -1,0 +1,830 @@
+--- a/design/app_service/linux_native_app.md
++++ b/design/app_service/linux_native_app.md
+@@ -18,6 +18,6 @@
+ 
+ 不宣称完整容器隔离：无 cgroup CPU/内存/PID/磁盘限制，共享宿主网络并允许出站；端口约束不强制监听地址，应用必须使用 loopback。已有进程组管理要求入口前台运行；对主动脱离进程组的子进程和 leader 崩溃后的孤儿收容，需要独立验证/能力补齐。不会用这种模式运行任意不可信程序。
+ 
+-故障包入口 `exit 42` 已复现普通非 RDB 应用在实际启动失败时安装任务仍 Completed/Succeeded，且 last_successful 指向故障候选。显式 rollback 可恢复旧包和全部新旧数据，但旧失败退避延迟了健康版本启动。后续先补实际就绪门禁、健康基线、按部署区分退避和进程/日志证据，再回归 retain/delete、客户端、附件与恢复；204 独立实例和 gateway/SN 延后。原容器 AppId、数据和端口均保留，本轮不改 204。
++故障包入口 `exit 42` 已复现普通非 RDB 应用在实际启动失败时安装任务仍 Completed/Succeeded，且 last_successful 指向故障候选。显式 rollback 可恢复旧包和全部新旧数据，但旧失败退避延迟了健康版本启动。BKO-VW-011 已在源码复用 aggregate_deployment、Scheduled 和 AppUpgradeSnapshot：等待对应部署健康，明确失败或 180 秒超时返回 ActivationFailed，有上一条 Installed 记录时以 spec CAS 恢复旧配置。无新增协议字段、持久 schema 或依赖；模型按需启动和 RDB 数据激活继续沿用原语义。历史 Installed 记录不会被追溯为已经验证健康，程序恢复不回退私有数据。后续继续处理按部署区分退避和进程/日志证据，再回归 retain/delete、客户端、附件与恢复；204 独立实例和 gateway/SN 延后。原容器 AppId、数据和端口均保留，本轮不改 204。
+ 
+ 编译时发现已有 NFS ZIP 返回类型使用了依赖不提供的泛型参数；仅移除这个类型参数以完成相关组件验证，无 ZIP 处理逻辑变更。既有 OpenSSL、rustix 锁版本不满足当前 main 依赖的 API，刷新本机被忽略的 Cargo.lock 到当前兼容解析，不更改依赖声明。
+--- a/doc/zh_CN/flow-scheduler-loop.md
++++ b/doc/zh_CN/flow-scheduler-loop.md
+@@ -24,7 +24,7 @@
+ system-config 目前没有变更订阅，调度不是由“某个键变了”这样的事件触发的。触发调度的有下面几种情况。
+ 
+ 1. 常驻循环。调度器启动后先等 5 秒，再执行第一轮。每轮成功后等 5 秒再开始下一轮，失败时逐步延长等待时间。主程序同时看护 kRPC 服务和调度任务，每次只启动一个调度任务，上一轮结束后才会启动下一轮。
+-2. 安装计划触发的一轮。安装执行器写完期望状态后，在同一个进程里立即额外执行一轮（开头同样先等 5 秒），这一轮成功后才把安装标记为完成。Control Panel 调用 `retry_install_plan` 重试一个安装时，也会再执行一轮。调度器重启时，会先把上次没有完成的安装计划接着执行完（每个计划同样执行一轮），然后才启动 kRPC 服务和常驻循环。
++2. 安装计划触发的一轮。安装执行器写完期望状态后，在同一个进程里立即额外执行一轮（开头同样先等 5 秒），这一轮成功后记录配置已发布，再等待当前部署的就绪证据。Control Panel 调用 `retry_install_plan` 重试一个安装时，也会再执行一轮。调度器重启时先恢复未完成的安装计划：未发布配置的继续提交和调度，已经发布配置的重查就绪；随后启动 kRPC 服务和常驻循环。
+ 3. 首次启动的引导调度。第一个 OOD 的 node-daemon 发现本地 system-config 缺少 `boot/config` 时，会运行 `scheduler --boot`。调度器结合已登记的设备和初始数据计算一次，把初始数据与调度结果一起提交，再让 system-config 刷新信任公钥并结束引导模式。之后 node-daemon 按节点配置启动常驻调度器。详见[内核流程：启动引导](flow-boot.md)。
+ 4. 只重算权限。Control Panel 修改用户组、Agent 运行时设置等之后，调用调度器的 `refresh_rbac`。它只重新生成 `system/rbac/policy`，不做放置。
+ 
+@@ -91,22 +91,23 @@
+   EX->>SC: 事务：注册表、spec（new）、安装记录
+   EX->>SC: 额外一轮调度：读取全部输入
+   EX->>SC: 提交节点配置条目、spec（running）、服务信息、网关、权限和快照
+-  EX->>SC: 安装记录改为 Installed
+-  EX-->>CP: 执行完成
++  EX->>SC: 执行记录改为 Scheduled，等待就绪
+   ND->>SC: 读取节点配置
+   ND->>APP: 部署、启动
+-  ND->>SC: 实例上报（已启动）
++  ND->>SC: 当前部署的有效健康报告
++  EX->>SC: 匹配部署身份和就绪数，安装记录改为 Installed
++  EX-->>CP: 执行完成
+   ND->>SC: 读取网关配置，重载本机网关
+   Note over EX,SC: 之后每一轮：存活实例刷新服务信息
+ ```
+ 
+-1. 准备安装计划。用户在 Control Panel 里安装应用。Control Panel 的安装任务依次解析应用、检查、获取安装包、校验，得到一份安装计划；在准备阶段，它先把 `.pikg` 里的内容写进本机的 NamedStore，再调用调度器的 `submit_install_plan`。之后的部署、激活阶段等待执行结果：每 2 秒查询一次，最多等 180 秒。
+-2. 写入期望状态。调度器为这份计划建立执行记录 `system/scheduler/install_plan_executions/<id>`，相同的计划重复提交只会得到同一条记录。然后读取 `system/app_registry`，为应用分配序号和主机名，并用一笔以注册表修订号为条件的事务同时写入：新的注册表、`users/<user>/apps/<app>/spec`（自动启动时状态是 `new`，否则是 `stopped`，`spec_generation` 加一）、安装记录 `users/<user>/apps/<app>/install_record`（部署中）、公开暴露时的默认访问策略，以及执行记录。注册表被并发修改时，重读后重试，最多 8 次。
++1. 准备安装计划。用户在 Control Panel 里安装应用。Control Panel 的安装任务依次解析应用、检查、获取安装包、校验，得到一份安装计划；在准备阶段，它先把 `.pikg` 里的内容写进本机的 NamedStore，再调用调度器的 `submit_install_plan`。之后的部署、激活阶段等待执行结果：每 2 秒查询一次，单次激活等待最多 210 秒；普通应用发布配置后 180 秒仍未就绪则失败。
++2. 写入期望状态。调度器为这份计划建立执行记录 `system/scheduler/install_plan_executions/<id>`，相同的计划重复提交只会得到同一条记录。然后读取 `system/app_registry`，为应用分配序号和主机名，并用一笔以注册表修订号为条件的事务同时写入：新的注册表、`users/<user>/apps/<app>/spec`（自动启动时状态是 `new`，否则是 `stopped`，`spec_generation` 加一）、安装记录 `users/<user>/apps/<app>/install_record`（部署中）、公开暴露时的默认访问策略、执行记录，以及非模型应用或 RDB 升级的安装前快照 `system/scheduler/app_upgrade_snapshots/<id>`。注册表被并发修改时，重读后重试，最多 8 次。
+ 3. 立即调度一轮。调度器在同一个进程里执行一轮调度。新的 spec 状态是 New，于是被放置：过滤、打分选出节点，在 `nodes/<node>/config` 里写入 `apps/<app_instance_id>` 条目（目标状态 `Started`、`www` 端口 `10000 + app_index × 16`、部署描述、运行方式），spec 状态改为 `running`。同一笔事务里还有：该节点的网关信息和网关配置、权限策略里新增的 `g, app:<app_id>, app`、内容处理器登记（应用声明了内容处理器时），以及这个应用的服务信息。新实例在放置时被赋予了临时的存活时间，所以服务信息这时就已经生成。
+-4. 标记安装完成。这一轮提交成功后，调度器以 spec 的修订号为条件，把安装记录改为 Installed、执行记录改为完成，然后返回给 Control Panel。spec 在这之间被改过（例如 local-models 给刚装好的模型应用填了 `model` 段），但仍是这次部署时，重读后重试；已经换成别的部署时，这次执行以不可重试的失败结束。注意：Installed 的意思是目标状态已经发布到节点配置，不代表应用已经运行起来。
++4. 等待就绪。这一轮提交成功后，执行记录进入 `Scheduled`。普通运行应用必须有与当前部署身份完全匹配、未过期的节点健康报告，并达到期望实例数；静态网页等待内容落地及网关就绪证据。旧 task、旧 generation、旧包或过期报告不能完成新安装。明确不启动的安装按停止目标判断，不要求运行进程；按需启动的模型包保留配置提交后的安装语义。声明 RDB 升级的应用仍走原有数据验证与激活记录。
+ 5. 节点收敛。最多 5 秒后，目标节点的 node-daemon 读到新条目，观察到实例不存在，于是部署（例如准备容器镜像），然后启动。部署过程中，每一轮都会上报实例状态。
+ 6. 网关生效。同一轮里，node-daemon 发现网关配置变了，写入本地文件并重载 cyfs-gateway，应用的子域名开始可以访问。
+-7. 上报和服务发现。实例启动后，node-daemon 上报“已启动”。之后每一轮调度，这个实例都算存活。放置时给的临时存活时间只在那一轮有效，如果应用迟迟没有报告运行，服务信息会在下一次允许刷新时（同一服务至多每 30 秒一次）撤下这个节点，等应用报告运行后再加回来。
++7. 上报和服务发现。实例启动后，node-daemon 上报运行状态和健康情况。安装执行器确认就绪后，以 spec 修订号为条件将安装记录改为 `Installed`、执行记录改为 `Completed`，Control Panel 才完成任务；并发的新部署不能被旧任务覆盖。之后每一轮调度，这个实例都算存活。放置时给的临时存活时间只在那一轮有效，如果应用迟迟没有报告运行，服务信息会在下一次允许刷新时（同一服务至多每 30 秒一次）撤下这个节点，等应用报告运行后再加回来。
+ 
+ 停止、重新启动和卸载走的是同一个循环，只是写入的期望状态不同：
+ 
+@@ -122,13 +123,14 @@
+ - 提交超时可能发生在事务生效前，也可能是提交成功后响应丢失。下一轮始终重新读取实际配置和快照，再计算要做的工作。已提交的实例放置和快照会一起出现在输入里。
+ - 常驻调度连续 90 秒没有成功完成一轮时，调度器记录停滞日志，并将后续实例心跳的 `health` 标为 `unhealthy`。正在执行的任务仍由主程序等待。下一轮成功完成后，心跳恢复为 `healthy`。即使没有写入，成功完成的轮次也会重置计时。
+ - 引导和安装计划各执行一轮，失败时错误返回给调用方。安装执行器将调度失败记为可重试的 `ActivationFailed`。已提交的期望状态仍由常驻循环处理，安装记录可通过 `retry_install_plan` 再推进。
+-- 调度器重启时，会接着执行上次没有完成的安装计划：还没写入期望状态的重新执行，已经写入但还没完成调度的重新调度一轮。
++- 调度器重启时，会接着执行上次没有完成的安装计划：还没写入期望状态的重新执行，已经写入但还没完成调度的重新调度一轮，`Scheduled` 重查当前部署证据，等待时不重置就绪期限。
++- 普通应用明确部署/启动失败或就绪超时，安装任务以不可重试的 `ActivationFailed` 结束。有匹配的安装前快照及上一条 `Installed` 记录时，用 spec 修订号保护的事务恢复旧 spec 和安装记录，再重新调度；没有可恢复基线的首装保留失败状态供排查。恢复的是程序配置，不复制或降级应用私有数据库。失败任务不等于旧版已恢复健康，仍须回读状态与业务入口。
+ - 常驻调度、安装、重试和 `refresh_rbac` 在同一进程中共用一把锁。这些轮次提交时不带修订号条件，串行执行能防止较早的输入覆盖较新的结果。
+ 
+ node-daemon 一侧：
+ 
+ - 读不到节点配置：本轮不做任何调整，已经运行的实例保持原样，下一轮再读。system-config 所在的 OOD 停机时，其他节点上的实例就是这样继续运行的。
+-- 部署或启动失败：记录日志，下一轮再试。应用的失败还会写进它的实例上报，留下错误码和原因；调度器目前不根据这些错误做任何决策。本机直接运行的应用异常退出后，再次启动前会按 5 秒起、最长 300 秒的退避等待，期间错误一直保留在上报里。
++- 部署或启动失败：记录日志，下一轮再试。应用的失败还会写进它的实例上报，留下错误码和原因；安装激活阶段会依据匹配本次部署的错误结束失败任务并尝试恢复旧安装；已完成安装后的崩溃仍由节点本地重试。本机直接运行的应用异常退出后，再次启动前会按 5 秒起、最长 300 秒的退避等待，期间错误一直保留在上报里。
+ - 实例自己退出：下一轮观察到“已退出”，目标仍是运行，就重新启动。这是节点本地的自愈。
+ 
+ 节点失联时，节点上的实例不再上报，90 秒后不再算作存活，服务信息在下一次刷新时撤下这个节点。实例不会被迁移到别的节点：在调度器看来它仍然放置在原节点上，实例数没有不足，不需要补。规格状态里虽然定义了 DeployFailed（部署失败）和 Abnormal（异常），调度器目前不会根据运行情况主动设置它们。
+@@ -154,6 +156,7 @@
+ - `src/kernel/buckyos-api/src/control_panel.rs`：`NodeConfig`、实例上报写入
+ - `src/kernel/buckyos-api/src/app_mgr.rs`：实例上报、实例状态等结构
+ - `src/kernel/buckyos-api/src/app_install.rs`、`src/kernel/buckyos-api/src/scheduler_client.rs`、`src/kernel/buckyos-api/src/app_lifecycle.rs`：安装记录、安装计划执行记录、卸载清理请求与报告
++- `src/kernel/scheduler/src/install_plan_upgrade.rs`：运行就绪、RDB 激活检查和安装前快照恢复
+ - `src/frame/control_panel/src/app_install_deployer.rs`：Control Panel 提交安装计划并等待结果
+ - `src/frame/control_panel/src/app_install_driver.rs`：安装任务的各阶段，准备阶段写入 NamedStore
+ - `src/frame/control_panel/src/app_installer.rs`：停止、启动、卸载时写入 spec 和清理请求
+--- a/sdk/zh_CN/app-native-linux.md
++++ b/sdk/zh_CN/app-native-linux.md
+@@ -1,6 +1,6 @@
+ # Linux native 应用实验
+ 
+-当前源码提供 `host_native` v1 的实验入口：Linux x86_64、单实例 `dapp`，由 node-daemon 在宿主机以专用非 root 账户运行前台程序。需要 root supervisor 和 Landlock ABI 至少 6；不满足条件时拒绝启动。它复用 PIKG、调度、NativeProcess 和网关，不新增系统服务。本地独立 Zone 已通过标准 PIKG 安装、启停、包版本升级、显式回滚、私有数据保留及 HTTP/WebSocket 网关验证；失败升级的健康判定仍有缺口。公网/SN 尚未验收，不代表已发布节点具有该能力。
++当前源码提供 `host_native` v1 的实验入口：Linux x86_64、单实例 `dapp`，由 node-daemon 在宿主机以专用非 root 账户运行前台程序。需要 root supervisor 和 Landlock ABI 至少 6；不满足条件时拒绝启动。它复用 PIKG、调度、NativeProcess 和网关，不新增系统服务。本地独立 Zone 已通过标准 PIKG 安装、启停、包版本升级、显式回滚、私有数据保留及 HTTP/WebSocket 网关验证；安装任务已接入当前部署的就绪门禁及失败恢复，运行回归见实验记录。公网/SN 尚未验收，不代表已发布节点具有该能力。
+ 
+ ## 包与准入
+ 
+@@ -38,12 +38,15 @@
+ 
+ 服务端口仍经现有 gateway/SN 暴露，HTTPS 在网关终止，应用保留自身认证；自行认证的服务按原规则声明 guest/public 路由。本阶段限定服务和网关在同一节点。本地已验证普通私有 SQLite 应用的数据在程序版本回滚后保留，包括升级后新增的记录；未验证数据库 schema 降级、卸载 retain/delete、原 OOD 或 SN。程序回滚不等于业务数据恢复。
+ 
+-普通应用未声明 `rdb_upgrade` 时，当前 scheduler 在节点配置发布后即可完成安装任务，并不等待实际健康；故障入口可出现任务 Succeeded、状态 NOT_READY 的组合。运维必须额外回读当前部署身份、`deployment.state`、`should_run`、ready 实例数及实际业务入口，不能仅用 task 或 `last_successful_deployment` 判定上线成功。已有失败退避也可能延续到回滚版本，回滚命令完成后仍需等待并验证恢复。native 实例 PID/start_time 当前上报为 0；无输出失败入口的日志尾部可能来自上一次运行，排障需对照 supervisor 实际进程与完整时间线。
++普通应用未声明 `rdb_upgrade` 时，scheduler 复用部署健康汇总：节点配置发布后进入 `Scheduled`，当前部署身份一致、报告有效且达到期望健康实例数才完成安装任务。启动失败或等待 180 秒仍未就绪时返回 `ActivationFailed`；有匹配的已安装旧版本快照时自动恢复旧 spec 与安装记录，无基线的首装保留失败状态。旧部署、过期报告不能计入成功；关闭自动启动时不要求进程运行。已安装同版本的 `satisfied` 响应不创建新任务，也不重新验收健康。
++
++失败任务返回与旧版重新健康是两个时点。回读当前部署身份、`deployment.state`、`should_run`、ready 实例数及业务入口，确认实际恢复；已有失败退避仍可能延续到回滚版本。运行报告中的端口就绪不等于业务或数据库迁移验证，私有数据库不会随程序自动回退。native 实例 PID/start_time 当前上报为 0；无输出失败入口的日志尾部可能来自上一次运行，排障需对照 supervisor 实际进程与完整时间线。
+ 
+ ## 对应实现
+ 
+ - `src/kernel/buckyos-api/src/native_app.rs`
+ - `src/kernel/scheduler/src/app.rs`、`src/kernel/scheduler/src/system_config_agent.rs`
++- `src/kernel/scheduler/src/install_plan_executor.rs`、`src/kernel/scheduler/src/install_plan_upgrade.rs`、`src/kernel/buckyos-api/src/app_lifecycle.rs`
+ - `src/kernel/node_daemon/src/app_loader.rs`、`src/kernel/node_daemon/src/native_binary.rs`、`src/kernel/node_daemon/src/native_app.rs`
+ - `src/frame/control_panel/src/app_install_driver.rs`
+ - `src/kernel/node_updater/readers.toml`、`src/kernel/node_updater/src/readers/config.rs`
+--- a/sdk/zh_CN/app-static-web.md
++++ b/sdk/zh_CN/app-static-web.md
+@@ -272,7 +272,7 @@
+ 
+ 先加 `--dry-run` 可以确认这次是升级（`plan_use` 为 `UPGRADE`）。升级保留安装设置、主机名和数据。新版本声明了新权限时，要加 `--grant-new-permissions` 才会一并批准。
+ 
+-`app install` 返回时，网关可能还在切换，通常几秒内完成。从 Desktop 打开会等到新版就绪，最多 30 秒；直接访问应用地址时不会等待，刚升级完可能仍看到上一版，刚装好可能暂时打不开。
++`app install` 的新安装任务现在等待当前部署的内容落地与网关就绪报告才成功；部署失败或配置发布后 180 秒未就绪会失败，有匹配的已安装旧版本快照时自动恢复旧配置。直接访问仍可能遇到之后发生的节点或网关故障，因此验收时同时核对 `app status` 和实际页面。已装同一版本的 `satisfied` 响应只是没有创建新任务，不是一次新的健康检查。
+ 
+ 建议保留 Vite 默认的带内容哈希的输出文件名，例如 `/assets/index-YBaQ49Va.js`。部署切换后，新打开的页面直接使用新版。已经取到旧首页的浏览器有约 5 分钟继续加载上一版的入口脚本、依赖分块和样式。网关只为同一主机入口、应用实例、访问模式和包名保留这项能力，且只覆盖 `assets/` 下能识别构建指纹、在新版中已不存在的 `.js`、`.mjs` 和 `.css` 文件。固定名称的 `main.js` 和 `sw.js` 不在范围内。
+ 
+--- a/src/apps/jarvis_agent/agent/cmd_skills/buckyos_admin/references/native-linux.md
++++ b/src/apps/jarvis_agent/agent/cmd_skills/buckyos_admin/references/native-linux.md
+@@ -6,4 +6,4 @@
+ 
+ A valid PIKG does not establish target compatibility. Keep container and native experiments under separate App identities, data, ports and accounts. Native v1 uses private files, clears inherited environment and supplies no node credentials or App token. Do not grant platform permissions or reuse container mounts. Check supervisor logs under `local/app_native/logs/` and instance-owned application logs separately.
+ 
+-Before rollout, verify the exact built source, real isolated execution, retained data, stop/crash behavior, installed-task state and gateway/SN path. State which layers were actually tested. An isolated local Zone has exercised formal PIKG installation, start/stop, package upgrade, explicit rollback, private data retention and HTTP/WebSocket routing. It does not establish SN or production readiness. A normal non-RDB App can currently report an install task as successful before its process is healthy; always read the matching deployment and probe the application. Rollback can inherit the failed version's restart backoff. Native PID/start_time reports are currently zero, and an empty failed attempt can expose an earlier attempt's log tail. Correlate the actual supervisor process and timestamps; do not treat last_successful_deployment alone as proof of health. No cgroup resource accounting or complete network isolation is provided; do not describe this as an arbitrary-code container replacement.
++Before rollout, verify the exact built source, real isolated execution, retained data, stop/crash behavior, installed-task state and gateway/SN path. State which layers were actually tested. An isolated local Zone has exercised formal PIKG installation, start/stop, package upgrade, explicit rollback, private data retention and HTTP/WebSocket routing. It does not establish SN or production readiness. New non-RDB installation tasks wait for fresh health evidence of the exact deployment; deployment/start failure or a 180-second readiness timeout fails the task and restores matching prior installed configuration when available. No private database rollback is performed. Models retain demand-start semantics, and RDB activation keeps its data validation. A failed task does not prove the restored version is already healthy; read the matching deployment and probe the application. An already-installed satisfied response creates no task and performs no new health validation. Rollback can inherit the failed version's restart backoff. Native PID/start_time reports are currently zero, and an empty failed attempt can expose an earlier attempt's log tail. Correlate the actual supervisor process and timestamps; do not treat last_successful_deployment alone as proof of health. No cgroup resource accounting or complete network isolation is provided; do not describe this as an arbitrary-code container replacement.
+--- a/src/apps/jarvis_agent/agent/cmd_skills/buckyos_app_dev/references/native-linux.md
++++ b/src/apps/jarvis_agent/agent/cmd_skills/buckyos_app_dev/references/native-linux.md
+@@ -6,4 +6,4 @@
+ 
+ A valid PIKG does not establish target compatibility. Keep container and native experiments under separate App identities, data, ports and accounts. Native v1 uses private files, clears inherited environment and supplies no node credentials or App token. Do not grant platform permissions or reuse container mounts. Check supervisor logs under `local/app_native/logs/` and instance-owned application logs separately.
+ 
+-Before rollout, verify the exact built source, real isolated execution, retained data, stop/crash behavior, installed-task state and gateway/SN path. State which layers were actually tested. An isolated local Zone has exercised formal PIKG installation, start/stop, package upgrade, explicit rollback, private data retention and HTTP/WebSocket routing. It does not establish SN or production readiness. A normal non-RDB App can currently report an install task as successful before its process is healthy; always read the matching deployment and probe the application. Rollback can inherit the failed version's restart backoff. Native PID/start_time reports are currently zero, and an empty failed attempt can expose an earlier attempt's log tail. Correlate the actual supervisor process and timestamps; do not treat last_successful_deployment alone as proof of health. No cgroup resource accounting or complete network isolation is provided; do not describe this as an arbitrary-code container replacement.
++Before rollout, verify the exact built source, real isolated execution, retained data, stop/crash behavior, installed-task state and gateway/SN path. State which layers were actually tested. An isolated local Zone has exercised formal PIKG installation, start/stop, package upgrade, explicit rollback, private data retention and HTTP/WebSocket routing. It does not establish SN or production readiness. New non-RDB installation tasks wait for fresh health evidence of the exact deployment; deployment/start failure or a 180-second readiness timeout fails the task and restores matching prior installed configuration when available. No private database rollback is performed. Models retain demand-start semantics, and RDB activation keeps its data validation. A failed task does not prove the restored version is already healthy; read the matching deployment and probe the application. An already-installed satisfied response creates no task and performs no new health validation. Rollback can inherit the failed version's restart backoff. Native PID/start_time reports are currently zero, and an empty failed attempt can expose an earlier attempt's log tail. Correlate the actual supervisor process and timestamps; do not treat last_successful_deployment alone as proof of health. No cgroup resource accounting or complete network isolation is provided; do not describe this as an arbitrary-code container replacement.
+--- a/src/apps/jarvis_agent/agent/cmd_skills/buckyos_app_dev/references/package.md
++++ b/src/apps/jarvis_agent/agent/cmd_skills/buckyos_app_dev/references/package.md
+@@ -30,7 +30,7 @@
+ - On a packaged static site, check that a repeat GET with the first response's ETag in `If-None-Match` returns 304. Keep HTML and worker entry points at fixed URLs. To cache a public asset for one year, name it `assets/home.<sha256>.png` using the full lowercase SHA-256 of its final bytes and update all references. Publish a new URL when the bytes change. Switching to private access cannot revoke an existing public cache entry.
+ - Script: run a Python entry locally with `BUCKYOS_DATA_DIR=./data BUCKYOS_SERVICE_PORT=3000 python3 main.py`; host repo `src/rootfs/bin/service_debug.tsx <app_id> <owner>` starts an installed script foreground with real env (historically unverified). Check for `script runner: no entry point` and verify inner_port. Docker host: `docker run --rm -p 8080:<inner_port> -e BUCKYOS_DATA_DIR=/data -v "$PWD/data:/data" <image>`, then `docker logs buckyos-app-<web host>` and `docker port buckyos-app-<web host>` for the installed container.
+ - Script/Docker web entry: Desktop opens the App only after its port answers HTTP (any status), retrying for up to 30 s, so start listening once the App can serve. A window left at "has not finished starting" means the port never answered; "failed to start" / "is stopped" come from `app status`. Check `app status`, then `docker logs`.
+-- Static web entry: Desktop opens the App only after the Gateway serves the installed deployment, usually a few seconds after the install task succeeds, retrying for up to 30 s. Opening the App's own URL does not wait and may still show the previous version. If it stays at "has not finished starting", check `app status`: `config_published` means the Gateway has not switched yet, `deploy_failed` names the package that could not be installed.
++- Static web entry: New static-web install tasks wait for materialization and Gateway evidence of the current deployment. Desktop also checks the installed deployment before opening it, retrying for up to 30 s. An already-installed satisfied response does not run a new health check; verify the actual URL as well. If it stays at "has not finished starting", check `app status`: `config_published` means the Gateway has not switched yet, `deploy_failed` names the package that could not be installed.
+ - `INVALID_OWNER_DID`: check one-label DID. `SCHEMA_VALIDATION_FAILED`: inspect allowed fields. `SELECTOR_CONFLICT` / `UNSUPPORTED_ARCHITECTURE`: compare selector/key and node architecture. `INVALID_SOURCE`: check source is directory or .tar.gz.
+ - Built-in text_editor and sys_test refresh Git #main SDK at each pnpm build; Text Editor prioritizes a configured/sibling SDK, which must be built first. sys_test's prepare.mjs traces dist/node.mjs with Deno's module graph including literal dynamic imports, excluding source maps, declarations and unused SDK outputs; run type checks first.
+ - Sources: [PIKG CLI](https://github.com/buckyos/buckyos-websdk/blob/main/doc/modules/pikg.md), [PIKG format](https://github.com/buckyos/buckyos/blob/main/design/pikg/format.md), [App config](https://github.com/buckyos/buckyos/blob/main/design/sdk/app-package-config.md). Examples `test/app_installer_test/pikg_samples/{static-web,script-host,docker}`, `src/apps/text_editor`, websdk `examples/`. Private extensions go in project or `$OPENDAN_AGENT_ROOT/tools/`.
+--- a/src/apps/jarvis_agent/agent/cmd_skills/buckyos_dev_release/SKILL.md
++++ b/src/apps/jarvis_agent/agent/cmd_skills/buckyos_dev_release/SKILL.md
+@@ -30,7 +30,7 @@
+ 
+ 2. **Existing App, local new version.** Increase `app.json.version`, update `pikg_file`, build/pack. Preview with `buckyos app install <new.pikg> --dry-run` (expect `plan_use UPGRADE`), then install without the old plan, using `--yes --timeout 10m`; add `--grant-new-permissions` when the preflight lists `new_permissions`. The same version with the same content is satisfied; the same version with new content is refused (`VERSION_REJECTED`): raise the version. Only a Zone administrator signed in with their private key overwrites it, with `--policy local-developer` (recorded as `dev_overwrite`); an Agent or a password session gets `POLICY_NOT_ALLOWED`. A lower version is refused; `buckyos app rollback <app>` goes back to the version the last upgrade replaced (data stays), `buckyos app reconfigure <app> --input '{"install_params":…}'` changes the installed version's parameters.
+ 3. **Catalog upgrade.** `buckyos app upgrade [<app_did>] [--dry-run]` resolves the DID through BNS. Local-only packages lack a catalog record.
+-4. Record task ID, wait for Succeeded (ordinary installs finish on publication, managed SQLite plans also require activation), then `buckyos app status <full_app_did_or_instance>` and read `status.deployment.state` (`running`, `deployed`, `config_published`, `deploy_failed`, `start_failed`, `stopped`, `unknown`). For a script upgrade check `serving_version` and `rdb_upgrade` for outstanding reads. Test resumption before retiring a source. Compare installed `app_version`, `desired_deployment.pikg_digest`, actual served version and data created before upgrade. A timeout may leave a running task; query it before retry. An `aiws` install returns the library result immediately without a task.
++4. Record task ID, wait for Succeeded (ordinary runtime installs require current deployment readiness, static web requires gateway evidence, managed SQLite plans require data activation; demand-start models retain configuration-based completion), then `buckyos app status <full_app_did_or_instance>` and read `status.deployment.state` (`running`, `deployed`, `config_published`, `deploy_failed`, `start_failed`, `stopped`, `unknown`). For a script upgrade check `serving_version` and `rdb_upgrade` for outstanding reads. Test resumption before retiring a source. Compare installed `app_version`, `desired_deployment.pikg_digest`, actual served version and data created before upgrade. A timeout may leave a running task; query it before retry. An `aiws` install returns the library result immediately without a task.
+ 
+ For PIKG reproducibility, identity, install errors, library packages, removal and Zone Repo publish, read `$OPENDAN_AGENT_ROOT/cmd_skills/buckyos_dev_release/references/packages.md`. `buckyos app publish <file.pikg>` puts your package on this Zone's shelf (its Repo); `app published` lists, `app unpublish` takes it down. Hand over the locally built PIKG when requested.
+ 
+--- a/src/apps/jarvis_agent/agent/cmd_skills/buckyos_dev_release/references/native-linux.md
++++ b/src/apps/jarvis_agent/agent/cmd_skills/buckyos_dev_release/references/native-linux.md
+@@ -6,4 +6,4 @@
+ 
+ A valid PIKG does not establish target compatibility. Keep container and native experiments under separate App identities, data, ports and accounts. Native v1 uses private files, clears inherited environment and supplies no node credentials or App token. Do not grant platform permissions or reuse container mounts. Check supervisor logs under `local/app_native/logs/` and instance-owned application logs separately.
+ 
+-Before rollout, verify the exact built source, real isolated execution, retained data, stop/crash behavior, installed-task state and gateway/SN path. State which layers were actually tested. An isolated local Zone has exercised formal PIKG installation, start/stop, package upgrade, explicit rollback, private data retention and HTTP/WebSocket routing. It does not establish SN or production readiness. A normal non-RDB App can currently report an install task as successful before its process is healthy; always read the matching deployment and probe the application. Rollback can inherit the failed version's restart backoff. Native PID/start_time reports are currently zero, and an empty failed attempt can expose an earlier attempt's log tail. Correlate the actual supervisor process and timestamps; do not treat last_successful_deployment alone as proof of health. No cgroup resource accounting or complete network isolation is provided; do not describe this as an arbitrary-code container replacement.
++Before rollout, verify the exact built source, real isolated execution, retained data, stop/crash behavior, installed-task state and gateway/SN path. State which layers were actually tested. An isolated local Zone has exercised formal PIKG installation, start/stop, package upgrade, explicit rollback, private data retention and HTTP/WebSocket routing. It does not establish SN or production readiness. New non-RDB installation tasks wait for fresh health evidence of the exact deployment; deployment/start failure or a 180-second readiness timeout fails the task and restores matching prior installed configuration when available. No private database rollback is performed. Models retain demand-start semantics, and RDB activation keeps its data validation. A failed task does not prove the restored version is already healthy; read the matching deployment and probe the application. An already-installed satisfied response creates no task and performs no new health validation. Rollback can inherit the failed version's restart backoff. Native PID/start_time reports are currently zero, and an empty failed attempt can expose an earlier attempt's log tail. Correlate the actual supervisor process and timestamps; do not treat last_successful_deployment alone as proof of health. No cgroup resource accounting or complete network isolation is provided; do not describe this as an arbitrary-code container replacement.
+--- a/src/frame/control_panel/src/app_install_deployer.rs
++++ b/src/frame/control_panel/src/app_install_deployer.rs
+@@ -16,7 +16,7 @@
+ use std::collections::HashMap;
+ use tokio::time::{sleep, Duration, Instant};
+ 
+-const SCHEDULER_WAIT_TIMEOUT_SECS: u64 = 180;
++const SCHEDULER_WAIT_TIMEOUT_SECS: u64 = 210;
+ 
+ fn stage_error(
+     stage: InstallStage,
+@@ -163,8 +163,7 @@
+         match record.state {
+             InstallPlanExecutionState::Completed => return Ok(record),
+             InstallPlanExecutionState::Scheduled
+-                if record.commit_point == buckyos_api::InstallPlanCommitPoint::NodeConfigPublished
+-                    && plan.service_spec_config.rdb_upgrade.is_some() => return Ok(record),
++                if record.commit_point == buckyos_api::InstallPlanCommitPoint::NodeConfigPublished => return Ok(record),
+             InstallPlanExecutionState::Canceled => {
+                 return Err(stage_error(
+                     stage,
+--- a/src/kernel/buckyos-api/src/app_lifecycle.rs
++++ b/src/kernel/buckyos-api/src/app_lifecycle.rs
+@@ -71,8 +71,8 @@
+     pub error: Option<DeploymentError>,
+ }
+ 
+-/// `apps.status` → `deployment`: the three facts the install task cannot tell (it completes once the scheduler has
+-/// published the NodeConfig), aggregated over the node reports that match the desired deployment.
++/// `apps.status` → `deployment`: current deployment facts, also used to gate runtime installation completion.
++/// Node reports must match the desired deployment and remain fresh.
+ #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+ pub struct AppDeploymentStatus {
+     pub identity: DeploymentIdentity,
+--- a/src/kernel/scheduler/src/install_plan_executor.rs
++++ b/src/kernel/scheduler/src/install_plan_executor.rs
+@@ -548,6 +548,15 @@
+                 {
+                     return Ok(waiting_or_restored);
+                 }
++            } else if let Some(waiting_or_restored) = Box::pin(self.check_runtime_activation(
++                &record,
++                &spec_path,
++                spec_revision,
++                &install_record,
++            ))
++            .await?
++            {
++                return Ok(waiting_or_restored);
+             }
+             install_record.state = InstallRecordState::Installed;
+             install_record.updated_at = buckyos_get_unix_timestamp();
+@@ -849,7 +858,9 @@
+             record.updated_at = now;
+ 
+             let mut actions = HashMap::new();
+-            if record.plan.service_spec_config.rdb_upgrade.is_some() {
++            if record.plan.service_spec_config.rdb_upgrade.is_some()
++                || record.plan.app_doc.get_app_type() != AppType::Model
++            {
+                 let snapshot = AppUpgradeSnapshot {
+                     schema_version: APP_UPGRADE_SNAPSHOT_SCHEMA_VERSION,
+                     key: key.clone(),
+@@ -968,7 +979,7 @@
+             let record = read_execution_record(&path, &value.value)?;
+             if record.state == InstallPlanExecutionState::Scheduled {
+                 if let Err(error) = self.complete_install_execution(&record.key).await {
+-                    log::warn!("pending RDB upgrade {}: {error}", record.key.app_instance_id);
++                    log::warn!("pending App activation {}: {error}", record.key.app_instance_id);
+                 }
+                 continue;
+             }
+--- a/src/kernel/scheduler/src/install_plan_recovery_tests.rs
++++ b/src/kernel/scheduler/src/install_plan_recovery_tests.rs
+@@ -235,6 +235,21 @@
+         self.put(&user_app_spec_key("alice", spec.app_id()), &spec);
+         self.put(&install_record_key("alice", spec.app_id()), &installed);
+         self.put(APP_REGISTRY_KEY, &AppRegistry::default());
++        let now = buckyos_get_unix_timestamp();
++        self.put(
++            &format!("services/{}/static_evidence/ood1", spec.app_instance_id),
++            &StaticWebDeploymentEvidence {
++                deployment: spec.deployment.clone(),
++                node_id: "ood1".into(),
++                content_id: "content".into(),
++                gateway_config_generation: "gateway-1".into(),
++                materialized_at: now,
++                gateway_ready_at: now,
++                observed_at: now,
++                expires_at: now + 90,
++                deployment_error: None,
++            },
++        );
+         (execution, spec, installed)
+     }
+ }
+@@ -934,3 +949,327 @@
+         .values
+         .contains_key(&execution.key.upgrade_snapshot_key()));
+ }
++
++fn runtime_install(
++    test: &TestConfig,
++) -> (InstallPlanExecutionRecord, AppServiceSpec, InstallRecord) {
++    let mut plan = fixture::plan();
++    plan.app_doc.app_type = AppType::AppService;
++    plan.app.object_id = plan.app_doc.gen_obj_id().0;
++    plan.source_identity = InstallSourceIdentity::Catalog {
++        app_doc_object_id: plan.app.object_id.clone(),
++    };
++    plan.plan_fingerprint = plan.expected_fingerprint();
++    let (spec, installed) = fixture::installation(&plan, 2);
++    let mut execution = InstallPlanExecutionRecord::new(plan);
++    execution.state = InstallPlanExecutionState::Committed;
++    execution.commit_point = InstallPlanCommitPoint::DesiredStateCommitted;
++    test.put(&execution.key.storage_key(), &execution);
++    test.put(&user_app_spec_key("alice", spec.app_id()), &spec);
++    test.put(&install_record_key("alice", spec.app_id()), &installed);
++    runtime_placement(test, &spec);
++    (execution, spec, installed)
++}
++
++fn runtime_placement(test: &TestConfig, spec: &AppServiceSpec) {
++    let mut instance = AppServiceInstanceConfig::new("ood1", spec).unwrap();
++    if !spec.enable {
++        instance.target_state = ServiceInstanceState::Stopped;
++    }
++    test.put(
++        "nodes/ood1/config",
++        &NodeConfig {
++            node_id: "ood1".into(),
++            node_did: "did:web:ood1.example".into(),
++            kernel: HashMap::new(),
++            frame_services: HashMap::new(),
++            apps: HashMap::from([(spec.app_instance_id.clone(), instance)]),
++            state: NodeState::Running,
++            executor: None,
++            ext_tools: Default::default(),
++        },
++    );
++}
++
++fn runtime_report(spec: &AppServiceSpec) -> ServiceInstanceReportInfo {
++    let now = buckyos_get_unix_timestamp();
++    ServiceInstanceReportInfo {
++        node_id: "ood1".into(),
++        node_did: name_lib::DID::new("web", "ood1.example"),
++        state: ServiceInstanceState::Started,
++        service_ports: HashMap::new(),
++        last_update_time: now,
++        start_time: now,
++        pid: 42,
++        deployment: Some(spec.deployment.clone()),
++        instance_epoch: "epoch".into(),
++        node_session_id: "session".into(),
++        observed_at: now,
++        expires_at: now + 90,
++        health: DeploymentHealth::Healthy,
++        deployment_error: None,
++    }
++}
++
++fn put_runtime_report(
++    test: &TestConfig,
++    spec: &AppServiceSpec,
++    report: &ServiceInstanceReportInfo,
++) {
++    test.put(
++        &format!("services/{}/instances/ood1", spec.app_instance_id),
++        report,
++    );
++}
++
++fn runtime_snapshot(
++    test: &TestConfig,
++    execution: &InstallPlanExecutionRecord,
++    spec: &AppServiceSpec,
++) -> (AppServiceSpec, InstallRecord) {
++    let mut plan = execution.plan.clone();
++    plan.task_id = "previous".into();
++    plan.plan_fingerprint = plan.expected_fingerprint();
++    let (prior, mut installed) = fixture::installation(&plan, 1);
++    installed.state = InstallRecordState::Installed;
++    test.put(
++        &execution.key.upgrade_snapshot_key(),
++        &AppUpgradeSnapshot {
++            schema_version: APP_UPGRADE_SNAPSHOT_SCHEMA_VERSION,
++            key: execution.key.clone(),
++            target_deployment: spec.deployment.clone(),
++            prior_spec: Some(prior.clone()),
++            prior_install_record: Some(installed.clone()),
++        },
++    );
++    (prior, installed)
++}
++
++#[tokio::test]
++async fn runtime_install_waits_for_current_fresh_healthy_evidence_and_recovers_after_restart() {
++    let test = TestConfig::new().await;
++    let (execution, spec, installed) = runtime_install(&test);
++    let waiting = test
++        .server
++        .complete_install_execution(&execution.key)
++        .await
++        .unwrap();
++    assert_eq!(waiting.state, InstallPlanExecutionState::Scheduled);
++    assert_eq!(
++        test.read::<InstallRecord>(&install_record_key("alice", spec.app_id())),
++        installed
++    );
++    for variant in [
++        "stale",
++        "other_task",
++        "other_generation",
++        "other_digest",
++        "unhealthy",
++        "future",
++    ] {
++        let mut report = runtime_report(&spec);
++        match variant {
++            "stale" => report.expires_at = report.observed_at,
++            "other_task" => report.deployment.as_mut().unwrap().task_id = "old-task".into(),
++            "other_generation" => report.deployment.as_mut().unwrap().spec_generation = 1,
++            "other_digest" => report.deployment.as_mut().unwrap().pikg_digest = Some("old".into()),
++            "unhealthy" => report.health = DeploymentHealth::Unknown,
++            "future" => report.observed_at += 60,
++            _ => unreachable!(),
++        }
++        put_runtime_report(&test, &spec, &report);
++        let result = test
++            .server
++            .complete_install_execution(&execution.key)
++            .await
++            .unwrap();
++        assert_eq!(result, waiting, "{variant}");
++    }
++    put_runtime_report(&test, &spec, &runtime_report(&spec));
++    test.server.recover_install_plan_executions().await.unwrap();
++    assert_eq!(
++        test.read::<InstallPlanExecutionRecord>(&execution.key.storage_key())
++            .state,
++        InstallPlanExecutionState::Completed
++    );
++    assert_eq!(
++        test.read::<InstallRecord>(&install_record_key("alice", spec.app_id()))
++            .state,
++        InstallRecordState::Installed
++    );
++}
++
++#[tokio::test]
++async fn runtime_report_without_current_placement_cannot_complete_install() {
++    let test = TestConfig::new().await;
++    let (execution, spec, _) = runtime_install(&test);
++    put_runtime_report(&test, &spec, &runtime_report(&spec));
++    let mut old = spec.clone();
++    old.deployment.spec_generation = 1;
++    runtime_placement(&test, &old);
++    assert_eq!(
++        test.server
++            .complete_install_execution(&execution.key)
++            .await
++            .unwrap()
++            .state,
++        InstallPlanExecutionState::Scheduled
++    );
++}
++
++#[tokio::test]
++async fn runtime_failed_first_install_remains_failed_and_inspectable() {
++    let test = TestConfig::new().await;
++    let (execution, spec, _) = runtime_install(&test);
++    let mut report = runtime_report(&spec);
++    report.state = ServiceInstanceState::Exited;
++    report.health = DeploymentHealth::Unhealthy;
++    put_runtime_report(&test, &spec, &report);
++    let failed = test
++        .server
++        .complete_install_execution(&execution.key)
++        .await
++        .unwrap();
++    assert_eq!(failed.state, InstallPlanExecutionState::Failed);
++    assert_eq!(
++        failed.error.unwrap().code,
++        InstallErrorCode::ActivationFailed
++    );
++    assert_eq!(
++        test.read::<AppServiceSpec>(&user_app_spec_key("alice", spec.app_id())),
++        spec
++    );
++    assert_eq!(
++        test.read::<InstallRecord>(&install_record_key("alice", spec.app_id()))
++            .state,
++        InstallRecordState::DeployedButActivationFailed
++    );
++}
++
++#[tokio::test]
++async fn runtime_failure_or_readiness_timeout_restores_previous_installation() {
++    for timeout in [false, true] {
++        let test = TestConfig::new().await;
++        let (mut execution, spec, _) = runtime_install(&test);
++        let (prior, installed) = runtime_snapshot(&test, &execution, &spec);
++        if timeout {
++            execution.state = InstallPlanExecutionState::Scheduled;
++            execution.commit_point = InstallPlanCommitPoint::NodeConfigPublished;
++            execution.updated_at = buckyos_get_unix_timestamp() - 181;
++            test.put(&execution.key.storage_key(), &execution);
++        } else {
++            let mut report = runtime_report(&spec);
++            report.state = ServiceInstanceState::Exited;
++            report.health = DeploymentHealth::Unhealthy;
++            report.deployment_error = Some(DeploymentError {
++                code: "start_failed".into(),
++                message: "exit 42".into(),
++                detail: None,
++            });
++            put_runtime_report(&test, &spec, &report);
++        }
++        let failed = test
++            .server
++            .complete_install_execution(&execution.key)
++            .await
++            .unwrap();
++        assert_eq!(failed.state, InstallPlanExecutionState::Failed);
++        assert!(!failed.error.as_ref().unwrap().retryable);
++        assert_eq!(
++            test.read::<AppServiceSpec>(&user_app_spec_key("alice", spec.app_id())),
++            prior
++        );
++        assert_eq!(
++            test.read::<InstallRecord>(&install_record_key("alice", spec.app_id())),
++            installed
++        );
++        assert_eq!(
++            test.server
++                .handle_retry_install_plan(execution.key.clone(), RPCContext::default())
++                .await
++                .unwrap(),
++            failed
++        );
++    }
++}
++
++#[tokio::test]
++async fn runtime_rollback_does_not_overwrite_a_concurrent_deployment() {
++    let test = TestConfig::new().await;
++    let (execution, spec, installed) = runtime_install(&test);
++    runtime_snapshot(&test, &execution, &spec);
++    let mut report = runtime_report(&spec);
++    report.state = ServiceInstanceState::Exited;
++    report.health = DeploymentHealth::Unhealthy;
++    put_runtime_report(&test, &spec, &report);
++    let path = user_app_spec_key("alice", spec.app_id());
++    let mut newer = spec.clone();
++    newer.deployment.spec_generation += 1;
++    test.db.lock().unwrap().before_tx = vec![(path.clone(), serialize(&newer).unwrap())];
++    assert!(test
++        .server
++        .complete_install_execution(&execution.key)
++        .await
++        .is_err());
++    assert_eq!(test.read::<AppServiceSpec>(&path), newer);
++    assert_eq!(
++        test.read::<InstallRecord>(&install_record_key("alice", spec.app_id())),
++        installed
++    );
++    assert_eq!(
++        test.server
++            .complete_install_execution(&execution.key)
++            .await
++            .unwrap()
++            .error
++            .unwrap()
++            .code,
++        InstallErrorCode::PlanNotApplicable
++    );
++}
++
++#[tokio::test]
++async fn installation_with_autostart_disabled_does_not_require_a_running_process() {
++    let test = TestConfig::new().await;
++    let (execution, mut spec, _) = runtime_install(&test);
++    spec.enable = false;
++    spec.state = ServiceState::Stopped;
++    test.put(&user_app_spec_key("alice", spec.app_id()), &spec);
++    runtime_placement(&test, &spec);
++    assert_eq!(
++        test.server
++            .complete_install_execution(&execution.key)
++            .await
++            .unwrap()
++            .state,
++        InstallPlanExecutionState::Completed
++    );
++}
++
++#[tokio::test]
++async fn static_install_waits_for_gateway_evidence() {
++    let test = TestConfig::new().await;
++    let (execution, spec, _) = test.seed();
++    let key = format!("services/{}/static_evidence/ood1", spec.app_instance_id);
++    let mut evidence: StaticWebDeploymentEvidence = test.read(&key);
++    evidence.gateway_ready_at = 0;
++    test.put(&key, &evidence);
++    assert_eq!(
++        test.server
++            .complete_install_execution(&execution.key)
++            .await
++            .unwrap()
++            .state,
++        InstallPlanExecutionState::Scheduled
++    );
++    evidence.gateway_ready_at = evidence.materialized_at;
++    test.put(&key, &evidence);
++    assert_eq!(
++        test.server
++            .complete_install_execution(&execution.key)
++            .await
++            .unwrap()
++            .state,
++        InstallPlanExecutionState::Completed
++    );
++}
+--- a/src/kernel/scheduler/src/install_plan_upgrade.rs
++++ b/src/kernel/scheduler/src/install_plan_upgrade.rs
+@@ -1,5 +1,7 @@
+ use super::*;
+ use buckyos_kit::get_buckyos_root_dir;
++
++const ACTIVATION_TIMEOUT_SECS: u64 = 180;
+ 
+ #[derive(Debug, PartialEq)]
+ enum Activation {
+@@ -37,6 +39,135 @@
+ }
+ 
+ impl SchedulerServer {
++    pub(super) async fn check_runtime_activation(
++        &self,
++        record: &InstallPlanExecutionRecord,
++        spec_path: &str,
++        spec_revision: u64,
++        installed: &InstallRecord,
++    ) -> Result<Option<InstallPlanExecutionRecord>> {
++        if record.plan.app_doc.get_app_type() == AppType::Model {
++            return Ok(None);
++        }
++        let value = self
++            .system_config_client
++            .get(spec_path)
++            .await
++            .map_err(rpc_error)?;
++        let spec: AppServiceSpec = serde_json::from_str(&value.value).map_err(rpc_error)?;
++        if value.version != spec_revision || !execution_owns_installation(record, &spec, installed)
++        {
++            return Err(rpc_error("deployment changed while checking readiness"));
++        }
++        let mut scheduled = Vec::new();
++        for node in self.activation_children("nodes").await? {
++            let key = format!("nodes/{node}/config");
++            if let Some(config) = self.activation_value::<NodeConfig>(&key).await? {
++                if let Some(instance) = config.apps.get(&spec.app_instance_id) {
++                    scheduled.push(AppScheduledInstanceStatus {
++                        node_id: node,
++                        target_state: instance.target_state.clone(),
++                        deployment: instance.deployment.clone(),
++                    });
++                }
++            }
++        }
++        let mut reports = Vec::new();
++        let mut evidence = Vec::new();
++        let root = format!("services/{}/instances", spec.app_instance_id);
++        for node in &scheduled {
++            if let Some(report) = self
++                .activation_value::<ServiceInstanceReportInfo>(&format!("{root}/{}", node.node_id))
++                .await?
++            {
++                if report.node_id != node.node_id {
++                    return Err(rpc_error("deployment report node identity mismatch"));
++                }
++                reports.push(report);
++            }
++        }
++        if spec.app_doc.get_app_type() == AppType::Web {
++            let root = format!("services/{}/static_evidence", spec.app_instance_id);
++            for node in self.activation_children(&root).await? {
++                if let Some(item) = self
++                    .activation_value::<StaticWebDeploymentEvidence>(&format!("{root}/{node}"))
++                    .await?
++                {
++                    if item.node_id != node {
++                        return Err(rpc_error("static deployment node identity mismatch"));
++                    }
++                    evidence.push(item);
++                }
++            }
++        }
++        let now = buckyos_get_unix_timestamp();
++        let status = aggregate_deployment(&AppDeploymentInputs {
++            desired: &spec.deployment,
++            app_type: spec.app_doc.get_app_type(),
++            should_run: spec.enable
++                && !matches!(
++                    spec.state,
++                    ServiceState::Stopped | ServiceState::Stopping | ServiceState::Deleted
++                ),
++            expected_instance_count: spec.expected_instance_count,
++            scheduled: &scheduled,
++            reports: &reports,
++            static_evidence: &evidence,
++            now,
++        });
++        let outcome = if status.config_published
++            && (status.healthy
++                || (!status.should_run && status.state == AppDeploymentState::Stopped))
++        {
++            Activation::Active
++        } else if matches!(
++            status.state,
++            AppDeploymentState::DeployFailed | AppDeploymentState::StartFailed
++        ) {
++            let message = status
++                .nodes
++                .iter()
++                .find_map(|node| {
++                    (node.report == AppNodeReportState::Current)
++                        .then_some(node.error.as_ref())
++                        .flatten()
++                })
++                .map(|error| format!("{}: {}", error.code, error.message))
++                .unwrap_or_else(|| format!("deployment {:?}", status.state));
++            Activation::Failed(message)
++        } else if record.state == InstallPlanExecutionState::Scheduled
++            && now.saturating_sub(record.updated_at) >= ACTIVATION_TIMEOUT_SECS
++        {
++            Activation::Failed("timed out waiting for current deployment readiness".into())
++        } else {
++            Activation::Pending
++        };
++        Box::pin(self.apply_activation(record, spec_path, spec_revision, installed, outcome, None))
++            .await
++    }
++
++    async fn activation_children(&self, key: &str) -> Result<Vec<String>> {
++        match self.system_config_client.list(key).await {
++            Ok(children) => Ok(children),
++            Err(SystemConfigError::KeyNotFound(_)) => Ok(Vec::new()),
++            Err(error) => Err(rpc_error(error)),
++        }
++    }
++
++    async fn activation_value<T: serde::de::DeserializeOwned>(
++        &self,
++        key: &str,
++    ) -> Result<Option<T>> {
++        self.system_config_client.invalidate_cache(key).await;
++        match self.system_config_client.get(key).await {
++            Ok(value) => serde_json::from_str(&value.value)
++                .map(Some)
++                .map_err(rpc_error),
++            Err(SystemConfigError::KeyNotFound(_)) => Ok(None),
++            Err(error) => Err(rpc_error(error)),
++        }
++    }
++
+     pub(super) async fn check_approved_upgrade(
+         &self,
+         plan: &InstallPlan,
+@@ -112,12 +243,36 @@
+         installed: &InstallRecord,
+         status: Option<&AppUpgradeStatus>,
+     ) -> Result<Option<InstallPlanExecutionRecord>> {
++        let target = installed
++            .target_deployment
++            .as_ref()
++            .ok_or_else(|| rpc_error("missing deployment"))?;
++        let outcome = activation(target, status)?;
++        Box::pin(self.apply_activation(
++            record,
++            spec_path,
++            spec_revision,
++            installed,
++            outcome,
++            status,
++        ))
++        .await
++    }
++
++    async fn apply_activation(
++        &self,
++        record: &InstallPlanExecutionRecord,
++        spec_path: &str,
++        spec_revision: u64,
++        installed: &InstallRecord,
++        outcome: Activation,
++        status: Option<&AppUpgradeStatus>,
++    ) -> Result<Option<InstallPlanExecutionRecord>> {
+         let id = &record.key.app_instance_id;
+         let target = installed
+             .target_deployment
+             .as_ref()
+             .ok_or_else(|| rpc_error("missing deployment"))?;
+-        let outcome = activation(target, status)?;
+         if outcome == Activation::Active {
+             return Ok(None);
+         }
+@@ -130,13 +285,32 @@
+         let mut actions = HashMap::new();
+         if let Activation::Failed(message) = outcome {
+             let path = record.key.upgrade_snapshot_key();
+-            let value = self
+-                .system_config_client
+-                .get(&path)
++            let prior = self.activation_value::<AppUpgradeSnapshot>(&path).await?;
++            let rdb = status.is_some() || record.plan.service_spec_config.rdb_upgrade.is_some();
++            if !rdb
++                && prior.as_ref().is_none_or(|prior| {
++                    !prior
++                        .prior_spec
++                        .as_ref()
++                        .is_some_and(|spec| spec.is_installed())
++                        || !prior.prior_install_record.as_ref().is_some_and(|previous| {
++                            previous.state == InstallRecordState::Installed
++                                && previous.target_deployment.as_ref()
++                                    == prior.prior_spec.as_ref().map(|s| &s.deployment)
++                        })
++                })
++            {
++                let (current, revision) = self.load_execution(&record.key).await?;
++                return Box::pin(self.fail_execution(
++                    &record.key.storage_key(),
++                    current,
++                    revision,
++                    install_error(InstallErrorCode::ActivationFailed, false, message),
++                ))
+                 .await
+-                .map_err(rpc_error)?;
+-            let prior: AppUpgradeSnapshot =
+-                serde_json::from_str(&value.value).map_err(rpc_error)?;
++                .map(Some);
++            }
++            let prior = prior.ok_or_else(|| rpc_error("missing activation snapshot"))?;
+             if prior.schema_version != APP_UPGRADE_SNAPSHOT_SCHEMA_VERSION
+                 || prior.key != record.key
+                 || prior.target_deployment != *target
+@@ -149,14 +323,15 @@
+                     .as_ref()
+                     .is_some_and(|r| &r.app_instance_id != id)
+             {
+-                return Err(rpc_error("invalid RDB activation snapshot"));
++                return Err(rpc_error("invalid activation snapshot"));
+             }
+             let active = status.and_then(|s| s.active_deployment.as_ref());
+-            if prior
+-                .prior_spec
+-                .as_ref()
+-                .filter(|s| s.is_installed())
+-                .is_some_and(|spec| active != Some(&spec.deployment))
++            if rdb
++                && prior
++                    .prior_spec
++                    .as_ref()
++                    .filter(|s| s.is_installed())
++                    .is_some_and(|spec| active != Some(&spec.deployment))
+             {
+                 return Err(rpc_error(
+                     "active RDB deployment differs from the previous installation",

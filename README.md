@@ -2,10 +2,11 @@
 
 目标不止是运行密码管理器：通过一个真实的第三方服务，验证 BuckyOS 的打包安装、持久数据、应用入口、客户端兼容性和 SN 公网链路，并持续产出平台问题及改进建议。
 
-2026-12-26 决定先使用容器版。Vaultwarden 保留自己的认证和 Bitwarden 协议；BuckyOS 管理应用生命周期、数据和外网入口。Windows 无容器 native service 是后续议题。
+2026-12-26 先使用容器版，2026-12-27 在保留容器基线的同时推进 Linux x86_64 native PIKG。Vaultwarden 保留自己的认证和 Bitwarden 协议；BuckyOS 管理应用生命周期、数据和外网入口。Windows 暂缓。
 
 ## 当前状态
 
+- BKO-VW-011 已修复并通过全新本地 Zone 回归：native 安装任务等待当前部署就绪，故障包明确 Failed 并自动恢复旧版；正常升级、显式回滚、崩溃自愈及两条新旧数据保留通过。012/013 与 staging 清理告警继续记录。204 与容器版未操作，见 [修复报告](docs/linux-native-readiness-fix.md)和[机器结果](evidence/20261227-linux-native-readiness.json)；[修复前证据](docs/linux-native-zone-validation.md)保留。
 - BuckyOS 源码基线：`a99e27235a4604507e87bcdb9cf94e9d27cdde4e`，版本 `0.7.1`。
 - 开发机：Linux x86_64、Docker 29.9.2 可用；没有运行中的 BuckyOS Zone。`uv run src/check.py` 返回 `Not Running`。
 - 上游基线：Vaultwarden `1.38.0`，官方镜像摘要已记录在 [image-baseline.json](evidence/image-baseline.json)，Dockerfile 使用该摘要。
@@ -23,6 +24,9 @@
 
 | 文件 | 用途 |
 | --- | --- |
+| [BKO-VW-011 修复验收](docs/linux-native-readiness-fix.md) | 实际就绪门禁、失败自动恢复和数据回归 |
+| [Linux native 独立 Zone 验收](docs/linux-native-zone-validation.md) | 标准安装、生命周期、数据保留与失败恢复缺口 |
+| [Linux native PIKG 方案](docs/linux-native-pikg-plan.md) | 当前能力、离线探针、最小平台改造与 204 隔离验收门槛 |
 | [预研与决策](docs/research.md) | 已核对的能力、路线和来源 |
 | [Zone 密码库设计草案](docs/product-architecture.md) | 多设备前端、OOD 服务、开源路径与分布式数据边界 |
 | [平台问题与建议](docs/platform-findings.md) | 平台侧发现、证据强度、影响及后续动作 |
@@ -56,8 +60,14 @@ python3 scripts/smoke.py
 
 容器启动必须提供 `BUCKYOS_DATA_DIR` 和 `DOMAIN`。前者映射到 Vaultwarden 的 `DATA_FOLDER`；后者在正式链路测试时必须是实际 HTTPS 应用域名。默认关闭自助注册，未配置管理后台令牌。
 
+当前 Linux native 平台实现已本地提交为 `36732066e`，提交前检查范围与既有 lint 限制见 [提交核对](evidence/20261227-linux-native-commits.json)。历史报告的“未提交”描述保留为当时状态，未推送、未部署到 204。
+
 ## 下一步
 
 1. 按 [Issue 提交与跟踪](docs/issue-triage.md) 跟踪 #955–#958；重建保留、独立恢复和 Zone 匿名卷遗留已补证据，未新增提单。
 2. 按 [下一阶段安排](docs/next-phase.md)，SN 业务路径和短时客户端断连已通过，接下来完善可重复备份/恢复及安装流程；隔离 RTCP 自动重建已验证，网页重试修复与 0.1.1 升级已完成，后续跟踪客户端上游贡献路径、小时级离线与回滚；真实公网 SN 故障需独立测试 Zone；扩展自动填充和桌面内嵌延后。
 3. 当前实例已经安装；需要 CLI 回读时使用 ood-upgrade.sh status，避免重复首装。
+
+## Linux native 本地阶段
+
+Linux native 已从 [最小执行夹具](docs/linux-native-local-validation.md)推进到[独立 Zone 的标准安装和生命周期验证](docs/linux-native-zone-validation.md)。正常路径与显式回滚通过，失败升级的健康门禁、跨版本退避及诊断问题继续跟踪；204 和 native 公网/SN 尚未验证，容器对照保留。

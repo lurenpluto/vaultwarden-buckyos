@@ -1,0 +1,96 @@
+diff --git a/cli/modules/pikg.ts b/cli/modules/pikg.ts
+index 4898136..40932cf 100644
+--- a/cli/modules/pikg.ts
++++ b/cli/modules/pikg.ts
+@@ -151,6 +151,7 @@ interface AppMeta {
+   content_handlers?: unknown[]
+   window?: Record<string, unknown>
+   selector_type: string
++  req_capbilities?: Record<string, number>
+   service_config_tips: Record<string, unknown>
+ }
+ 
+@@ -1651,6 +1652,7 @@ function buildAppDoc(
+     ...(appMeta.content_handlers?.length ? { content_handlers: appMeta.content_handlers } : {}),
+     ...(appMeta.window ? { window: appMeta.window } : {}),
+     selector_type: appMeta.selector_type,
++    ...(appMeta.req_capbilities ? { req_capbilities: appMeta.req_capbilities } : {}),
+     service_config_tips: appMeta.service_config_tips,
+   }
+ }
+@@ -2033,6 +2035,7 @@ function parseAppMeta(value: Record<string, unknown>): AppMeta {
+       'content_handlers',
+       'window',
+       'selector_type',
++      'req_capbilities',
+       'service_config_tips',
+     ],
+     'app.json',
+@@ -2060,6 +2063,20 @@ function parseAppMeta(value: Record<string, unknown>): AppMeta {
+   const permissions = developmentValidation(
+     () => validatePermissions(value.permissions ?? [], 'app.json.permissions'),
+   )
++  let capabilities: Record<string, number> | undefined
++  if (value.req_capbilities !== undefined) {
++    const input = value.req_capbilities
++    if (
++      !input || typeof input !== 'object' || Array.isArray(input) ||
++      Object.entries(input).some(([key, n]) => !key || !Number.isSafeInteger(n) || Number(n) < 0)
++    ) {
++      throw new UsageError(
++        'SCHEMA_VALIDATION_FAILED',
++        'app.json.req_capbilities must map capability names to non-negative safe integers',
++      )
++    }
++    capabilities = input as Record<string, number>
++  }
+   const serviceConfig = developmentValidation(() =>
+     validateServiceConfigTips(
+       value.service_config_tips ?? {},
+@@ -2091,6 +2108,7 @@ function parseAppMeta(value: Record<string, unknown>): AppMeta {
+       window: developmentValidation(() => validateAppWindow(value.window, 'app.json.window')),
+     }),
+     selector_type: developmentString(value.selector_type, 'app.json.selector_type'),
++    ...(capabilities ? { req_capbilities: capabilities } : {}),
+     service_config_tips: serviceConfig,
+   }
+ }
+diff --git a/cli/tests/pikg_test.ts b/cli/tests/pikg_test.ts
+index 4e9253d..296dd95 100644
+--- a/cli/tests/pikg_test.ts
++++ b/cli/tests/pikg_test.ts
+@@ -117,6 +117,13 @@ Deno.test('pikg path workflow is offline, self-verifying, and safely cleanable',
+     envelope = io.takeEnvelope()
+     assertEquals(envelope.error.code, 'SCHEMA_VALIDATION_FAILED')
+     appMeta.window = { instance: 'multi', width: 960 }
++    for (const invalid of [[], { host_native: -1 }, { host_native: 1.5 }, { host_native: '1' }]) {
++      appMeta.req_capbilities = invalid
++      await Deno.writeTextFile(appMetaPath, `${JSON.stringify(appMeta)}\n`)
++      assertEquals(await app.run(['pikg', 'build']), 2)
++      assertEquals(io.takeEnvelope().error.code, 'SCHEMA_VALIDATION_FAILED')
++    }
++    appMeta.req_capbilities = { host_native: 1 }
+     appMeta.presentation = {
+       title: { en: 'Demo', 'zh-CN': '示例' },
+       summary: {},
+@@ -151,6 +158,7 @@ Deno.test('pikg path workflow is offline, self-verifying, and safely cleanable',
+     assertEquals(appDoc.categories, ['web'])
+     assertEquals(appDoc.presentation, appMeta.presentation)
+     assertEquals(appDoc.window, { instance: 'multi', width: 960 })
++    assertEquals(appDoc.req_capbilities, { host_native: 1 })
+     assertEquals(appDoc.pkg_list.web.pkg_id, 'all.web.demo.root.bns.did#0.1.0')
+ 
+     const packExit = await app.run(['pikg', 'pack'])
+diff --git a/doc/modules/pikg.md b/doc/modules/pikg.md
+index caffd54..1384f01 100644
+--- a/doc/modules/pikg.md
++++ b/doc/modules/pikg.md
+@@ -20,6 +20,8 @@ npx buckyos pikg info ./dapp_dist/demo-0.1.0.pikg
+ 
+ 提交 `dapp_meta/`；`dapp_dist/` 是可重新生成的快照，不是第二种安装输入。重新 build 会替换本工程的旧快照和其中旧 PIKG，交付与回滚包应另外保存。
+ 
++`app.json` 可用 `req_capbilities` 声明目标能力要求，例如 `{"host_native":1}`。值必须是非负安全整数，构建时保留到 AppDoc；本地 doctor 不验证目标节点是否提供这些能力，正式安装检查和节点运行准入分别负责核对。字段沿用 AppDoc 的既有拼写。
++
+ ## 2. 命令表
+ 
+ | 命令 | 默认输入 | 访问级别 | 当前行为 |

@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "did": "did:bns:vaultwarden-native-probe.lab",
+  "name": "vaultwarden-native-probe",
+  "version": "0.0.2",
+  "owner": "did:bns:lab",
+  "author": "did:bns:lab",
+  "show_name": "Vaultwarden Native Local Experiment",
+  "categories": [
+    "dapp"
+  ],
+  "permissions": [],
+  "selector_type": "single",
+  "service_config_tips": {
+    "service_endpoints": {
+      "www": {
+        "protocol": "http",
+        "inner_port": 8080,
+        "required": true,
+        "expose": {
+          "route": {
+            "type": "web"
+          },
+          "scope": "",
+          "allow_guest": true
+        }
+      }
+    },
+    "runtime_caps": {
+      "host_native": "enabled"
+    }
+  },
+  "req_capbilities": {
+    "host_native": 1
+  }
+}

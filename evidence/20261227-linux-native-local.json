@@ -1,0 +1,176 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-27",
+  "recorded_at": "2026-12-26T18:25:29.461759+00:00",
+  "scope": "local developer host only; no connection to 204",
+  "platform_source": {
+    "base_commit": "a99e27235a4604507e87bcdb9cf94e9d27cdde4e",
+    "version": "0.7.1",
+    "state": "uncommitted, not deployed",
+    "patch_sha256": "d9be6a31a2a5e7e7bab4dfd4c6361d9437f9c66a53725d1c3a89cccac41898bb"
+  },
+  "sdk_source": {
+    "base_commit": "f973ef1af61a08f68c0f7e3481fe770e70af142c",
+    "version": "0.7.235",
+    "state": "local patch",
+    "patch_sha256": "8403096a45acc8a8c94379dbfbfc4b4e2ad3a7d14f0f9bb4bc6a187660cd6086"
+  },
+  "host": {
+    "kernel": "7.0.0-48-generic",
+    "arch": "x86_64",
+    "libc": [
+      "glibc",
+      "2.43"
+    ],
+    "landlock_abi": 8
+  },
+  "package": {
+    "version": "0.0.2",
+    "did": "did:bns:vaultwarden-native-probe.lab",
+    "bytes": 146116118,
+    "digest": "sha256:642b08e18455e37c80925eeb612805711065f4cf8cc0b17d827f6d1e0be45b12",
+    "app_doc_object_id": "appdoc:cc18b09ae65ccbed48676a74a50df3f1baa4e502649692a63f9a7c3eecb9f2dd",
+    "signature": "absent; synthetic local experiment",
+    "offline_steps": [
+      "doctor",
+      "build",
+      "pack",
+      "info"
+    ],
+    "doctor_healthy": true,
+    "target_compatibility": "not checked by doctor"
+  },
+  "runtime": {
+    "vaultwarden_version": "1.38.0",
+    "server_sha256": "493a8db74b01082baa7a8ce1f36294c7dd2af09e2eeb1b6d6388f4d54d3057b9",
+    "web_vault_version": "2026.11.5",
+    "web_main_sha256": "3448c77e56e276fa3275302d1284ce43ca76aa6a1e24b757cd1311a92be9854a",
+    "web_regular_files": 304,
+    "private_library": "libmariadb.so.3",
+    "private_library_sha256": "4069d534131d0d8ff6a8a05a520b4041ddc290f0c6c69b65ad0cd679056adc11",
+    "remaining_libraries": "developer host; not a portable dependency closure"
+  },
+  "compiled_packages": [
+    "buckyos-api",
+    "node_daemon",
+    "scheduler",
+    "control_panel",
+    "node_updater"
+  ],
+  "tests": [
+    {
+      "suite": "api-native_app",
+      "passed": 4,
+      "failed": 0,
+      "ignored": 0,
+      "private_log": "vw-native-final-api-native_app.log"
+    },
+    {
+      "suite": "api-app_doc",
+      "passed": 18,
+      "failed": 0,
+      "ignored": 0,
+      "private_log": "vw-native-final-api-app_doc.log"
+    },
+    {
+      "suite": "scheduler-app_lifecycle_tests",
+      "passed": 6,
+      "failed": 0,
+      "ignored": 0,
+      "private_log": "vw-native-final-scheduler-app_lifecycle_tests.log"
+    },
+    {
+      "suite": "installer-app_install_planner",
+      "passed": 6,
+      "failed": 0,
+      "ignored": 0,
+      "private_log": "vw-native-final-installer-app_install_planner.log"
+    },
+    {
+      "suite": "updater-native_app_policy_is_absent_or_valid_current_schema",
+      "passed": 1,
+      "failed": 0,
+      "ignored": 0,
+      "private_log": "vw-native-final-updater-native_app_policy_is_absent_or_valid_current_schema.log"
+    },
+    {
+      "suite": "node-native_binary",
+      "passed": 1,
+      "failed": 0,
+      "ignored": 0,
+      "private_log": "vw-native-final-node-native_binary.log"
+    },
+    {
+      "suite": "node-test_app_loader",
+      "passed": 57,
+      "failed": 0,
+      "ignored": 2,
+      "private_log": "vw-native-final-node-test_app_loader.log"
+    },
+    {
+      "suite": "process-regression",
+      "passed": 5,
+      "failed": 0,
+      "ignored": 0,
+      "private_log": "vw-native-final-process-regression.log"
+    },
+    {
+      "suite": "isolation",
+      "passed": 1,
+      "failed": 0,
+      "ignored": 0,
+      "private_log": "vw-native-final-isolation.log"
+    },
+    {
+      "suite": "vaultwarden",
+      "passed": 1,
+      "failed": 0,
+      "ignored": 0,
+      "private_log": "vw-native-final-vaultwarden.log"
+    },
+    {
+      "suite": "sdk-pikg",
+      "passed": 47,
+      "failed": 0,
+      "ignored": 0
+    },
+    {
+      "suite": "sdk-shared-vectors",
+      "passed": 3,
+      "failed": 0,
+      "ignored": 0
+    }
+  ],
+  "fixture_overrides": [
+    "package lookup",
+    "native account policy source",
+    "app directory roots"
+  ],
+  "actual_implementation_used": [
+    "AppLoader",
+    "NativeProcess",
+    "Linux uid/gid transition",
+    "Landlock",
+    "seccomp"
+  ],
+  "unverified": [
+    "formal Zone inspect/owner submit/install",
+    "online package retrieval",
+    "upgrade failure and rollback",
+    "retain/delete uninstall",
+    "detached descendants and orphan containment",
+    "resource quotas",
+    "native real-user/attachment backup restore",
+    "native gateway/SN",
+    "204 runtime compatibility",
+    "Windows",
+    "ARM64"
+  ],
+  "known_build_prerequisites": [
+    "NFS ZipFile generic return type corrected without behavior change",
+    "ignored local Cargo.lock: openssl 0.10.83, rustix 1.1.7, libc 0.2.192; dependency declarations unchanged"
+  ],
+  "full_workspace_tests": false,
+  "buckyos_build_py": false,
+  "shared_services_modified": false
+}

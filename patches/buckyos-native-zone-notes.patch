@@ -1,0 +1,60 @@
+--- a/sdk/zh_CN/app-native-linux.md
++++ b/sdk/zh_CN/app-native-linux.md
+@@ -1,6 +1,6 @@
+ # Linux native 应用实验
+ 
+-当前源码提供 `host_native` v1 的实验入口：Linux x86_64、单实例 `dapp`，由 node-daemon 在宿主机以专用非 root 账户运行前台程序。需要 root supervisor 和 Landlock ABI 至少 6；不满足条件时拒绝启动。它复用 PIKG、调度、NativeProcess 和网关，不新增系统服务。此入口尚未完成正式 Zone 安装、升级及公网验收，不代表已发布节点具有该能力。
++当前源码提供 `host_native` v1 的实验入口：Linux x86_64、单实例 `dapp`，由 node-daemon 在宿主机以专用非 root 账户运行前台程序。需要 root supervisor 和 Landlock ABI 至少 6；不满足条件时拒绝启动。它复用 PIKG、调度、NativeProcess 和网关，不新增系统服务。本地独立 Zone 已通过标准 PIKG 安装、启停、包版本升级、显式回滚、私有数据保留及 HTTP/WebSocket 网关验证；失败升级的健康判定仍有缺口。公网/SN 尚未验收，不代表已发布节点具有该能力。
+ 
+ ## 包与准入
+ 
+@@ -36,7 +36,9 @@
+ 
+ 继续使用现有 NativeProcess 的就绪探测、崩溃退避、接管和有界停止。入口不应后台化或让子进程脱离进程组；严格的进程资源收容仍需要后续能力。升级只允许同一 native 类型内更新，不支持直接把已安装容器实例切换成 native；实验应使用独立 AppId、独立数据和端口。
+ 
+-服务端口仍经现有 gateway/SN 暴露，HTTPS 在网关终止，应用保留自身认证；自行认证的服务按原规则声明 guest/public 路由。本阶段限定服务和网关在同一节点。正式安装、跨版本回滚、保留/删除数据、原网关与 SN 的 native 实例验收尚待独立环境验证。
++服务端口仍经现有 gateway/SN 暴露，HTTPS 在网关终止，应用保留自身认证；自行认证的服务按原规则声明 guest/public 路由。本阶段限定服务和网关在同一节点。本地已验证普通私有 SQLite 应用的数据在程序版本回滚后保留，包括升级后新增的记录；未验证数据库 schema 降级、卸载 retain/delete、原 OOD 或 SN。程序回滚不等于业务数据恢复。
++
++普通应用未声明 `rdb_upgrade` 时，当前 scheduler 在节点配置发布后即可完成安装任务，并不等待实际健康；故障入口可出现任务 Succeeded、状态 NOT_READY 的组合。运维必须额外回读当前部署身份、`deployment.state`、`should_run`、ready 实例数及实际业务入口，不能仅用 task 或 `last_successful_deployment` 判定上线成功。已有失败退避也可能延续到回滚版本，回滚命令完成后仍需等待并验证恢复。native 实例 PID/start_time 当前上报为 0；无输出失败入口的日志尾部可能来自上一次运行，排障需对照 supervisor 实际进程与完整时间线。
+ 
+ ## 对应实现
+ 
+--- a/design/app_service/linux_native_app.md
++++ b/design/app_service/linux_native_app.md
+@@ -14,10 +14,10 @@
+ 
+ ## 本轮边界和后续
+ 
+-当前测试层级为 API/调度单测、包工具离线校验、真实 AppLoader 的本地临时目录夹具。夹具替换包定位、节点设置读取及目录根；没有模拟已经完成真实 owner 安装或 Zone 调度。真实 Vaultwarden 仍用官方 ELF，应用代码没有改动；修复的 Web Vault 继续随包携带。
++首轮测试为 API/调度单测、包工具离线校验、真实 AppLoader 的本地临时目录夹具。后续已在独立 mount/net/PID/UTS Zone 使用正式服务、SDK owner 认证和标准 PIKG 任务完成冷安装、启停、包版本升级、显式回滚及网关验证；这轮不再替换包定位或策略读取。真实 Vaultwarden 仍用官方 ELF，应用代码没有改动；修复的 Web Vault 继续随包携带。
+ 
+ 不宣称完整容器隔离：无 cgroup CPU/内存/PID/磁盘限制，共享宿主网络并允许出站；端口约束不强制监听地址，应用必须使用 loopback。已有进程组管理要求入口前台运行；对主动脱离进程组的子进程和 leader 崩溃后的孤儿收容，需要独立验证/能力补齐。不会用这种模式运行任意不可信程序。
+ 
+-后续应先在独立 Zone 验证正式 inspect/submit、节点能力和身份变更、native 升级失败与回滚、retain/delete、备份恢复，再安排 204 的独立实例与 gateway/SN 验收。原容器 AppId、数据和端口均保留。本轮不改 204。
++故障包入口 `exit 42` 已复现普通非 RDB 应用在实际启动失败时安装任务仍 Completed/Succeeded，且 last_successful 指向故障候选。显式 rollback 可恢复旧包和全部新旧数据，但旧失败退避延迟了健康版本启动。后续先补实际就绪门禁、健康基线、按部署区分退避和进程/日志证据，再回归 retain/delete、客户端、附件与恢复；204 独立实例和 gateway/SN 延后。原容器 AppId、数据和端口均保留，本轮不改 204。
+ 
+ 编译时发现已有 NFS ZIP 返回类型使用了依赖不提供的泛型参数；仅移除这个类型参数以完成相关组件验证，无 ZIP 处理逻辑变更。既有 OpenSSL、rustix 锁版本不满足当前 main 依赖的 API，刷新本机被忽略的 Cargo.lock 到当前兼容解析，不更改依赖声明。
+--- a/src/apps/jarvis_agent/agent/cmd_skills/buckyos_admin/references/native-linux.md
++++ b/src/apps/jarvis_agent/agent/cmd_skills/buckyos_admin/references/native-linux.md
+@@ -6,4 +6,4 @@
+ 
+ A valid PIKG does not establish target compatibility. Keep container and native experiments under separate App identities, data, ports and accounts. Native v1 uses private files, clears inherited environment and supplies no node credentials or App token. Do not grant platform permissions or reuse container mounts. Check supervisor logs under `local/app_native/logs/` and instance-owned application logs separately.
+ 
+-Before rollout, verify the exact built source, real isolated execution, retained data, stop/crash behavior, installed-task state and gateway/SN path. State which layers were actually tested. Current local tests do not prove a formal install, upgrade/rollback or SN validation. No cgroup resource accounting or complete network isolation is provided; do not describe this as an arbitrary-code container replacement.
++Before rollout, verify the exact built source, real isolated execution, retained data, stop/crash behavior, installed-task state and gateway/SN path. State which layers were actually tested. An isolated local Zone has exercised formal PIKG installation, start/stop, package upgrade, explicit rollback, private data retention and HTTP/WebSocket routing. It does not establish SN or production readiness. A normal non-RDB App can currently report an install task as successful before its process is healthy; always read the matching deployment and probe the application. Rollback can inherit the failed version's restart backoff. Native PID/start_time reports are currently zero, and an empty failed attempt can expose an earlier attempt's log tail. Correlate the actual supervisor process and timestamps; do not treat last_successful_deployment alone as proof of health. No cgroup resource accounting or complete network isolation is provided; do not describe this as an arbitrary-code container replacement.
+--- a/src/apps/jarvis_agent/agent/cmd_skills/buckyos_app_dev/references/native-linux.md
++++ b/src/apps/jarvis_agent/agent/cmd_skills/buckyos_app_dev/references/native-linux.md
+@@ -6,4 +6,4 @@
+ 
+ A valid PIKG does not establish target compatibility. Keep container and native experiments under separate App identities, data, ports and accounts. Native v1 uses private files, clears inherited environment and supplies no node credentials or App token. Do not grant platform permissions or reuse container mounts. Check supervisor logs under `local/app_native/logs/` and instance-owned application logs separately.
+ 
+-Before rollout, verify the exact built source, real isolated execution, retained data, stop/crash behavior, installed-task state and gateway/SN path. State which layers were actually tested. Current local tests do not prove a formal install, upgrade/rollback or SN validation. No cgroup resource accounting or complete network isolation is provided; do not describe this as an arbitrary-code container replacement.
++Before rollout, verify the exact built source, real isolated execution, retained data, stop/crash behavior, installed-task state and gateway/SN path. State which layers were actually tested. An isolated local Zone has exercised formal PIKG installation, start/stop, package upgrade, explicit rollback, private data retention and HTTP/WebSocket routing. It does not establish SN or production readiness. A normal non-RDB App can currently report an install task as successful before its process is healthy; always read the matching deployment and probe the application. Rollback can inherit the failed version's restart backoff. Native PID/start_time reports are currently zero, and an empty failed attempt can expose an earlier attempt's log tail. Correlate the actual supervisor process and timestamps; do not treat last_successful_deployment alone as proof of health. No cgroup resource accounting or complete network isolation is provided; do not describe this as an arbitrary-code container replacement.
+--- a/src/apps/jarvis_agent/agent/cmd_skills/buckyos_dev_release/references/native-linux.md
++++ b/src/apps/jarvis_agent/agent/cmd_skills/buckyos_dev_release/references/native-linux.md
+@@ -6,4 +6,4 @@
+ 
+ A valid PIKG does not establish target compatibility. Keep container and native experiments under separate App identities, data, ports and accounts. Native v1 uses private files, clears inherited environment and supplies no node credentials or App token. Do not grant platform permissions or reuse container mounts. Check supervisor logs under `local/app_native/logs/` and instance-owned application logs separately.
+ 
+-Before rollout, verify the exact built source, real isolated execution, retained data, stop/crash behavior, installed-task state and gateway/SN path. State which layers were actually tested. Current local tests do not prove a formal install, upgrade/rollback or SN validation. No cgroup resource accounting or complete network isolation is provided; do not describe this as an arbitrary-code container replacement.
++Before rollout, verify the exact built source, real isolated execution, retained data, stop/crash behavior, installed-task state and gateway/SN path. State which layers were actually tested. An isolated local Zone has exercised formal PIKG installation, start/stop, package upgrade, explicit rollback, private data retention and HTTP/WebSocket routing. It does not establish SN or production readiness. A normal non-RDB App can currently report an install task as successful before its process is healthy; always read the matching deployment and probe the application. Rollback can inherit the failed version's restart backoff. Native PID/start_time reports are currently zero, and an empty failed attempt can expose an earlier attempt's log tail. Correlate the actual supervisor process and timestamps; do not treat last_successful_deployment alone as proof of health. No cgroup resource accounting or complete network isolation is provided; do not describe this as an arbitrary-code container replacement.

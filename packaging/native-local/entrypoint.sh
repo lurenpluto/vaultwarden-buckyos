@@ -1,0 +1,16 @@
+#!/bin/sh
+set -eu
+umask 077
+: "${BUCKYOS_SERVICE_PORT:?}" "${BUCKYOS_DATA_DIR:?}" "${BUCKYOS_PKG_DIR:?}"
+export ROCKET_ADDRESS=127.0.0.1
+export ROCKET_PORT="$BUCKYOS_SERVICE_PORT"
+export DATA_FOLDER="$BUCKYOS_DATA_DIR"
+export WEB_VAULT_FOLDER="$BUCKYOS_PKG_DIR/web-vault"
+export LD_LIBRARY_PATH="$BUCKYOS_PKG_DIR/lib"
+export DOMAIN="http://localhost:$BUCKYOS_SERVICE_PORT"
+export SIGNUPS_ALLOWED=false
+export INVITATIONS_ALLOWED=false
+export DISABLE_ICON_DOWNLOAD=true
+export IP_HEADER=none
+export LOG_LEVEL=warn
+exec "$BUCKYOS_PKG_DIR/vaultwarden"

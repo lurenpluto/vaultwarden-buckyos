@@ -168,3 +168,51 @@
 - 远端仓库为空，按默认 main 初始化发布全部实验源码、模板、测试、脱敏证据和平台跟踪；原失败报告保留为历史基线。private/runtime、凭据、备份、浏览器资料与目标专用包保持忽略。未推送 Cookbook 仓库、发布容器镜像或新建平台 issue。
 
 - 首次代码提交 `59cfc157efffb283b4f5bda5ad7706ab92286fdc` 已推送 main，远端回读为相同提交，62 个公开文件且不含 private/runtime/包目录。随后维护者将 #8154 转为 Discussion #8155，回复客户端问题不属于 Vaultwarden 服务端维护范围。已在讨论下补充不可变提交中的补丁、测试和证据链接；没有另开重复 issue，也没有把关闭状态当成上游修复或采纳。此条跟进单独提交并推送。
+
+## 2026-12-27：Linux native PIKG 能力核对与最小方案
+
+- 用户选择 Linux OOD 优先、Windows 延后，保留容器，后续使用同一授权 OOD 和虚构数据隔离验收。源码 a99e27235、运行分发 a8b04f04、CLI/SDK 0.7.233 分开核对；只读 check.py 为 Activated / Running，原 Vaultwarden healthy，三个应用容器 ID/启动时间未变。
+- 确认现有 amd64_linux_app 子包与 path/tar.gz 打包能力；从开发机已缓存 0.1.1 镜像只读提取官方 ELF 和修复网页，用合成 DID 生成 0.0.1 探针，doctor healthy/build/pack/info 通过。包 145909083 字节、SHA-256 68854725dc7eb5651ce7fdf6a31f511c826a5f189f5fc64c42a9db86cf63b2fd；ELF 摘要与现场一致、0755，网页修复保留。仅离线封装，不是可部署包。
+- 第一次 doctor 从其他工程 cwd 调用触发工具 payload 读路径限制，正确 cwd 后通过。Cookbook check 的 Node execFile 调用 CLI launcher 出现退出 0 但 stdout/stderr 为空；直接执行与 Python 调用输出有效 JSON。原始观察保留，未定性为 native 包缺陷，未修改 SDK/Cookbook。
+- 实际宿主机解析原 ELF 缺 MariaDB/PostgreSQL 两项动态库；未安装系统库、未跑宿主机服务。目标 node-daemon 是 root，通用 NativeProcess spawn 无降权；现有实验应用数据目录 0777，不能以专用 UID 宣称完整隔离。未改现有权限。
+- 新增 Linux native 方案与脱敏机器报告、封装探针元数据；更新 BKO-VW-001、阶段计划、后续安排和项目说明。方案复用进程管理、现有 App 端点与 gateway/SN，分清入口/调度、执行身份/隔离和应用依赖三个变更面；204 前先过独立环境回归，不直接替换共享 daemon。
+- 本轮没有新增依赖、平台代码/协议/落盘结构变化、目标安装提交或基础服务重启；没有新建/评论 issue，没有提交/推送。平台 Cargo/build/DV 与 native 端到端尚未执行，容器阶段的通过不外推到 native。
+
+- 收尾验证：11 个交付文件的 JSON、相对链接、尾部空白和目标/凭据字符串检查通过；归档内 305 个普通文件逐个与输入摘要一致，其中 Web Vault 为 304 个文件（389 个条目含目录）。二进制执行位与修复脚本摘要一致。原始材料和封装探针包仅保留 private，不纳入公开提交。
+
+
+## 2026-12-27 Linux native 最小实现与本地隔离
+
+按授权仅操作本地源码和临时虚构数据，不连接或改动 204。完成 AppDoc/能力准入、节点非 root 绑定、scheduler 放置和 AppLoader/NativeProcess 接入，复用 libc/Linux 隔离机制，无新增依赖或服务；同步中文 SDK 指南及内置运维/开发/发布手册。
+
+实际降权进程与真实 Vaultwarden 测试通过；普通加载器和 SDK 包流程回归见机器报告。发现并修复 CLI 能力字段透传、Tokio 匿名 stream pair 兼容；NFS 类型标注与旧锁依赖作为构建前置事项单独记录。保留版本 0.0.2 的本地包和脱敏结果，代码未提交/推送、未部署。
+
+结论、复现边界和平台后续项见 [完整报告](linux-native-local-validation.md)。下一步为独立 Zone 的正式安装和生命周期验收；容器与 native 公网结果继续分开。
+
+## 2026-12-27：独立 Zone 的 native 正式安装与生命周期
+
+- 仅本地 mount/net/PID/UTS 隔离 Zone，无外网出口和 Docker socket；标准 provision 生成虚构 owner/节点身份。204、容器与外部 issue 均未操作。
+- 标准构建入口先因缺 musl C/C++ 工具链失败，改用已有 GNU 工具链构建 10 个相关正式服务和 SDK/CLI，另构建配套 gateway。不是完整发行包或全服务 DV，未运行全量 Cargo 测试，没有新增依赖声明。
+- 标准 CLI/SDK 网关认证、PIKG staging/验包/Repo/scheduler/node-daemon 冷安装、启停、包升级和显式 rollback 通过。1 用户，升级后由 1 条增加到 2 条的 API 合成数据在回滚后仍在；SQLite/私有文件摘要通过。HTTP/401/WebSocket/修复 JS 和真实 UID/NNP/seccomp 检查通过。
+- 故障 0.0.4 启动即 exit 42，任务却为 Succeeded，last_successful 指向故障包，实际 NOT_READY、网关 500，记录 BKO-VW-011。标准 rollback 最终恢复 0.0.2；旧失败退避延续到新部署，任务完成后 33.505 秒才启动健康进程，记录 BKO-VW-012。PID/start_time=0 和旧日志尾部混入失败记录为 BKO-VW-013。未改平台 Rust 成功语义，先保留精确复现与最小改进方案。
+- DOMAIN 仍通过停机写 Vaultwarden config.json 人工设置，注册仅为隔离夹具临时开启，生命周期验收前已关闭。API 夹具不是 Web Vault 解密或附件验收。准备阶段模板语法/注册请求字段修正不计平台故障。
+- 最终平台 stop，保存升级前及最终停机副本后退出命名空间；宿主无 /opt/buckyos、容器清单仍为空。原始 rootfs、脚本、构建日志、包与合成凭据留 private/linux-native-zone-20261227。新增完整报告、脱敏 JSON，更新问题、验证计划和下一步；同步平台中文指南/内部说明及三份 skill references。未提交、推送或提单。
+
+- 收尾核对：公开 JSON、文档相对链接、尾部空白、凭据模式扫描通过；说明增量补丁可逆检查通过；private 资料仍被 Git 忽略，归档中的最终 SQLite 与测试文件保持一致。完整 Cargo 测试和完整发布构建未执行，不把本轮标准模块构建/真实业务验证扩展为全系统验收。
+
+## 2026-12-27：BKO-VW-011 修复与独立 Zone 回归
+
+- 在现有 dirty native 实现上作最小平台修改：复用 aggregate_deployment、Scheduled、AppUpgradeSnapshot、spec CAS 和原恢复入口；非 RDB 运行安装等待当前部署健康，180 秒超时或明确启动失败后失败并恢复可用旧安装配置。模型/RDB 原语义保留，无新依赖或存储/协议字段。
+- 首轮并发测试暴露大异步 future 的栈溢出，按已有 Box::pin 模式缩小调用栈后专项 28 项通过；scheduler 全包 139+22 项，Control Panel 安装相关 59 项通过。标准 SDK/CLI + scheduler/control_panel GNU 构建通过。未跑全 workspace / 完整发行构建。
+- 新建全新本地隔离 Zone，标准 provision、SDK owner 认证、PIKG fetch/install、status/task get、启停、rollback；漏复制 NamedStore 官方配置和 CLI 参数语法在准备阶段补正，不计平台缺陷。复用上轮原字节包，未改 Vaultwarden 源码。
+- 0.0.4 exit 42 任务为 Failed/ACTIVATION_FAILED，平台自动恢复 0.0.3、last_successful 保持旧健康部署；约 6 秒网关中断后恢复。原第 1 条与升级后第 2 条数据、SQLite 和私有文件摘要通过；显式回滚与再升级通过。额外仅对实验进程 SIGKILL，7.048 秒恢复，数据与 HTTP/WebSocket 再验通过。
+- 最终标准 stop、保留前后停机副本、关闭命名空间并核对宿主无实验服务，Docker 清单未变。原始资料留 private/linux-native-readiness-20261227；新增脱敏报告/JSON/增量补丁，保留历史证据。同步中文平台文档与相关 cmd_skills。
+- BKO-VW-012/013 未修，staging expired 警告在四次文件安装重现但任务结果/数据正确，保留待确认。204、容器、外部 issue 均未操作；未提交/推送。[完整报告](linux-native-readiness-fix.md)。
+
+
+## 2026-12-27：按授权提交当前 native 批次
+
+- BuckyOS 本地提交 `36732066e6b12e7f91f4a0204faf87650e397642`：Linux native 最小链路、隔离、标准生命周期及 BKO-VW-011 就绪/恢复，共 39 个文件；无关生成目录未加入。实验仓库将当前计划、包定义、历史补丁、脱敏证据和记录一并提交。未推送。
+- 新 Rust 文件 rustfmt、Git 差异空白与新增内容凭据模式检查通过。服务目标 Clippy 通过，带已有 warning；all-target Clippy 因未改动的 `control_panel/src/download_mgr.rs` 三处测试 `unused_io_amount` 失败。全仓 fmt 报告 1,046 个本轮未改文件已有差异，未扩大修整范围。未重跑全 workspace 或完整发行构建。
+- 本轮仅对新 native API 文件做四行格式调整，BKO-VW-011 证据记录的源文件摘要仍匹配；历史补丁和证据保持原样，当前源码以提交为准。提交核对日志保留 private/linux-native-commit-review-20261227。
+- 按最新计划继续本地卸载 retain/delete：从上一轮停机快照复制独立试验环境，原快照保留；012/013 继续待后续统一反馈。204 与容器基线不动。

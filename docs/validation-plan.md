@@ -75,3 +75,52 @@ V2-03 既有短时客户端断连结果保留，不能扩展为 V2-07 长离线�
 2026-12-26 后续：VW-CLIENT-001 已确认并以两行客户端源码补丁修复。修复网页通过“六分钟离线、首次重试必失败、第二次自行重连与补同步”，随后实验 OOD 正式升级到 0.1.1，原条目和附件保留。详见 [修复与升级验收](client-retry-fix.md)。
 
 V3-05 新增正式升级及数据保留通过；失败回滚与卸载保留尚未执行，因此总项保持未完成。V1-02 仍需人工预载镜像，冷安装自动装载未通过。V2-08 真实公网 SN 故障、小时级离线及休眠切网继续待验收。13 项源码/编译脚本回归和新镜像冒烟通过。
+
+## V4：Linux native PIKG（2026-12-27 开始）
+
+范围为 Linux x86_64、单实例和虚构数据；保留容器对照，Windows 延后。详见 [最小方案](linux-native-pikg-plan.md)及[本轮证据](../evidence/20261227-linux-native-audit.json)。
+
+- [x] V4-01 核对 PIKG → 准入 → 调度 → AppLoader → NativeProcess → gateway 的源码边界，明确节点实际版本。
+- [x] V4-02 真实 ELF 与修复网页封装 amd64_linux_app，通过 doctor healthy/build/pack/info，回读执行位、文件与摘要；不代表可安装运行。
+- [x] V4-03 只读检查目标运行依赖与目录权限：发现宿主机缺 libmariadb.so.3 / libpq.so.5，现有容器数据根目录 0777；原实例健康、三应用未重启。
+- [ ] V4-04 明确并实现 native 选择/入口/节点放置契约，老容器、Deno、Agent、Model 与旧包兼容回归。
+- [ ] V4-05 非 root、环境清理、目录与进程隔离通过；不能写系统、程序包、原容器数据或其他 App。不能仅以独立数据路径宣布隔离成立。
+- [ ] V4-06 完整运行库与 ABI 检查，隔离启动/停止/崩溃退避/重建接管/端口冲突验证，HTTP 业务探针通过。
+- [ ] V4-07 独立环境的正式 PIKG 预检/确认/安装/升级/回滚/卸载与 retain/delete 回归；不直接替换共享 OOD 平台组件。
+- [ ] V4-08 204 的独立 native 实例经原 gateway/SN 登录、双端同步、附件与备份恢复通过；容器和其他应用持续可用。
+- [ ] V4-09 隔离 RTCP 长离线自动补同步，复用已修复网页；不切断共享 SN 隧道。
+
+额外离线检查：Cookbook check 在本机 Node execFile 调用 CLI launcher 时得到空 stdout，未通过；直接 CLI 的 PIKG 内容校验通过。该差异另存原始证据，待核对分发启动入口，不标成正式安装失败。
+
+
+## V4 本地实现阶段补充
+
+见 [本地报告](linux-native-local-validation.md)和 [机器结果](../evidence/20261227-linux-native-local.json)。V4-04/05 的本地执行和文件隔离部分已有证据，正式 Zone 安装与全生命周期仍保持未完成；不把部分通过改为整项通过。
+
+- [x] 显式 native 选择、Linux/架构拒绝、唯一节点绑定和旧容器/Deno/Agent 路径回归。
+- [x] 实际非 root 进程、环境清理、其他应用宽松目录仍不可读写、包只读和符号链接越界拒绝。
+- [x] 端口冲突、进程接管、绑定撤销、崩溃退避、停止及私有文件保留。
+- [x] 原版 Vaultwarden 通过真实 AppLoader 在空目录启动、HTTP/API 401、SQLite 完整性、停止重启；SDK offline PIKG 构建和回读。
+- [ ] 正式安装/升级失败/回滚/retain-delete、native 真账号与附件备份恢复。
+- [ ] 204 独立 native 实例与原 gateway/SN；本轮没有连接 204。
+
+## V4 独立 Zone 正式链路补充
+
+见 [报告](linux-native-zone-validation.md)和[机器结果](../evidence/20261227-linux-native-zone.json)。本轮不连接 204。
+
+- [x] 标准离线 provision、网关 owner 认证、native 身份绑定、PIKG fetch/plan/submit、Repo/调度/节点真实解包启动。
+- [x] 带数据 stop/start、0.0.2→0.0.3 包升级与显式回滚；升级后新增记录也保留。
+- [x] 经应用域名 HTTP、未认证 401、WebSocket 101/SignalR、修复网页摘要；实际非 root 运行身份。
+- [x] 故障注入和显式恢复已执行，旧版本及数据最终恢复，失败证据保存。
+- [ ] BKO-VW-011：普通应用启动失败时，任务成功判定、健康基线与自动恢复正确；本轮明确失败。
+- [ ] BKO-VW-012/013：按部署区分退避，准确上报进程/退出码和本次日志。
+- [ ] 卸载 retain/delete、native 客户端解密与附件、快照恢复、数据库 schema 升降级、HTTPS/SN 和 204 独立实例。
+
+V4-07 只完成安装、包升级、显式回滚与数据保留部分，因失败恢复门禁和卸载未通过，总项继续未完成。测试私有二进制文件不当作附件 API 验收，API opaque 字段不当作真实客户端解密验收。
+
+## 2026-12-27 BKO-VW-011 回归结果
+
+- 已通过：精确部署与有效健康报告门禁、Failed/ACTIVATION_FAILED、故障包自动恢复旧配置、冷安装、正常升级、显式回滚、再次升级、进程崩溃自愈、两条合成数据及私有文件保留、HTTP/WebSocket、最终停机备份与隔离清理。
+- 单测覆盖：旧身份/过期/未来报告、无健康、失败首装、超时、并发部署保护、关闭自动启动、静态网关证据，以及既有 RDB/模型用例；28 项专项包含在 scheduler 139+22 项中，Control Panel 安装相关 59 项通过。
+- 未扩展：真实静态/容器安装 DV、跨 schema 私有数据库回退、native Web Vault 客户端/附件、卸载 retain/delete、SN/204/Windows。012/013 与 staging 清理告警保留。
+- [报告](linux-native-readiness-fix.md) / [脱敏证据](../evidence/20261227-linux-native-readiness.json)。

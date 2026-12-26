@@ -1,0 +1,383 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-27",
+  "scope": "independent local Linux Zone; no remote OOD access",
+  "outcome": "standard install/start/stop/upgrade/explicit rollback and data retention passed; failed-start upgrade is incorrectly reported successful; automatic healthy-version recovery not provided",
+  "baselines": {
+    "buckyos_commit": "a99e27235a4604507e87bcdb9cf94e9d27cdde4e",
+    "buckyos_version": "0.7.1",
+    "buckyos_local_native_patch": true,
+    "gateway_commit": "6d3746bfe4e63b683804fc8396a98d4f8171b352",
+    "gateway_profile": "debug",
+    "sdk_version": "0.7.235",
+    "sdk_commit": "f973ef1af61a08f68c0f7e3481fe770e70af142c",
+    "rust_toolchain": "1.95.0",
+    "vaultwarden_version": "1.38.0",
+    "web_vault_version": "2026.11.5 with VW-CLIENT-001",
+    "package_versions_only": true
+  },
+  "isolation": {
+    "namespaces": [
+      "mount",
+      "network",
+      "pid",
+      "uts"
+    ],
+    "external_network_route": false,
+    "host_docker_socket_visible": false,
+    "zone": "did:web:native-lab.test",
+    "node": "ood1",
+    "owner": "lab",
+    "app": "did:bns:vaultwarden-native-probe.lab",
+    "uid": 65534,
+    "gid": 65534,
+    "account_scope": "existing nobody account only in this disposable namespace; production needs a dedicated account",
+    "remote_204_touched": false,
+    "container_baseline_touched": false
+  },
+  "build": {
+    "entry": "src/buckyos-build.py --target=x86_64-unknown-linux-gnu -s node_daemon system_config verify_hub scheduler control_panel task_manager repo_service nfs_server kmsg node_updater",
+    "result": "passed",
+    "profile": "release",
+    "initial_musl_build": "blocked: incomplete preexisting C/C++ musl toolchain",
+    "full_distribution_and_all_services": "not validated; unrelated missing/old optional modules emitted startup errors",
+    "new_dependencies_added": false
+  },
+  "packages": [
+    {
+      "version": "0.0.2",
+      "bytes": 146116118,
+      "sha256": "642b08e18455e37c80925eeb612805711065f4cf8cc0b17d827f6d1e0be45b12"
+    },
+    {
+      "version": "0.0.3",
+      "bytes": 146116118,
+      "sha256": "62386ded9b1051ec51e662ad02aa30b7ca06d0be3949619d88b7eb8544380710"
+    },
+    {
+      "version": "0.0.4",
+      "bytes": 146113398,
+      "sha256": "7e3b7f4e99c679f379a4575eba5c33ddb1059131634431c3cb76150983622e81"
+    }
+  ],
+  "standard_chain": [
+    "provision activate",
+    "gateway owner sudoByPassword",
+    "system-config set-file native policy",
+    "app fetch --plan",
+    "app install --plan",
+    "PIKG staging and verification",
+    "Repo and scheduler",
+    "node-daemon package extraction and native process",
+    "app status",
+    "app stop/start",
+    "app install newer PIKG",
+    "app rollback"
+  ],
+  "install_policy": {
+    "policy": "LOCAL_DEVELOPER",
+    "security_level": "unsigned",
+    "risk_level": "high",
+    "confirmation": "standard CLI --yes with synthetic owner sudo session",
+    "authority": "LocalDeveloperAuthority; not a published publisher-signature test"
+  },
+  "tasks": {
+    "install-002": {
+      "task_id": "t-5bae2f1c4d0c47fb8a07064c7b506fe4",
+      "action": "fresh_install",
+      "cli_ok": true,
+      "cli_duration_ms": 9036,
+      "outcome": "Succeeded",
+      "completed_at": 1798312256,
+      "completed_stages": [
+        "resolve",
+        "inspect",
+        "acquire",
+        "verify",
+        "prepare",
+        "deploy",
+        "activate"
+      ]
+    },
+    "stop-with-data": {
+      "task_id": "t-50484f006e4f4fc78703cc7c2388999d",
+      "action": "stop",
+      "cli_ok": true,
+      "cli_duration_ms": 11179,
+      "outcome": null,
+      "completed_at": 1798312496,
+      "completed_stages": null
+    },
+    "start-with-data": {
+      "task_id": "t-be6a9f9a889b4c10af23c89bb0b5dcc8",
+      "action": "start",
+      "cli_ok": true,
+      "cli_duration_ms": 18272,
+      "outcome": null,
+      "completed_at": 1798312518,
+      "completed_stages": null
+    },
+    "upgrade-003": {
+      "task_id": "t-a218c9153cfb46478614d9fe891560a4",
+      "action": "upgrade",
+      "cli_ok": true,
+      "cli_duration_ms": 7040,
+      "outcome": "Succeeded",
+      "completed_at": 1798312536,
+      "completed_stages": [
+        "resolve",
+        "inspect",
+        "acquire",
+        "verify",
+        "prepare",
+        "deploy",
+        "activate"
+      ]
+    },
+    "rollback-002": {
+      "task_id": "t-2c2f0c0014e64df6ade65bd06ada6bcd",
+      "action": "upgrade",
+      "cli_ok": true,
+      "cli_duration_ms": 7241,
+      "outcome": "Succeeded",
+      "completed_at": 1798312589,
+      "completed_stages": [
+        "resolve",
+        "inspect",
+        "acquire",
+        "verify",
+        "prepare",
+        "deploy",
+        "activate"
+      ]
+    },
+    "upgrade-broken-004": {
+      "task_id": "t-d1858c013b8747708730fbe1de8b11b6",
+      "action": "upgrade",
+      "cli_ok": true,
+      "cli_duration_ms": 9144,
+      "outcome": "Succeeded",
+      "completed_at": 1798312617,
+      "completed_stages": [
+        "resolve",
+        "inspect",
+        "acquire",
+        "verify",
+        "prepare",
+        "deploy",
+        "activate"
+      ]
+    },
+    "recover-broken-004": {
+      "task_id": "t-69afb9b2a944420a80685e7a360037c7",
+      "action": "upgrade",
+      "cli_ok": true,
+      "cli_duration_ms": 7239,
+      "outcome": "Succeeded",
+      "completed_at": 1798312664,
+      "completed_stages": [
+        "resolve",
+        "inspect",
+        "acquire",
+        "verify",
+        "prepare",
+        "deploy",
+        "activate"
+      ]
+    },
+    "final-stop": {
+      "task_id": "t-2ddedb65dcae412c83394fa55b32a370",
+      "action": "stop",
+      "cli_ok": true,
+      "cli_duration_ms": 11175,
+      "outcome": null,
+      "completed_at": 1798312763,
+      "completed_stages": null
+    }
+  },
+  "states": {
+    "status-002": {
+      "version": "0.0.2",
+      "serving_version": "0.0.2",
+      "desired_state": "running",
+      "deployment_state": "running",
+      "readiness": "READY",
+      "ready_instance_count": 1,
+      "generation": 1,
+      "observed_at": 1798312263
+    },
+    "status-003": {
+      "version": "0.0.3",
+      "serving_version": "0.0.3",
+      "desired_state": "running",
+      "deployment_state": "running",
+      "readiness": "READY",
+      "ready_instance_count": 1,
+      "generation": 2,
+      "observed_at": 1798312555
+    },
+    "status-rollback": {
+      "version": "0.0.2",
+      "serving_version": "0.0.2",
+      "desired_state": "running",
+      "deployment_state": "running",
+      "readiness": "READY",
+      "ready_instance_count": 1,
+      "generation": 3,
+      "observed_at": 1798312608
+    },
+    "status-broken-004": {
+      "version": "0.0.4",
+      "serving_version": null,
+      "desired_state": "running",
+      "deployment_state": "start_failed",
+      "readiness": "NOT_READY",
+      "ready_instance_count": 0,
+      "generation": 4,
+      "observed_at": 1798312632
+    },
+    "status-recovered": {
+      "version": "0.0.2",
+      "serving_version": null,
+      "desired_state": "running",
+      "deployment_state": "start_failed",
+      "readiness": "NOT_READY",
+      "ready_instance_count": 0,
+      "generation": 5,
+      "observed_at": 1798312680
+    },
+    "status-recovered-ready": {
+      "version": "0.0.2",
+      "serving_version": "0.0.2",
+      "desired_state": "running",
+      "deployment_state": "running",
+      "readiness": "READY",
+      "ready_instance_count": 1,
+      "generation": 5,
+      "observed_at": 1798312720
+    },
+    "final-stopped-status": {
+      "version": "0.0.2",
+      "serving_version": null,
+      "desired_state": "stopped",
+      "deployment_state": "stopped",
+      "readiness": "READY",
+      "ready_instance_count": 0,
+      "generation": 5,
+      "observed_at": 1798312779
+    }
+  },
+  "fault_evidence": {
+    "candidate_entry": "#!/bin/sh\nexit 42\n",
+    "task_succeeded": true,
+    "runtime_state": "start_failed",
+    "runtime_error_code": "spawn_failed",
+    "gateway_status": 500,
+    "last_successful_deployment_was_broken_candidate": true,
+    "auto_rollback_observed": false,
+    "explicit_rollback_restored": "0.0.2",
+    "rollback_task_completed_at": 1798312664,
+    "restored_process_start_utc": "2026-12-26T19:18:17.505Z",
+    "delay_from_task_completion_to_process_start_seconds": 33.505,
+    "old_failure_backoff_seconds": 40,
+    "first_failure_log_tail_contained_previous_version_output": true
+  },
+  "data": {
+    "method": "normal Vaultwarden registration, password login, cipher POST and authenticated sync through gateway; opaque API fixtures, not client encryption validation",
+    "users": 1,
+    "before_upgrade_ciphers": 1,
+    "after_upgrade_ciphers": 2,
+    "second_cipher_written_after_upgrade_preserved_after_rollback": true,
+    "sqlite_quick_check": "ok",
+    "files_preserved": [
+      "rsa_key.pem",
+      "config.json",
+      "lifecycle-file-fixture.bin"
+    ],
+    "attachments_api_tested": false,
+    "all_file_digests_equal": true,
+    "pre_upgrade_and_final_stopped_backups_saved": true,
+    "backup_restore_not_retested": true
+  },
+  "gateway": {
+    "checks": {
+      "/": {
+        "status": 200,
+        "bytes": 23186
+      },
+      "/api/config": {
+        "status": 200,
+        "bytes": 717,
+        "domain_correct": true,
+        "registration_closed": true
+      },
+      "/api/sync": {
+        "status": 401,
+        "bytes": 440
+      },
+      "/app/main.vw-client-001.3448c77e56e276fa3.js": {
+        "status": 200,
+        "bytes": 6078632,
+        "sha256": "3448c77e56e276fa3275302d1284ce43ca76aa6a1e24b757cd1311a92be9854a"
+      },
+      "websocket": {
+        "upgrade_status": 101,
+        "signalr_handshake": "passed"
+      }
+    },
+    "processes": [
+      {
+        "pid": 4448,
+        "uid": "65534\t65534\t65534\t65534",
+        "gid": "65534\t65534\t65534\t65534",
+        "no_new_privs": "1",
+        "seccomp": "2",
+        "platform_app_token_present": false,
+        "elf_sha256": "493a8db74b01082baa7a8ce1f36294c7dd2af09e2eeb1b6d6388f4d54d3057b9"
+      }
+    ]
+  },
+  "manual_configuration": [
+    {
+      "action": "per-node non-root UID/GID policy",
+      "method": "standard system-config CLI"
+    },
+    {
+      "action": "DOMAIN and temporary fixture registration",
+      "method": "Vaultwarden config.json in app private data while stopped; 0600 and UID/GID 65534; registration disabled before lifecycle tests",
+      "platform_gap": "BKO-VW-004"
+    }
+  ],
+  "findings": [
+    "BKO-VW-011",
+    "BKO-VW-012",
+    "BKO-VW-013",
+    "BKO-VW-004"
+  ],
+  "cleanup": {
+    "namespace_holder_gone": true,
+    "host_opt_buckyos_exists": false,
+    "host_containers": []
+  },
+  "not_tested": [
+    "signed/catalog install",
+    "HTTPS/TLS",
+    "SN or real external traffic",
+    "204 native deployment",
+    "real Web Vault decryption or browser extensions",
+    "native attachment upload/download",
+    "Vaultwarden engine or SQLite schema upgrade",
+    "uninstall retain/delete",
+    "cross-node migration",
+    "Windows",
+    "full cargo test and full distribution build"
+  ],
+  "private_artifacts": "private/linux-native-zone-20261227/",
+  "committed": false,
+  "pushed": false,
+  "external_issues_created": false,
+  "documentation_patch": {
+    "path": "patches/buckyos-native-zone-notes.patch",
+    "sha256": "7175d832d4168308fef944503f90fbf1822381d656b1c3a53af855827cff7f56"
+  }
+}

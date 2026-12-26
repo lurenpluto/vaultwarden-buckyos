@@ -1,0 +1,21 @@
+{
+  "date": "2026-12-27",
+  "buckyos_commit": "36732066e6b12e7f91f4a0204faf87650e397642",
+  "buckyos_parent": "a99e27235a4604507e87bcdb9cf94e9d27cdde4e",
+  "platform_files": 39,
+  "pushed": false,
+  "remote_204_touched": false,
+  "container_baseline_touched": false,
+  "validation": {
+    "diff_check": "passed",
+    "new_rust_files_fmt": "passed",
+    "runtime_clippy": "passed with existing warnings",
+    "all_targets_clippy": "blocked by 3 existing unused_io_amount errors in unchanged control_panel/src/download_mgr.rs tests",
+    "workspace_fmt": "failed; includes 1046 untouched files; kept unrelated formatting unchanged",
+    "previous_native_and_readiness_tests": "see existing per-run evidence; not recounted or rerun",
+    "full_workspace_tests_this_turn": false,
+    "experiment_diff_check": "passed excluding unified patch context lines; historical patches parsed and unchanged"
+  },
+  "historical_patches": "unchanged; the commit includes a four-line formatting adjustment in the new native API module",
+  "private_logs": "private/linux-native-commit-review-20261227/"
+}

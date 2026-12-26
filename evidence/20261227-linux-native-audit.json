@@ -1,0 +1,117 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-27",
+  "scope": "linux-x86_64-native-pikg-capability-audit",
+  "source": {
+    "repository": "buckyos/buckyos",
+    "commit": "a99e27235a4604507e87bcdb9cf94e9d27cdde4e",
+    "version": "0.7.1"
+  },
+  "ood": {
+    "target": "authorized-test-ood",
+    "distribution_build": "a8b04f04c17c7b966fdadc5113c0bf2685887cb4:linux:x86_64",
+    "tool_version": "0.7.233",
+    "sdk_version": "0.7.233",
+    "os": "Ubuntu 26.04.1 LTS",
+    "kernel": "7.0.0-43-generic",
+    "arch": "x86_64",
+    "glibc": "2.43",
+    "check_py": {
+      "exit_code": 0,
+      "activation": "Activated",
+      "overall": "Running"
+    },
+    "node_daemon_user": "root",
+    "container_baseline": {
+      "vaultwarden": "1.38.0",
+      "web_vault": "2026.11.5",
+      "integration_version": "0.1.1",
+      "healthy": true,
+      "id_unchanged": true,
+      "started_at_unchanged": true
+    },
+    "other_applications": {
+      "count": 2,
+      "ids_and_started_at_unchanged": true
+    }
+  },
+  "packaging_probe": {
+    "did": "did:bns:vaultwarden-native-probe.lab",
+    "version": "0.0.1",
+    "sub_package": "amd64_linux_app",
+    "selector": {
+      "os": "linux",
+      "arch": "x86_64"
+    },
+    "tool_version": "0.7.233",
+    "node_version": "24.12.0",
+    "base_image_id": "sha256:d605f1230e3f3ba9caf86ce0de0fbfa9e88309e042f899b667db4579bb4b4b08",
+    "doctor_healthy": true,
+    "build": "passed",
+    "pack": "passed",
+    "info_content_validation": "passed",
+    "author_signature": "not-present",
+    "target_compatibility": "not-checked",
+    "size_bytes": 145909083,
+    "sha256": "68854725dc7eb5651ce7fdf6a31f511c826a5f189f5fc64c42a9db86cf63b2fd",
+    "app_doc_object_id": "appdoc:f07c87444dc40f0b02c97f4db8aaf1e94b7b2c7a6718af9f1aaba5c8510fb220",
+    "native_launch_contract_included": false,
+    "runtime_libraries_included": false,
+    "deployable": false,
+    "server_sha256": "493a8db74b01082baa7a8ce1f36294c7dd2af09e2eeb1b6d6388f4d54d3057b9",
+    "server_archive_mode": "0755",
+    "web_vault_files": 304,
+    "web_vault_entries_including_directories": 389,
+    "client_patch_sha256": "3448c77e56e276fa3275302d1284ce43ca76aa6a1e24b757cd1311a92be9854a"
+  },
+  "native_host_preflight": {
+    "method": "resolve existing container ELF via /proc/<pid>/root with host dynamic-library search paths; no native application start",
+    "missing_sonames": [
+      "libmariadb.so.3",
+      "libpq.so.5"
+    ],
+    "application_data_directory_mode": "0777",
+    "ancestor_directory_modes": "0755",
+    "other_file_permissions_audited": false,
+    "os_isolation_verified": false
+  },
+  "additional_observations": {
+    "doctor_wrong_working_directory": "healthy=false due to CLI read-path policy; correct probe cwd passed",
+    "cookbook_check": "not-passed: CLI returned no valid JSON",
+    "node_execFile_cli_probe": {
+      "exit_code": 0,
+      "stdout_bytes": 0,
+      "stderr_bytes": 0
+    },
+    "direct_and_python_cli_probe": "valid JSON",
+    "node_child_root_cause": "unconfirmed",
+    "target_system_launcher_retest": "not-run"
+  },
+  "platform_gaps": [
+    "ordinary-app native scheduler qualification and package selection",
+    "explicit native entry and capability contract",
+    "non-root execution with controlled environment",
+    "filesystem isolation from existing writable directories",
+    "complete native lifecycle dispatch and node-local data placement"
+  ],
+  "reused_capabilities": [
+    "PIKG platform subpackage and tar.gz format",
+    "existing NodeCode installation confirmation",
+    "NativeProcess deployment identity, pid identity, readiness, backoff and process-tree stop",
+    "existing service endpoint allocation, loopback gateway route and SN/RTCP"
+  ],
+  "not_executed": [
+    "native-host-service-start",
+    "online-install-plan-or-submit",
+    "native-204-integration",
+    "native-filesystem-isolation",
+    "native-backup-restore",
+    "native-SN-offline-recovery",
+    "platform-code-change",
+    "system-library-install",
+    "platform-restart-or-upgrade",
+    "cargo-build-or-DV",
+    "new-github-issue-or-comment"
+  ],
+  "evidence_boundary": "Offline package validity and source review do not establish native App runtime support. Current container remains the running baseline."
+}
