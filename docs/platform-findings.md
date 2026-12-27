@@ -1,8 +1,9 @@
 # BuckyOS 平台问题与改进建议
 
+> **评审状态更新（2026-12-27）**：[统一评审与提交](platform-issue-review.md)以线上 #769/#858/#919 的既有决定重新划分问题。历史“已修复”仅指本地候选验证；011 是完成语义/恢复机制提案，014 的已证漏删属于新增 Binary 原型。平台是否采纳、如何实现和何时发布由负责人审核。已创建 [#975](https://github.com/buckyos/buckyos/issues/975), [#976](https://github.com/buckyos/buckyos/issues/976), [#977](https://github.com/buckyos/buckyos/issues/977), [#978](https://github.com/buckyos/buckyos/issues/978), [WebSDK #30](https://github.com/buckyos/buckyos-websdk/issues/30)，并向 [#769](https://github.com/buckyos/buckyos/issues/769#issuecomment-8118365872)、[#958](https://github.com/buckyos/buckyos/issues/958#issuecomment-8118366207) 补充证据；5 条 issue 与 2 条评论均逐字回读一致。未发布平台补丁。
 证据等级：源码确认、容器实测、Zone 实测、公网/SN 实测。未验证的猜测不写成缺陷。每条记录必须保存复现入口、基线、实际/期望、临时处理及平台建议；修复后追加回归结果，不删除原始现象。
 
-2026-12-26 已完成 [Issue 分流与提交](issue-triage.md)：#955/#956/#957 为 3 个 Bug，#958 为容器实例配置议题；已向 #769/#806 补充证据并回读。Cookbook 源目录 main 已提交 `b6015c1`，154 项离线测试通过，尚未推送。后续产品实验已通过独立数据恢复，并补到 Zone 重建遗留空匿名卷的证据；尚未新增 issue。
+2026-12-26 已完成 [Issue 分流与提交](issue-triage.md)：#955/#956/#957 为 3 个 Bug，#958 为容器实例配置议题；已向 #769/#806 补充证据并回读。Cookbook 源目录 main 已提交 `b6015c1`，154 项离线测试通过，尚未推送。后续产品实验已通过独立数据恢复，并补到容器重建遗留空匿名卷的证据；现已提交 [#978](https://github.com/buckyos/buckyos/issues/978)。后文各阶段的“未提单/已修复”保留为当时状态，以本页顶部和统一评审中的最新状态为准。
 
 | ID | 主题 | 当前证据 | 对本阶段的影响 |
 | --- | --- | --- | --- |
@@ -34,6 +35,16 @@ BKO-VW-001 已从执行夹具推进到正式本地安装；BKO-VW-004 的 DOMAIN
 [修复报告](linux-native-readiness-fix.md)和[机器证据](../evidence/20261227-linux-native-readiness.json)：复用部署健康汇总、Scheduled 和安装快照，0.0.4 任务现在为 Failed / ACTIVATION_FAILED，自动恢复 0.0.3；网关约 6 秒恢复，两条新旧数据和私有文件摘要保留。正常升级、显式回滚、再升级及 7.048 秒进程崩溃自愈通过。源码已本地提交 `36732066e`，未推送或部署到 204；以上修复前现象继续保留。
 
 012 的跨版本退避、013 的 PID/启动时间/退出码及日志关联未修改；不能因本轮只累积一次短退避就关闭 012。staging handle expired 在四次本地文件安装操作重复出现，仍未确认根因，保存为清理幂等性/状态语义观察；后续统一反馈。没有新增 issue 或外部评论。
+
+## BKO-VW-012/013 修复回归与 ABI 补充（2026-12-27）
+
+[本轮报告](linux-native-runtime-recovery.md)、[机器证据](../evidence/20261227-linux-native-runtime-recovery.json)与`patches/buckyos-native-backoff-diagnostics.patch`（本地候选，未纳入本次文档提交）已保留，新改动未提交或部署到 204，未对外提单。上面的现象仍作为修复前证据。
+
+- 012：复用失败 detail 字符串关联部署，结构不变。同部署四次失败自然累积退避后执行标准 rollback，健康版本比旧截止时间提前 30 秒启动；不同部署不继承等待，同部署仍退避。
+- 013：现有 PID/start_time 反映真实存活且匹配部署的进程；登记 child 的退出码按身份缓存，exit 42/signal 9 准确；按启动尝试轮转，静默失败显示 `<empty>`，不带旧日志。supervisor 重启后的历史退出码可能 unavailable，单次长期日志大小仍未限制。
+- ABI：原包借用开发宿主 libpq 的缺口已消除，16 个非 glibc 库及许可证随包，要求 GLIBC 2.39；204 glibc 2.43 实际装载通过。运行设备报告尚无 host_native，需要先配套更新平台，不能只上传应用包。
+- 原业务数据、恢复后客户端解密和附件摘要通过。完整 workspace/Windows 未测；service_pkg 六项现有夹具因宿主 multicall sleep 改名而失败，独立复现已存档。
+- 014 已提交 `91eab6aaf`，实验材料 `cffa12c`；历史缓存 GC、staging 清理告警、卸载错误顶层呈现、配置、资源限制和孤儿收容继续保留。
 
 ## BKO-VW-014：native delete 的监督日志清理边界（2026-12-27）
 

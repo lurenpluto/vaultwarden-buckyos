@@ -1,0 +1,27 @@
+{
+  "checked_at_utc": "2026-12-27T12:18:19.474677+00:00",
+  "scope": "read-only checks of existing authorized Linux OOD container; no deploy/restart/configuration changes",
+  "container_package_version": "0.1.1",
+  "running": true,
+  "health": "healthy",
+  "started_at_utc": "2026-12-26T15:04:22.44902688Z",
+  "server_binary_version": "1.38.0",
+  "web_vault_version": "2026.11.5",
+  "public_https_tls_verified": true,
+  "request_origin": "OOD; default DNS; no forced SN or new tunnel attribution",
+  "http_status": {
+    "/alive": 200,
+    "/api/config": 200,
+    "/api/sync_unauthenticated": 401,
+    "/.well-known/apple-app-site-association": 404
+  },
+  "api_advertised_compatibility_version": "2026.6.0",
+  "push_enabled_environment": "not-set",
+  "push_config_override": "unverified",
+  "ios_client_tested": false,
+  "ios_version": null,
+  "client_version": null,
+  "native_installed": false,
+  "platform_changed": false,
+  "next": "iOS login, explicit sync, autofill, attachments, network changes, backup recovery with synthetic data"
+}

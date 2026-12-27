@@ -6,9 +6,15 @@
 
 ## 当前状态
 
-- BKO-VW-014 已本地修复：native 当前/轮转输出日志随 retain/delete 处理，并在节点回执列明；真实轮转、保留及删除回归通过。native 后端的两个独立 Web Vault 浏览器已完成解密、双向自动同步和附件往返；在线备份恢复到独立空实例后，全新浏览器登录、解密及附件摘要一致。见 [本轮报告](docs/linux-native-client-recovery-validation.md)和[机器证据](evidence/20261227-linux-native-client-recovery.json)。平台修复已本地提交 `91eab6aaf`；实验材料随本批提交，均未推送，204 未操作。
+> **容器客户端验收可继续**：现有 0.1.1 容器经本轮只读检查仍健康，HTTPS/API 可达，可开始 [iOS 接入测试](docs/ios-client-validation.md)。native 平台原型等待审核与发布；iOS 实测、自动填充和推送尚未通过验收。
 
-- BKO-VW-011 已修复并通过全新本地 Zone 回归：native 安装任务等待当前部署就绪，故障包明确 Failed 并自动恢复旧版；正常升级、显式回滚、崩溃自愈及两条新旧数据保留通过。012/013 与 staging 清理告警继续记录。204 与容器版未操作，见 [修复报告](docs/linux-native-readiness-fix.md)和[机器结果](evidence/20261227-linux-native-readiness.json)；[修复前证据](docs/linux-native-zone-validation.md)保留。
+> **平台审核优先（2026-12-27）**：本地 native 改动仅作为实验原型和候选补丁。后续先按 [平台议题统一评审](docs/platform-issue-review.md)讨论并由负责人确认设计、分派与版本计划，再安装平台发布版本到 204 验收。当前不推进本地平台补丁直接部署。已创建 [#975](https://github.com/buckyos/buckyos/issues/975), [#976](https://github.com/buckyos/buckyos/issues/976), [#977](https://github.com/buckyos/buckyos/issues/977), [#978](https://github.com/buckyos/buckyos/issues/978), [WebSDK #30](https://github.com/buckyos/buckyos-websdk/issues/30)，并向 [#769](https://github.com/buckyos/buckyos/issues/769#issuecomment-8118365872)、[#958](https://github.com/buckyos/buckyos/issues/958#issuecomment-8118366207) 补充证据；5 条 issue 与 2 条评论均逐字回读一致。
+
+- 最新一轮：[完整运行库/ABI、跨部署退避和进程诊断](docs/linux-native-runtime-recovery.md)已本地验证。16 个私有库、GLIBC 2.39 门槛；012/013 修复通过四次失败后回滚和自动恢复，客户端/附件/备份内容保留。204 独立 ABI 装载通过，但设备报告未声明 host_native，尚未部署 native 服务。平台 `91eab6aaf` 和后续源码改动保留本地；实验记录 `cffa12c` 与本轮文档按授权发布，运行脚本、打包修改及新平台补丁仍留本地。下一步见 [204 准备清单](docs/linux-native-ood-readiness.md)。
+
+- BKO-VW-014 已本地修复：native 当前/轮转输出日志随 retain/delete 处理，并在节点回执列明；真实轮转、保留及删除回归通过。native 后端的两个独立 Web Vault 浏览器已完成解密、双向自动同步和附件往返；在线备份恢复到独立空实例后，全新浏览器登录、解密及附件摘要一致。见 [本轮报告](docs/linux-native-client-recovery-validation.md)和[机器证据](evidence/20261227-linux-native-client-recovery.json)。平台候选已本地提交 `91eab6aaf`，未推送；实验材料 `cffa12c` 随本轮文档发布；该实验轮未操作 204。
+
+- BKO-VW-011 已修复并通过全新本地 Zone 回归：native 安装任务等待当前部署就绪，故障包明确 Failed 并自动恢复旧版；正常升级、显式回滚、崩溃自愈及两条新旧数据保留通过。012/013 后续本地修复见最新报告，staging 清理告警继续记录。该轮未操作 204 与容器版，见 [修复报告](docs/linux-native-readiness-fix.md)和[机器结果](evidence/20261227-linux-native-readiness.json)；[修复前证据](docs/linux-native-zone-validation.md)保留。
 - BuckyOS 源码基线：`a99e27235a4604507e87bcdb9cf94e9d27cdde4e`，版本 `0.7.1`。
 - 开发机：Linux x86_64、Docker 29.9.2 可用；没有运行中的 BuckyOS Zone。`uv run src/check.py` 返回 `Not Running`。
 - 上游基线：Vaultwarden `1.38.0`，官方镜像摘要已记录在 [image-baseline.json](evidence/image-baseline.json)，Dockerfile 使用该摘要。
@@ -68,10 +74,10 @@ python3 scripts/smoke.py
 
 ## 下一步
 
-1. 按 [Issue 提交与跟踪](docs/issue-triage.md) 跟踪 #955–#958；重建保留、独立恢复和 Zone 匿名卷遗留已补证据，未新增提单。
+1. 按 [平台议题统一评审](docs/platform-issue-review.md) 跟踪本轮 #975–#978、WebSDK #30 与 #769/#958 补充，等待负责人讨论及平台版本更新；既有 #955–#958 继续保留。
 2. 按 [下一阶段安排](docs/next-phase.md)，SN 业务路径和短时客户端断连已通过，接下来完善可重复备份/恢复及安装流程；隔离 RTCP 自动重建已验证，网页重试修复与 0.1.1 升级已完成，后续跟踪客户端上游贡献路径、小时级离线与回滚；真实公网 SN 故障需独立测试 Zone；扩展自动填充和桌面内嵌延后。
 3. 当前实例已经安装；需要 CLI 回读时使用 ood-upgrade.sh status，避免重复首装。
 
 ## Linux native 本地阶段
 
-Linux native 已从 [最小执行夹具](docs/linux-native-local-validation.md)推进到[独立 Zone 的标准安装和生命周期验证](docs/linux-native-zone-validation.md)。安装就绪门禁和失败恢复已修复；[retain 重装与 delete 空库重装](docs/linux-native-uninstall-validation.md)通过。BKO-VW-014 已通过最小修复与真实轮转清理回归；[native 网页客户端、附件和备份恢复](docs/linux-native-client-recovery-validation.md)已通过本地隔离验证。历史包缓存回收、跨版本退避及诊断问题继续跟踪；下一步核对运行库/ABI 闭包。204 和 native 公网/SN 尚未验证，容器对照保留。
+Linux native 已从 [最小执行夹具](docs/linux-native-local-validation.md)推进到[独立 Zone 的标准安装和生命周期验证](docs/linux-native-zone-validation.md)。安装就绪门禁和失败恢复已修复；[retain 重装与 delete 空库重装](docs/linux-native-uninstall-validation.md)通过。BKO-VW-014 已通过最小修复与真实轮转清理回归；[native 网页客户端、附件和备份恢复](docs/linux-native-client-recovery-validation.md)已通过本地隔离验证。[运行库/ABI 闭包、跨部署退避与进程诊断](docs/linux-native-runtime-recovery.md)已本地回归；历史包缓存回收继续跟踪。204 仅 ABI 预检通过，平台更新、独立 native 部署及 native 公网/SN 尚未验证，容器对照保留。

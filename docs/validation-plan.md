@@ -151,3 +151,22 @@ V4-07 的普通业务目录卸载和两类重装已通过，剩余日志/缓存�
 - [ ] native 平台证书、公网/SN、长离线、204 独立部署、schema 迁移、原生客户端、扩展自动填充和 Windows。
 
 V4-07 的安装/升级/回滚/卸载及日志 disposition 均已有独立证据，完整缓存回收仍待核对。V4-08 不勾选：本轮为本地同机独立浏览器，不是 204 或两台设备验收。TLS 桥接不代替平台证书能力。
+
+
+## 2026-12-27：运行库和跨部署恢复
+
+- [x] 递归 ELF 运行库、版本名/解释器检查，16 个非 glibc 库随包；实际沙箱进程及 204 独立 ABI 装载检查通过。
+- [x] 012：同部署四次失败继续退避，标准回滚不继承等待，新进程提前 30 秒启动。
+- [x] 013：真实 PID/start_time、exit 42/signal 9、本次空日志；坏包明确失败并自动恢复健康版本。
+- [x] 新浏览器登录解密，附件下载与前后业务备份一致，标准停止及隔离环境收尾完成。
+- [ ] 204 配套平台更新、独立 native 首装、平台 HTTPS 与 native SN；资源/孤儿收容、缓存 GC、schema 降级保持待验证。
+
+见 [运行库与恢复报告](linux-native-runtime-recovery.md)。前面各轮未勾选项保留当时边界，以本节更新 012/013 和 ABI 状态。204 未做 native 服务测试。
+
+## 2026-12-27 平台审核与发布门槛
+
+已创建 [#975](https://github.com/buckyos/buckyos/issues/975), [#976](https://github.com/buckyos/buckyos/issues/976), [#977](https://github.com/buckyos/buckyos/issues/977), [#978](https://github.com/buckyos/buckyos/issues/978), [WebSDK #30](https://github.com/buckyos/buckyos-websdk/issues/30)，并向 [#769](https://github.com/buckyos/buckyos/issues/769#issuecomment-8118365872)、[#958](https://github.com/buckyos/buckyos/issues/958#issuecomment-8118366207) 补充证据；5 条 issue 与 2 条评论均逐字回读一致。完整分类见 [统一评审](platform-issue-review.md)。本轮仅提交与核对材料，没有重跑运行测试；既有 native 结果仅表示本地原型通过，不能勾选为正式平台支持或 204 验收通过。后续先等负责人审核、平台版本更新，再安排独立实例安装及生命周期回归，保留容器版。
+
+## iOS 准备核对（2026-12-27）
+
+现有容器只读健康和 HTTPS/API 检查通过，见 [回执](../evidence/20261227-ios-readiness.json)。按 [iOS 验收清单](ios-client-validation.md)继续，V3-01/V3-03 不因服务端准备通过而勾选。native 平台发布和 204 独立 native 实例仍待负责人安排。

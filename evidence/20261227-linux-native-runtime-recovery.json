@@ -1,0 +1,658 @@
+{
+  "date": "2026-12-27",
+  "scope": "isolated local Linux native Zone; synthetic data; 204 ABI-only preflight",
+  "commits_created_before_this_work": {
+    "buckyos": "91eab6aafc47bc3d38d311bb2619c3669e14c443",
+    "experiment": "cffa12cf387e47605cddb8683524240309580095"
+  },
+  "new_changes_committed": false,
+  "pushed": false,
+  "platform_patch": {
+    "path": "patches/buckyos-native-backoff-diagnostics.patch",
+    "sha256": "1224b77fa7d7b408f84a3aa9483407b941b9f3b231bfd7fb298a2bd3a57f13cb",
+    "base": "91eab6aafc47bc3d38d311bb2619c3669e14c443"
+  },
+  "final_working_tree_sha256": {
+    "design/app_service/linux_native_app.md": "44f725d758ab243d5a752d1a383f7f3a125a2c9d40a119007029dd27248f4f0e",
+    "doc/zh_CN/app-layer.md": "94484496a790ba33630565f93d1c41c927073caee8e694302309ffa88152276a",
+    "sdk/zh_CN/app-native-linux.md": "001257d87339fad01add9f8e92f2a0525507298e1929d97dc84f04d4895815ef",
+    "src/apps/jarvis_agent/agent/cmd_skills/buckyos_admin/references/native-linux.md": "09183be9462f0fac94cacb8fb7e77a35ea06183de69c770baed96f9c327199d1",
+    "src/apps/jarvis_agent/agent/cmd_skills/buckyos_app_dev/references/native-linux.md": "09183be9462f0fac94cacb8fb7e77a35ea06183de69c770baed96f9c327199d1",
+    "src/kernel/node_daemon/src/app_loader.rs": "5acc6ca82268e8de63f9295d00dd42562b345dc407714de5010489c3ef9bf6f7",
+    "src/kernel/node_daemon/src/app_mgr.rs": "d61faf23f5ba95ff33ca3ec4b6f7b33d69b52a845967adba02058dfb4b97a2d0",
+    "src/kernel/node_daemon/src/model_runtime/tests.rs": "419db7ed4c8e0f52d2894fcd855ccb9c0809c0d70bc1c81a34466b8bc0f60b5a",
+    "src/kernel/node_daemon/src/native_app.rs": "3eb0a3c8761cb683cbeb3f5ba36ee9e8d06550b276ca5755669ad869b54294b3",
+    "src/kernel/node_daemon/src/service_pkg.rs": "6dcf6c79c6f84910b64c326a01a827e11e2433de863eeaac1170e75746a19b13",
+    "src/kernel/node_daemon/src/test_app_loader.rs": "571f9bfb73863b8132d8b147b546f07c5be63d0d6015e87e1496ab3518c504b2"
+  },
+  "build_validation_note": "Runtime regressions used the functional patch before whitespace-only rustfmt and documentation updates. No Rust logic changed afterward.",
+  "tested_runtime_sha256": {
+    "node_daemon": "63cc3a2f2830491f7ea29822ac100c85271f6837b335a6730f69ae6737920363",
+    "scheduler": "dbebd01d3dac59af1f4f41bd0c8a8ffd08243d45bc2d4941ceee217a9e5b0cc5",
+    "control_panel": "f5276f327cf61c3d819caeee1c288c0f8f1d78edb4c837992a3aac45d120990c",
+    "cyfs_gateway": "3e8359b6c18028cfbbcf4a7b83ea22dd1d7bcff257cc09bb5088b972cb2e41da"
+  },
+  "runtime_audit": {
+    "source_image_id": "sha256:d605f1230e3f3ba9caf86ce0de0fbfa9e88309e042f899b667db4579bb4b4b08",
+    "vaultwarden_version": "1.38.0",
+    "web_vault_version": "2026.11.5",
+    "web_patch": "VW-CLIENT-001",
+    "elf_sha256": "493a8db74b01082baa7a8ce1f36294c7dd2af09e2eeb1b6d6388f4d54d3057b9",
+    "interpreter": "/lib64/ld-linux-x86-64.so.2",
+    "glibc_symbol_floor": "GLIBC_2.39",
+    "private_library_count": 16,
+    "libraries": {
+      "libgcc_s.so.1": {
+        "sha256": "30c61ab012a4241bed033725a09b61f5fdd3bb7df95ee852d0b096520524c7af",
+        "bytes": 182856,
+        "needed": [
+          "libc.so.6",
+          "ld-linux-x86-64.so.2"
+        ],
+        "version_needs": {
+          "ld-linux-x86-64.so.2": [
+            "GLIBC_2.3"
+          ],
+          "libc.so.6": [
+            "GLIBC_2.35",
+            "GLIBC_2.14",
+            "GLIBC_2.34",
+            "GLIBC_2.3.2",
+            "GLIBC_2.2.5"
+          ]
+        }
+      },
+      "libpq.so.5": {
+        "sha256": "12d76c9f131d8857e4c465300a1a1bc08307a9d4b580d2c0c1cbc7cf21e66135",
+        "bytes": 362832,
+        "needed": [
+          "libssl.so.3",
+          "libcrypto.so.3",
+          "libgssapi_krb5.so.2",
+          "libm.so.6",
+          "libldap.so.2",
+          "libc.so.6"
+        ],
+        "version_needs": {
+          "libgssapi_krb5.so.2": [
+            "gssapi_krb5_2_MIT"
+          ],
+          "libm.so.6": [
+            "GLIBC_2.29",
+            "GLIBC_2.2.5"
+          ],
+          "libcrypto.so.3": [
+            "OPENSSL_3.0.0"
+          ],
+          "libc.so.6": [
+            "GLIBC_2.4",
+            "GLIBC_2.33",
+            "GLIBC_2.14",
+            "GLIBC_2.3.4",
+            "GLIBC_2.38",
+            "GLIBC_2.25",
+            "GLIBC_2.32",
+            "GLIBC_2.3",
+            "GLIBC_2.2.5"
+          ],
+          "libssl.so.3": [
+            "OPENSSL_3.0.0"
+          ],
+          "libldap.so.2": [
+            "OPENLDAP_2.200"
+          ]
+        }
+      },
+      "libldap.so.2": {
+        "sha256": "e8f34e65087f24f296fa7a65a8c65383f4a7e2b532c46e40463d4e59a206c20a",
+        "bytes": 400912,
+        "needed": [
+          "liblber.so.2",
+          "libsasl2.so.2",
+          "libssl.so.3",
+          "libcrypto.so.3",
+          "libc.so.6"
+        ],
+        "version_needs": {
+          "libsasl2.so.2": [
+            "SASL2"
+          ],
+          "libcrypto.so.3": [
+            "OPENSSL_3.0.0"
+          ],
+          "liblber.so.2": [
+            "OPENLDAP_2.200"
+          ],
+          "libc.so.6": [
+            "GLIBC_2.22",
+            "GLIBC_2.38",
+            "GLIBC_2.4",
+            "GLIBC_2.17",
+            "GLIBC_2.14",
+            "GLIBC_2.3.4",
+            "GLIBC_2.3",
+            "GLIBC_2.34",
+            "GLIBC_2.2.5",
+            "GLIBC_2.3.2"
+          ],
+          "libssl.so.3": [
+            "OPENSSL_3.0.0"
+          ]
+        }
+      },
+      "libcrypto.so.3": {
+        "sha256": "95b6c56e628dbd98abd9b4a3c1b1e9784352d9209a05d29eb31e11aeb20178ab",
+        "bytes": 6529600,
+        "needed": [
+          "libz.so.1",
+          "libzstd.so.1",
+          "libc.so.6"
+        ],
+        "version_needs": {
+          "libc.so.6": [
+            "GLIBC_2.15",
+            "GLIBC_2.38",
+            "GLIBC_2.4",
+            "GLIBC_2.3",
+            "GLIBC_2.25",
+            "GLIBC_2.33",
+            "GLIBC_2.12",
+            "GLIBC_2.7",
+            "GLIBC_2.14",
+            "GLIBC_2.3.4",
+            "GLIBC_2.17",
+            "GLIBC_2.16",
+            "GLIBC_2.3.2",
+            "GLIBC_2.34",
+            "GLIBC_2.2.5"
+          ]
+        }
+      },
+      "libzstd.so.1": {
+        "sha256": "2b6086dc619ad12d716a5a6a6cec162b7ff9a71bd772b1d07b51751c503afefd",
+        "bytes": 825336,
+        "needed": [
+          "libc.so.6"
+        ],
+        "version_needs": {
+          "libc.so.6": [
+            "GLIBC_2.3.4",
+            "GLIBC_2.34",
+            "GLIBC_2.8",
+            "GLIBC_2.14",
+            "GLIBC_2.4",
+            "GLIBC_2.3.2",
+            "GLIBC_2.2.5"
+          ]
+        }
+      },
+      "libz.so.1": {
+        "sha256": "6c13931760210e8b391b63a337dfe4071346c4ad6e3827694edb7b6989bb16dd",
+        "bytes": 125376,
+        "needed": [
+          "libc.so.6"
+        ],
+        "version_needs": {
+          "libc.so.6": [
+            "GLIBC_2.14",
+            "GLIBC_2.4",
+            "GLIBC_2.2.5",
+            "GLIBC_2.3.4"
+          ]
+        }
+      },
+      "libssl.so.3": {
+        "sha256": "3a1d053113aa86882196c6d649222261e2e12cb5bc279a434952124cc4fcff20",
+        "bytes": 1109952,
+        "needed": [
+          "libcrypto.so.3",
+          "libc.so.6"
+        ],
+        "version_needs": {
+          "libc.so.6": [
+            "GLIBC_2.17",
+            "GLIBC_2.3.4",
+            "GLIBC_2.4",
+            "GLIBC_2.3",
+            "GLIBC_2.33",
+            "GLIBC_2.14",
+            "GLIBC_2.34",
+            "GLIBC_2.2.5",
+            "GLIBC_2.3.2"
+          ],
+          "libcrypto.so.3": [
+            "OPENSSL_3.3.0",
+            "OPENSSL_3.0.3",
+            "OPENSSL_3.4.0",
+            "OPENSSL_3.2.0",
+            "OPENSSL_3.0.0"
+          ]
+        }
+      },
+      "libsasl2.so.2": {
+        "sha256": "3f93968591811eb3972c3467c69c2968dd9cb2b51f7b7bb48de22ba8e17d13fd",
+        "bytes": 109232,
+        "needed": [
+          "libcrypto.so.3",
+          "libc.so.6"
+        ],
+        "version_needs": {
+          "libcrypto.so.3": [
+            "OPENSSL_3.0.0"
+          ],
+          "libc.so.6": [
+            "GLIBC_2.38",
+            "GLIBC_2.15",
+            "GLIBC_2.4",
+            "GLIBC_2.14",
+            "GLIBC_2.34",
+            "GLIBC_2.3",
+            "GLIBC_2.2.5",
+            "GLIBC_2.3.4"
+          ]
+        }
+      },
+      "liblber.so.2": {
+        "sha256": "ca319704dd4f58b5b3fc8510738850f03f18940544ba04bebf2fa8a23a798346",
+        "bytes": 63824,
+        "needed": [
+          "libc.so.6"
+        ],
+        "version_needs": {
+          "libc.so.6": [
+            "GLIBC_2.3",
+            "GLIBC_2.14",
+            "GLIBC_2.3.4",
+            "GLIBC_2.4",
+            "GLIBC_2.2.5",
+            "GLIBC_2.38"
+          ]
+        }
+      },
+      "libgssapi_krb5.so.2": {
+        "sha256": "c290f761873ebeac539911010526e1c5db86218bfcb29672760da46841741de0",
+        "bytes": 346904,
+        "needed": [
+          "libkrb5.so.3",
+          "libk5crypto.so.3",
+          "libcom_err.so.2",
+          "libkrb5support.so.0",
+          "libc.so.6"
+        ],
+        "version_needs": {
+          "libk5crypto.so.3": [
+            "k5crypto_3_MIT"
+          ],
+          "libkrb5support.so.0": [
+            "krb5support_0_MIT"
+          ],
+          "libc.so.6": [
+            "GLIBC_2.3",
+            "GLIBC_2.27",
+            "GLIBC_2.25",
+            "GLIBC_2.38",
+            "GLIBC_2.14",
+            "GLIBC_2.8",
+            "GLIBC_2.33",
+            "GLIBC_2.4",
+            "GLIBC_2.17",
+            "GLIBC_2.3.4",
+            "GLIBC_2.2.5"
+          ],
+          "libkrb5.so.3": [
+            "krb5_3_MIT"
+          ]
+        }
+      },
+      "libkrb5support.so.0": {
+        "sha256": "f559f051ee5d39f151a57d79f2cde475c484030098b0c73f9f7035b421b187c4",
+        "bytes": 52208,
+        "needed": [
+          "libc.so.6"
+        ],
+        "version_needs": {
+          "libc.so.6": [
+            "GLIBC_2.3",
+            "GLIBC_2.25",
+            "GLIBC_2.38",
+            "GLIBC_2.14",
+            "GLIBC_2.8",
+            "GLIBC_2.4",
+            "GLIBC_2.2.5",
+            "GLIBC_2.34",
+            "GLIBC_2.3.4"
+          ]
+        }
+      },
+      "libcom_err.so.2": {
+        "sha256": "dc4828400674492839b630c001db424cd38e5cecfcf46dbf705a637647e04bea",
+        "bytes": 18344,
+        "needed": [
+          "libc.so.6",
+          "ld-linux-x86-64.so.2"
+        ],
+        "version_needs": {
+          "ld-linux-x86-64.so.2": [
+            "GLIBC_2.3"
+          ],
+          "libc.so.6": [
+            "GLIBC_2.4",
+            "GLIBC_2.17",
+            "GLIBC_2.3.4",
+            "GLIBC_2.38",
+            "GLIBC_2.2.5"
+          ]
+        }
+      },
+      "libk5crypto.so.3": {
+        "sha256": "c4c3221d0350f882cee0430b58d5fb289a5776c684d3156964864c8a9719dff1",
+        "bytes": 187144,
+        "needed": [
+          "libkrb5support.so.0",
+          "libc.so.6"
+        ],
+        "version_needs": {
+          "libkrb5support.so.0": [
+            "krb5support_0_MIT"
+          ],
+          "libc.so.6": [
+            "GLIBC_2.3",
+            "GLIBC_2.33",
+            "GLIBC_2.25",
+            "GLIBC_2.3.4",
+            "GLIBC_2.38",
+            "GLIBC_2.14",
+            "GLIBC_2.4",
+            "GLIBC_2.2.5"
+          ]
+        }
+      },
+      "libkrb5.so.3": {
+        "sha256": "b9d170cb4c920d2b8c5b14d87533603b0f9875156b6f06c7dfe293214ad8734b",
+        "bytes": 883984,
+        "needed": [
+          "libk5crypto.so.3",
+          "libcom_err.so.2",
+          "libkrb5support.so.0",
+          "libkeyutils.so.1",
+          "libresolv.so.2",
+          "libc.so.6"
+        ],
+        "version_needs": {
+          "libresolv.so.2": [
+            "GLIBC_2.9"
+          ],
+          "libk5crypto.so.3": [
+            "k5crypto_3_MIT"
+          ],
+          "libkrb5support.so.0": [
+            "krb5support_0_MIT"
+          ],
+          "libkeyutils.so.1": [
+            "KEYUTILS_1.0",
+            "KEYUTILS_1.5",
+            "KEYUTILS_0.3"
+          ],
+          "libc.so.6": [
+            "GLIBC_2.25",
+            "GLIBC_2.14",
+            "GLIBC_2.33",
+            "GLIBC_2.8",
+            "GLIBC_2.34",
+            "GLIBC_2.16",
+            "GLIBC_2.4",
+            "GLIBC_2.17",
+            "GLIBC_2.2.5",
+            "GLIBC_2.3.4",
+            "GLIBC_2.38",
+            "GLIBC_2.3"
+          ]
+        }
+      },
+      "libkeyutils.so.1": {
+        "sha256": "e5d5a7450d08eff7d4bbcaac75ef2b94d3447c81a1b2ddf3ab85d2de4709a9a8",
+        "bytes": 22448,
+        "needed": [
+          "libc.so.6"
+        ],
+        "version_needs": {
+          "libc.so.6": [
+            "GLIBC_2.3.4",
+            "GLIBC_2.7",
+            "GLIBC_2.14",
+            "GLIBC_2.4",
+            "GLIBC_2.2.5"
+          ]
+        }
+      },
+      "libmariadb.so.3": {
+        "sha256": "4069d534131d0d8ff6a8a05a520b4041ddc290f0c6c69b65ad0cd679056adc11",
+        "bytes": 358736,
+        "needed": [
+          "libz.so.1",
+          "libssl.so.3",
+          "libcrypto.so.3",
+          "libc.so.6"
+        ],
+        "version_needs": {
+          "libcrypto.so.3": [
+            "OPENSSL_3.0.0"
+          ],
+          "libc.so.6": [
+            "GLIBC_2.28",
+            "GLIBC_2.4",
+            "GLIBC_2.17",
+            "GLIBC_2.14",
+            "GLIBC_2.34",
+            "GLIBC_2.3.4",
+            "GLIBC_2.3",
+            "GLIBC_2.2.5"
+          ],
+          "libssl.so.3": [
+            "OPENSSL_3.0.0"
+          ]
+        }
+      }
+    },
+    "license_package_map": {
+      "libcom_err.so.2": "libcom-err2:amd64",
+      "libgcc_s.so.1": "libgcc-s1:amd64",
+      "libgssapi_krb5.so.2": "libgssapi-krb5-2:amd64",
+      "libk5crypto.so.3": "libk5crypto3:amd64",
+      "libkeyutils.so.1": "libkeyutils1:amd64",
+      "libkrb5.so.3": "libkrb5-3:amd64",
+      "libkrb5support.so.0": "libkrb5support0:amd64",
+      "libldap.so.2": "libldap2:amd64",
+      "liblber.so.2": "libldap2:amd64",
+      "libmariadb.so.3": "libmariadb3:amd64",
+      "libpq.so.5": "libpq5:amd64",
+      "libsasl2.so.2": "libsasl2-2:amd64",
+      "libcrypto.so.3": "libssl3t64:amd64",
+      "libssl.so.3": "libssl3t64:amd64",
+      "libzstd.so.1": "libzstd1:amd64",
+      "libz.so.1": "zlib1g:amd64"
+    },
+    "loader_and_bind_now_check_local": true,
+    "actual_sandboxed_process_private_library_count": 16,
+    "limitations": [
+      "runtime dlopen plugins and non-ELF resources require workload tests",
+      "not a claim of cross-distribution or all-CPU compatibility"
+    ]
+  },
+  "local_pikgs": [
+    {
+      "version": "0.0.5",
+      "sha256": "160ad164339783fe260c14357f5b8669ebc0214619b3104d2be39e8f77f8dcb9",
+      "bytes": 154252192
+    },
+    {
+      "version": "0.0.6",
+      "sha256": "7771f92fc066ad40468c4549a08e58086ab37f8c34b085b954cd42324974accf",
+      "bytes": 154252203
+    },
+    {
+      "version": "0.0.7",
+      "sha256": "3351969552e1768b9f3434c7322d724acf5aeafd32b74d4523695eaf463ea99d",
+      "bytes": 154253278
+    }
+  ],
+  "BKO-VW-012": {
+    "status": "fixed and validated locally",
+    "four_natural_failures": true,
+    "state_or_clock_modified_to_fake_backoff": false,
+    "old_consecutive": 4,
+    "old_next_attempt_at": 1798362697,
+    "new_pid": 2361,
+    "new_start_time": 1798362667,
+    "started_before_old_backoff_expired_seconds": 30,
+    "new_deployment": "mfyhazdpmm5duzptd37hu3hgeehezk43egvbp7eaiwq2eroah5i5gtkfgxuvkea#13#native-v1:65534:65534"
+  },
+  "BKO-VW-013": {
+    "status": "fixed and validated locally",
+    "reported_pid": 2708,
+    "reported_start_time": 1798362705,
+    "matches_actual_process": true,
+    "silent_exit_code": 42,
+    "silent_attempt_log": "<empty>",
+    "signal_test": 9,
+    "exit_cache": "up to 256 process identities in supervisor memory; unavailable after restart or eviction",
+    "log_rotation": "each actual attempt; current plus immediately previous attempt"
+  },
+  "standard_lifecycle": {
+    "normal_upgrade": "0.0.3 -> 0.0.5",
+    "retry_fixture_upgrade": "0.0.5 -> 0.0.6",
+    "explicit_rollback": "0.0.6 -> 0.0.5 during active 40-second backoff",
+    "broken_upgrade": "0.0.7 immediate exit 42",
+    "broken_task_error": "ACTIVATION_FAILED",
+    "automatic_recovery": "0.0.5, exact prior deployment, healthy and HTTP 200"
+  },
+  "client_after_recovery": {
+    "notes": "NATIVE-A-CREATED-20261227 | NATIVE-B-EDIT-20261227 | NATIVE-A-RETURN-20261227",
+    "username": "synthetic-user@example.invalid",
+    "passwordMatches": true,
+    "secure": true,
+    "session": "restore",
+    "label": "runtime-recovery",
+    "observed_seconds": 0.638,
+    "manual_reload_or_sync": false
+  },
+  "data_after_recovery": {
+    "counts": {
+      "users": 1,
+      "ciphers": 1,
+      "attachments": 1,
+      "sends": 0
+    },
+    "integrity_check": "ok",
+    "cipher_attachment_send_rows_unchanged": {
+      "ciphers": true,
+      "attachments": true,
+      "sends": true
+    },
+    "non_database_backup_files_unchanged": true,
+    "compared_non_database_files": 3,
+    "attachment_download": {
+      "bytes": 200704,
+      "sha256": "e7396ad8d2700e607fc3c75f2d1fb4ba063db388b176f7ba1229a5257911c2eb"
+    },
+    "gateway_http": 200,
+    "pid": 2708,
+    "start_time": 1798362705,
+    "deployment": "mfyhazdpmm5duzptd37hu3hgeehezk43egvbp7eaiwq2eroah5i5gtkfgxuvkea#13#native-v1:65534:65534",
+    "bundled_loaded_libraries": [
+      "libcom_err.so.2",
+      "libcrypto.so.3",
+      "libgcc_s.so.1",
+      "libgssapi_krb5.so.2",
+      "libk5crypto.so.3",
+      "libkeyutils.so.1",
+      "libkrb5.so.3",
+      "libkrb5support.so.0",
+      "liblber.so.2",
+      "libldap.so.2",
+      "libmariadb.so.3",
+      "libpq.so.5",
+      "libsasl2.so.2",
+      "libssl.so.3",
+      "libz.so.1",
+      "libzstd.so.1"
+    ]
+  },
+  "tests": {
+    "runtime_audit": {
+      "passed": 5
+    },
+    "native_process": {
+      "passed": 8
+    },
+    "app_loader": {
+      "passed": 58,
+      "ignored": 2
+    },
+    "model_runtime": {
+      "passed": 43,
+      "ignored": 4
+    },
+    "service_pkg": {
+      "passed": 9,
+      "failed": 6,
+      "ignored": 2,
+      "failure_reason": "existing TestService copies multicall /bin/sleep under a different filename; coreutils rejects argv[0]; independently reproduced without BuckyOS",
+      "detached_reaper_does_not_steal_other_children": "passed"
+    },
+    "node_daemon_targeted_build": "passed",
+    "node_daemon_all_targets_clippy": "passed with existing warnings",
+    "full_workspace": "not run",
+    "windows": "not run"
+  },
+  "ood_204": {
+    "os": "Ubuntu 26.04.1 LTS x86_64",
+    "glibc": "2.43",
+    "landlock_abi": 8,
+    "cli": "0.7.233",
+    "abi_check": "same ELF, all 16 private libraries, LD_BIND_NOW=1 --version passed",
+    "changes": "separate ABI check directory only; no shared library installation",
+    "native_app_installed": false,
+    "platform_services_replaced_or_restarted": false,
+    "container_baseline_unchanged": true,
+    "platform_preflight": {
+      "binaries": {
+        "node_daemon": {
+          "sha256": "4cda43e1322439d96552be6464e3663faedaeaf4b97c7ed9ac831f5f315470be",
+          "bytes": 33092768,
+          "native_binary_contract_marker": false
+        },
+        "scheduler": {
+          "sha256": "52c77e848eef2c0a61ab0fa94dceaa2d6107f60e11457e6db97771bf94a37105",
+          "bytes": 20855232,
+          "native_binary_contract_marker": false
+        },
+        "control_panel": {
+          "sha256": "a92db7c04193501a37d3ecce0d0881610017ba6fd83151b97c962d97877328e0",
+          "bytes": 30423168,
+          "native_binary_contract_marker": false
+        }
+      },
+      "native_policy_local_state_present": false,
+      "reported_host_native": null
+    }
+  },
+  "cleanup": {
+    "standard_app_stop_ok": true,
+    "namespace_exited": true,
+    "host_opt_buckyos_absent": true,
+    "host_running_containers": 0,
+    "backups_retained": true
+  },
+  "still_open": [
+    "platform rollout on 204",
+    "native public HTTPS/SN",
+    "resource limits and orphan-process containment",
+    "instance configuration input",
+    "historical package cache GC",
+    "staging cleanup warnings",
+    "top-level uninstall cleanup-error presentation",
+    "database schema downgrade",
+    "Windows"
+  ]
+}

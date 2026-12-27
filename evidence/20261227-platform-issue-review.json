@@ -1,0 +1,443 @@
+{
+  "checked_at_utc": "2026-12-27T10:32:31Z",
+  "purpose": "issue planning only; no external mutations",
+  "issues": [
+    {
+      "repo": "buckyos/buckyos",
+      "number": 769,
+      "title": "[Discussion] 是否将普通第三方 native 后台 App 纳入 PIKG 的安装、托管与升级流程",
+      "url": "https://github.com/buckyos/buckyos/issues/769",
+      "state": "open",
+      "updated_at": "2026-12-26T11:13:21Z",
+      "assignees": [
+        "waterflier"
+      ],
+      "reviewed_comments": [
+        {
+          "url": "https://github.com/buckyos/buckyos/issues/769#issuecomment-7213982395",
+          "author": "waterflier",
+          "created_at": "2026-11-27T08:50:28Z"
+        },
+        {
+          "url": "https://github.com/buckyos/buckyos/issues/769#issuecomment-7467457183",
+          "author": "waterflier",
+          "created_at": "2026-12-06T23:57:21Z"
+        },
+        {
+          "url": "https://github.com/buckyos/buckyos/issues/769#issuecomment-7506701638",
+          "author": "lurenpluto",
+          "created_at": "2026-12-08T05:09:29Z"
+        },
+        {
+          "url": "https://github.com/buckyos/buckyos/issues/769#issuecomment-8091582142",
+          "author": "lurenpluto",
+          "created_at": "2026-12-26T11:13:21Z"
+        }
+      ]
+    },
+    {
+      "repo": "buckyos/buckyos",
+      "number": 806,
+      "title": "[反馈] PIKG 安装确认信息不清晰：网络访问、目录授权与签名／发布状态",
+      "url": "https://github.com/buckyos/buckyos/issues/806",
+      "state": "open",
+      "updated_at": "2026-12-26T18:30:24Z",
+      "assignees": [],
+      "reviewed_comments": []
+    },
+    {
+      "repo": "buckyos/buckyos",
+      "number": 955,
+      "title": "[Bug][node-daemon] Docker 29 导出的嵌套 OCI index 镜像通过 PIKG 校验后无法自动装载",
+      "url": "https://github.com/buckyos/buckyos/issues/955",
+      "state": "open",
+      "updated_at": "2026-12-26T13:05:00Z",
+      "assignees": [
+        "waterflier"
+      ],
+      "reviewed_comments": []
+    },
+    {
+      "repo": "buckyos/buckyos",
+      "number": 956,
+      "title": "[Bug][Gateway] 独立应用域名的 /.well-known 路径被全局转给 system-config，导致应用关联文件 404",
+      "url": "https://github.com/buckyos/buckyos/issues/956",
+      "state": "open",
+      "updated_at": "2026-12-26T13:05:57Z",
+      "assignees": [],
+      "reviewed_comments": []
+    },
+    {
+      "repo": "buckyos/buckyos",
+      "number": 957,
+      "title": "[Bug][Gateway] 应用 WebSocket 请求使用 Host: app.zone:443 时被拒绝，不带默认端口时正常",
+      "url": "https://github.com/buckyos/buckyos/issues/957",
+      "state": "open",
+      "updated_at": "2026-12-26T13:11:37Z",
+      "assignees": [],
+      "reviewed_comments": []
+    },
+    {
+      "repo": "buckyos/buckyos",
+      "number": 958,
+      "title": "[Feature][App Runtime / Installer] 补齐容器应用的实例配置和公开地址传递，使同一 PIKG 可跨 Zone 安装",
+      "url": "https://github.com/buckyos/buckyos/issues/958",
+      "state": "open",
+      "updated_at": "2026-12-26T13:12:24Z",
+      "assignees": [
+        "waterflier"
+      ],
+      "reviewed_comments": []
+    },
+    {
+      "repo": "buckyos/buckyos",
+      "number": 858,
+      "title": "[Desktop / 应用服务] App 启动就绪检测机制优化，避免安装后首次打开出现网关连接错误",
+      "url": "https://github.com/buckyos/buckyos/issues/858",
+      "state": "closed",
+      "updated_at": "2026-12-14T19:31:29Z",
+      "assignees": [
+        "waterflier"
+      ],
+      "reviewed_comments": [
+        {
+          "url": "https://github.com/buckyos/buckyos/issues/858#issuecomment-7709767946",
+          "author": "waterflier",
+          "created_at": "2026-12-14T18:34:38Z"
+        }
+      ]
+    },
+    {
+      "repo": "buckyos/buckyos",
+      "number": 919,
+      "title": "[Bug / 静态 Web App] 更新已报成功且启动返回 ready，网关约 9.6 秒后才切到新包",
+      "url": "https://github.com/buckyos/buckyos/issues/919",
+      "state": "closed",
+      "updated_at": "2026-12-26T18:21:29Z",
+      "assignees": [
+        "waterflier"
+      ],
+      "reviewed_comments": [
+        {
+          "url": "https://github.com/buckyos/buckyos/issues/919#issuecomment-8083848255",
+          "author": "waterflier",
+          "created_at": "2026-12-26T03:48:44Z"
+        },
+        {
+          "url": "https://github.com/buckyos/buckyos/issues/919#issuecomment-8085287042",
+          "author": "waterflier",
+          "created_at": "2026-12-26T05:13:03Z"
+        }
+      ]
+    },
+    {
+      "repo": "buckyos/buckyos",
+      "number": 836,
+      "title": "[Bug] node-daemon loses worker exit errors and keeps restarting containers after Agent creation times out",
+      "url": "https://github.com/buckyos/buckyos/issues/836",
+      "state": "closed",
+      "updated_at": "2026-12-14T05:42:20Z",
+      "assignees": [],
+      "reviewed_comments": []
+    },
+    {
+      "repo": "buckyos/buckyos",
+      "number": 945,
+      "title": "[系统日志 / 存储] 按 PID 轮转无法约束服务重启后的历史占用，建议增加跨进程回收、节点配额与安全清理预览",
+      "url": "https://github.com/buckyos/buckyos/issues/945",
+      "state": "closed",
+      "updated_at": "2026-12-25T23:22:20Z",
+      "assignees": [],
+      "reviewed_comments": [
+        {
+          "url": "https://github.com/buckyos/buckyos/issues/945#issuecomment-8076505871",
+          "author": "waterflier",
+          "created_at": "2026-12-25T21:10:24Z"
+        }
+      ]
+    },
+    {
+      "repo": "buckyos/buckyos",
+      "number": 593,
+      "title": "node-daemon：按进程组终止服务前应验证重新查找到的 PID",
+      "url": "https://github.com/buckyos/buckyos/issues/593",
+      "state": "closed",
+      "updated_at": "2026-10-23T22:11:21Z",
+      "assignees": [],
+      "reviewed_comments": []
+    },
+    {
+      "repo": "buckyos/buckyos",
+      "number": 912,
+      "title": "[AppService / RDB] 为业务 Schema 升级提供受控迁移、失败恢复和新旧版本切换机制",
+      "url": "https://github.com/buckyos/buckyos/issues/912",
+      "state": "open",
+      "updated_at": "2026-12-25T23:24:54Z",
+      "assignees": [
+        "waterflier",
+        "lurenpluto"
+      ],
+      "reviewed_comments": []
+    },
+    {
+      "repo": "buckyos/buckyos",
+      "number": 879,
+      "title": "[Node Updater / RDB] 第三方应用声明的 SQLite 已存在时，迁移发现阶段可能返回 no data reader",
+      "url": "https://github.com/buckyos/buckyos/issues/879",
+      "state": "open",
+      "updated_at": "2026-12-25T23:24:55Z",
+      "assignees": [],
+      "reviewed_comments": []
+    },
+    {
+      "repo": "buckyos/buckyos",
+      "number": 973,
+      "title": "[建议][Files / Desktop] 区分用户文件与系统托管目录，避免把运行中的应用 RDB 当作普通文件操作",
+      "url": "https://github.com/buckyos/buckyos/issues/973",
+      "state": "open",
+      "updated_at": "2026-12-27T01:34:33Z",
+      "assignees": [],
+      "reviewed_comments": [
+        {
+          "url": "https://github.com/buckyos/buckyos/issues/973#issuecomment-8108780594",
+          "author": "waterflier",
+          "created_at": "2026-12-27T01:34:33Z"
+        }
+      ]
+    }
+  ],
+  "sdk_main": {
+    "repository": "buckyos/buckyos-websdk",
+    "path": "cli/modules/pikg.ts",
+    "blob_sha": "4898136915ee68290fcb4e5d29f1f60ebf20b59f",
+    "req_capbilities_present": false
+  },
+  "searches": [
+    {
+      "query": "repo:buckyos/buckyos is:issue \"native\"",
+      "returned": [
+        769,
+        868,
+        361,
+        658,
+        931,
+        844,
+        788,
+        451,
+        666,
+        655,
+        662,
+        641,
+        670,
+        802,
+        677,
+        768,
+        482,
+        510,
+        593,
+        523,
+        734,
+        611,
+        569,
+        524,
+        42,
+        78,
+        522,
+        316,
+        139,
+        247
+      ]
+    },
+    {
+      "query": "repo:buckyos/buckyos is:issue \"退避\"",
+      "returned": [
+        910,
+        897,
+        907,
+        894,
+        830,
+        951,
+        893,
+        948,
+        898,
+        769,
+        920,
+        688,
+        835,
+        836,
+        834,
+        710,
+        687,
+        676,
+        950,
+        941,
+        858,
+        800,
+        737,
+        522,
+        524,
+        525,
+        734,
+        523,
+        787
+      ]
+    },
+    {
+      "query": "repo:buckyos/buckyos is:issue \"匿名卷\"",
+      "returned": [
+        769
+      ]
+    },
+    {
+      "query": "repo:buckyos/buckyos is:issue \"安装\" \"就绪\"",
+      "returned": [
+        780,
+        806,
+        912,
+        955,
+        787,
+        905,
+        861,
+        907,
+        769,
+        882,
+        858,
+        895,
+        919,
+        832,
+        687,
+        763,
+        682,
+        697,
+        734,
+        710,
+        627,
+        321,
+        62,
+        335
+      ]
+    },
+    {
+      "query": "repo:buckyos/buckyos is:issue \"退出码\"",
+      "returned": [
+        787,
+        931,
+        836,
+        763,
+        741,
+        681,
+        761,
+        734,
+        687,
+        706
+      ]
+    },
+    {
+      "query": "repo:buckyos/buckyos is:issue \"日志\" \"清理\"",
+      "returned": [
+        871,
+        769,
+        963,
+        895,
+        945,
+        925,
+        939,
+        944,
+        947,
+        837,
+        926,
+        834,
+        836,
+        736,
+        835,
+        741,
+        828,
+        791,
+        773,
+        710,
+        801,
+        813,
+        763,
+        844,
+        675,
+        685,
+        680,
+        648,
+        523,
+        524
+      ]
+    },
+    {
+      "query": "repo:buckyos/buckyos is:issue \"volume\"",
+      "returned": [
+        835,
+        617,
+        834,
+        616,
+        544,
+        622,
+        43,
+        706,
+        335,
+        26,
+        8,
+        10
+      ]
+    },
+    {
+      "query": "repo:buckyos/buckyos is:issue \"backoff\"",
+      "returned": [
+        524
+      ]
+    },
+    {
+      "query": "repo:buckyos/buckyos is:issue \"staging\"",
+      "returned": [
+        658,
+        696,
+        469,
+        627,
+        735,
+        602
+      ]
+    },
+    {
+      "query": "repo:buckyos/buckyos is:issue \"备份\" \"应用\"",
+      "returned": [
+        972,
+        879,
+        956,
+        912,
+        957,
+        955,
+        958,
+        973,
+        917,
+        896,
+        906,
+        925,
+        806,
+        935,
+        880,
+        939,
+        844,
+        834,
+        832,
+        944
+      ]
+    },
+    {
+      "query": "repo:buckyos/cyfs-gateway is:issue \"诊断\"",
+      "returned": [
+        189,
+        130,
+        97,
+        112
+      ]
+    }
+  ],
+  "limitations": [
+    "search result limits are not proof that no duplicates exist",
+    "issue state and implementation or node rollout are separate"
+  ]
+}

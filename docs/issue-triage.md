@@ -1,6 +1,6 @@
 # Vaultwarden 实验：平台 issue 分流与提交记录
 
-整理与提交日期：2026-12-26。已按用户授权创建 4 个 issue，补充 2 条评论，并在 Cookbook 源目录 main 提交修复。全部 issue 与评论已回读一致；提交 issue 的轮次没有重新部署。后续产品实验的新增证据已更新下面 BKO-VW-005/006 的状态，未新增提单。以下保留议题草稿，最终公开内容以链接为准。
+整理与提交日期：2026-12-26。已按用户授权创建 4 个 issue，补充 2 条评论，并在 Cookbook 源目录 main 提交修复。全部 issue 与评论已回读一致；提交 issue 的轮次没有重新部署。后续产品实验的新增证据已更新下面 BKO-VW-005/006 的状态；2026-12-27 新一轮提交见文末及 [统一评审](platform-issue-review.md)。以下保留议题草稿，最终公开内容以链接为准。
 
 ## 提交结果与优先级
 
@@ -15,7 +15,7 @@
 | BKO-VW-001 | 已有能力议题 | [已补充 #769](https://github.com/buckyos/buckyos/issues/769#issuecomment-8091582142) | 普通第三方 native 后台托管已有开放讨论 |
 | BKO-VW-003 | 已有机制、说明建议 | [已补充 #806](https://github.com/buckyos/buckyos/issues/806#issuecomment-8091583516) | guest/public 下服务自己的 401 已透传，应解释“由应用认证” |
 | BKO-VW-007 | Cookbook 工具缺陷 | 源目录 main 已提交 `b6015c1`（本地，未推送） | 固定错误映射已改；历史验证 154 项通过；不是平台密码算法问题 |
-| BKO-VW-006 | Zone 重建遗留已复现 | 可收敛为后续 Bug 候选，暂未提交 | 停止后自动重建留下 1 个无引用空匿名卷；卸载语义仍待验证 |
+| BKO-VW-006 | 容器重建遗留已复现 | [#978](https://github.com/buckyos/buckyos/issues/978) 已提交 | 停止后自动重建留下 1 个无引用空匿名卷；卸载语义仍待验证 |
 | BKO-VW-005 | 数据合同与验收项 | 聚焦统一备份/恢复与单写迁移能力 | 重建保留与独立内容恢复已通过；未发现数据丢失，升级/迁移未测 |
 
 ## 基线和证据
@@ -200,3 +200,10 @@ Vaultwarden 需要最终 HTTPS `DOMAIN` 和注册开关等实例参数。本次�
 平台议题列表继续保留；BKO-VW-005 已补 0.1.0 → 0.1.1 升级及数据保留证据，回滚、卸载和迁移仍待验收。BKO-VW-010 路径/会话归属及隔离演练建议未新增提单。
 
 上游状态回读更新：维护者已将原 issue #8154 转为 [Discussion #8155](https://github.com/dani-garcia/vaultwarden/discussions/8155)，认为属于客户端而非 Vaultwarden 服务端维护范围；尚未确认采纳补丁。已在[跟进回复](https://github.com/dani-garcia/vaultwarden/discussions/8155#discussioncomment-20772710)补充固定提交的补丁、测试与证据链接。 此次分流不影响已确认的本地修复，也不改变 BuckyOS 平台问题的归属。
+
+
+## 2026-12-27：native 阶段重新分流
+
+后续平台改动先经 issue 讨论和负责人审核，详见 [统一评审](platform-issue-review.md)。已创建 [#975](https://github.com/buckyos/buckyos/issues/975), [#976](https://github.com/buckyos/buckyos/issues/976), [#977](https://github.com/buckyos/buckyos/issues/977), [#978](https://github.com/buckyos/buckyos/issues/978), [WebSDK #30](https://github.com/buckyos/buckyos-websdk/issues/30)，并向 [#769](https://github.com/buckyos/buckyos/issues/769#issuecomment-8118365872)、[#958](https://github.com/buckyos/buckyos/issues/958#issuecomment-8118366207) 补充证据；5 条 issue 与 2 条评论均逐字回读一致。014 不直接泛化为已发布 native 运行方式的漏删，011 不忽略 #858/#919 已明确的配置发布成功语义。既有容器 issue 与历史证据保留。
+
+本轮公开正文与回读摘要保存在 [提交回执](../evidence/20261227-platform-issue-submissions.json)及 `docs/issue-submissions/`。匿名卷是实机确认缺陷；跨部署退避是缺陷候选，进程诊断含共享机制补齐；安装完成语义与 native 接入均等待设计审核。没有为 014、SN 或其他未确认观察重复创建 issue。

@@ -1,0 +1,127 @@
+{
+  "recorded_at_utc": "2026-12-27T10:46:10.812199+00:00",
+  "issues": [
+    {
+      "slug": "activation-contract",
+      "repository_full_name": "buckyos/buckyos",
+      "number": 975,
+      "url": "https://github.com/buckyos/buckyos/issues/975",
+      "body_sha256": "1533f2a3a598a1ed6e7ee4ac02c659144065153112efaf05abd2a380da200006",
+      "public_body_archive": "docs/issue-submissions/activation-contract.md",
+      "created_at": "2026-12-27T10:43:29Z",
+      "title": "[Discussion][Installer / Scheduler] 明确非 RDB App 的部署验收、健康基线与失败恢复",
+      "finding": "BKO-VW-011",
+      "labels": [
+        "suggestion"
+      ],
+      "readback_title_and_body_match": true
+    },
+    {
+      "slug": "native-deployment-backoff",
+      "repository_full_name": "buckyos/buckyos",
+      "number": 976,
+      "url": "https://github.com/buckyos/buckyos/issues/976",
+      "body_sha256": "0a0fb2a514f5c198fb3fe02812ddb507ed2427732a22b20f8c30ea9f210ab52c",
+      "public_body_archive": "docs/issue-submissions/native-deployment-backoff.md",
+      "created_at": "2026-12-27T10:43:44Z",
+      "title": "[node-daemon] native 失败退避按实例保存，版本切换或回滚可能继承旧部署等待",
+      "finding": "BKO-VW-012",
+      "labels": [
+        "question"
+      ],
+      "readback_title_and_body_match": true
+    },
+    {
+      "slug": "native-process-diagnostics",
+      "repository_full_name": "buckyos/buckyos",
+      "number": 977,
+      "url": "https://github.com/buckyos/buckyos/issues/977",
+      "body_sha256": "a0c9c482ef312de012973064782d529c721baf858640144d34c994d8c4b605ce",
+      "public_body_archive": "docs/issue-submissions/native-process-diagnostics.md",
+      "created_at": "2026-12-27T10:43:45Z",
+      "title": "[node-daemon] 完善 native 进程诊断：部署关联、进程身份、退出原因与本次日志",
+      "finding": "BKO-VW-013 / BKO-VW-014 design input",
+      "labels": [
+        "enhancement"
+      ],
+      "readback_title_and_body_match": true
+    },
+    {
+      "slug": "container-anonymous-volumes",
+      "repository_full_name": "buckyos/buckyos",
+      "number": 978,
+      "url": "https://github.com/buckyos/buckyos/issues/978",
+      "body_sha256": "05acca31594616917022d749399e4545bc02ffe06edbc6b6da7f497da434dd2f",
+      "public_body_archive": "docs/issue-submissions/container-anonymous-volumes.md",
+      "created_at": "2026-12-27T10:43:46Z",
+      "title": "[Bug][node-daemon] 镜像声明的匿名卷在应用重建后失去实例归属与回收路径",
+      "finding": "BKO-VW-006",
+      "labels": [
+        "bug"
+      ],
+      "readback_title_and_body_match": true
+    },
+    {
+      "slug": "pikg-capability-metadata",
+      "repository_full_name": "buckyos/buckyos-websdk",
+      "number": 30,
+      "url": "https://github.com/buckyos/buckyos-websdk/issues/30",
+      "body_sha256": "ccb8593d2a0471206ae681c382cce1ffa49b33d949d6460f74e7ee6215e5696c",
+      "public_body_archive": "docs/issue-submissions/pikg-capability-metadata.md",
+      "created_at": "2026-12-27T10:43:48Z",
+      "title": "[PIKG] 明确 app.json 到 AppDoc 的目标能力声明与校验链路",
+      "finding": "PIKG capability metadata",
+      "labels": [
+        "enhancement"
+      ],
+      "readback_title_and_body_match": true
+    }
+  ],
+  "comments": [
+    {
+      "slug": "native-service-scope",
+      "repository_full_name": "buckyos/buckyos",
+      "number": 769,
+      "url": "https://github.com/buckyos/buckyos/issues/769#issuecomment-8118365872",
+      "body_sha256": "4b14bde21f1978c8bc345e5a38ad2c003c2f14ee9bdb7fb505b2d4c55a6131ba",
+      "public_body_archive": "docs/issue-submissions/native-service-scope.md",
+      "created_at": "2026-12-27T10:44:26Z",
+      "comment_id": 8118365872,
+      "readback_body_matches": true
+    },
+    {
+      "slug": "instance-config-followup",
+      "repository_full_name": "buckyos/buckyos",
+      "number": 958,
+      "url": "https://github.com/buckyos/buckyos/issues/958#issuecomment-8118366207",
+      "body_sha256": "291cc3a87cc19b11a759caebec0491b5e69ecca1b3cd69fd133c107568d79f5e",
+      "public_body_archive": "docs/issue-submissions/instance-config-followup.md",
+      "created_at": "2026-12-27T10:44:27Z",
+      "comment_id": 8118366207,
+      "readback_body_matches": true
+    }
+  ],
+  "submission_method": "GitHub CLI after connector permission/authentication failures",
+  "readback_method": "GitHub connector; exact title/body comparisons",
+  "review_status": "awaiting maintainer design review and platform release",
+  "platform_source_before": {
+    "head": "91eab6aafc47bc3d38d311bb2619c3669e14c443",
+    "diff_sha256": "1224b77fa7d7b408f84a3aa9483407b941b9f3b231bfd7fb298a2bd3a57f13cb"
+  },
+  "platform_source_after": {
+    "head": "91eab6aafc47bc3d38d311bb2619c3669e14c443",
+    "diff_sha256": "1224b77fa7d7b408f84a3aa9483407b941b9f3b231bfd7fb298a2bd3a57f13cb"
+  },
+  "platform_code_or_node_runtime_changed": false,
+  "ood_contacted_this_round": false,
+  "committed_or_pushed_this_round": false,
+  "tests_rerun_this_round": false,
+  "documentation_validation": {
+    "git_diff_check_passed": true,
+    "public_body_hashes_checked": 7,
+    "local_markdown_links_checked": 136,
+    "missing_local_links": 0,
+    "public_bodies_private_identifier_check_passed": true,
+    "platform_head_and_diff_unchanged": true
+  }
+}
