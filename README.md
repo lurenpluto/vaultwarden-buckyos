@@ -4,6 +4,14 @@
 
 2026-12-26 先使用容器版，2026-12-27 在保留容器基线的同时推进 Linux x86_64 native PIKG。Vaultwarden 保留自己的认证和 Bitwarden 协议；BuckyOS 管理应用生命周期、数据和外网入口。Windows 暂缓。
 
+## 许可证
+
+Copyright (C) 2026 vaultwarden-buckyos contributors.
+
+本仓库自有代码采用 **GNU Affero General Public License 第 3 版，仅此版本（`AGPL-3.0-only`）**，完整文本见 [LICENSE](LICENSE)。第三方代码、上游补丁及包含上游代码的适配文件按 [第三方许可声明](THIRD_PARTY_NOTICES.md)保留原许可和版权声明；根目录许可证不重新授权这些内容。
+
+Vaultwarden 服务端采用 AGPLv3，Web Vault 及其客户端补丁保留 GPLv3，WebSDK 补丁保留 Apache-2.0。发行镜像或 PIKG 前还须完成 [对应源码与许可材料清单](docs/release-source-checklist.md)。当前只补齐仓库级声明和相关许可文本，尚未完成发行包的依赖审计、完整对应源码交付及包内许可装配；现有实验包不因此达到公开分发条件。
+
 ## 当前状态
 
 > **Desktop 打开体验（2026-12-27）**：Vaultwarden 的现有响应头禁止跨域桌面内嵌，服务本身的只读健康检查正常。电脑端打开方式声明和友好提示已提交 [#980](https://github.com/buckyos/buckyos/issues/980)，关联 #863/#895；等待平台负责人审核，保留上游嵌入策略，当前仍使用独立网页入口。
@@ -36,6 +44,7 @@
 
 | 文件 | 用途 |
 | --- | --- |
+| [第三方许可声明](THIRD_PARTY_NOTICES.md) / [发行源码清单](docs/release-source-checklist.md) | 自有代码与上游许可边界、发行前待补材料和核验要求 |
 | [跨 Zone 试用包分发预检](docs/publication-readiness.md) | 当前包不可直接通用分发的原因、发布条件及 Cookbook 命令 |
 | [iOS 客户端实测](docs/ios-client-validation.md) | 登录、手动同步、自动填充、手机附件及未验证项 |
 | [数据目录与存储适配](docs/storage-integration.md) | 兼容持久目录、容器/native 接入边界和生命周期建议 |

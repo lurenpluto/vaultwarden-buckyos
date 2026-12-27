@@ -341,3 +341,11 @@
 - 创建 buckyos/buckyos#980，关联 #863/#895；GitHub 连接器回读标题、正文、标签完全一致。正式正文与摘要回执保存在 docs/issue-submissions/desktop-embedding-fallback.md 和 evidence/20261227-desktop-embedding-issue-submission.json。平台实现明确等待负责人审核及正式版本验收。
 - 将本轮 iframe 只读证据、议题草稿/提交原文、回执和文档状态单独提交，连同上一批首次初始化提交 4593af7 推送至实验仓库 main。前文“未提交/未推送”保留为当时的操作记录，具体发布结果以本轮 Git 提交及远端回读为准。
 - 本轮只验证文档链接、JSON、diff、公开材料与回读一致性；源码与九项已通过的初始化测试记录摘要一致，未重复运行 Docker/Cargo/DV。保留六个 native 原型文件和 BuckyOS HEAD/diff 指纹；没有连接、部署、重启或修改 204，也没有改平台实现。
+
+## 2026-12-28：明确仓库许可与发行源码材料
+
+- 按用户授权，自有代码采用 AGPL-3.0-only；增加完整 LICENSE、README 许可说明和 THIRD_PARTY_NOTICES.md。包含上游代码的客户端补丁/适配文件保留 GPLv3，WebSDK 补丁保留 Apache-2.0 及历史 MIT 通知，BuckyOS/Cookbook 补丁保留上游 AGPL。
+- 从上游读取并保留 GPL/Apache 文本、Bitwarden 许可/商标说明与 WebSDK NOTICE，记录来源 Git blob；没有引入新的构建依赖，也没有修改各上游许可文本。
+- 新增发行前对应源码清单，并接入分发预检：明确当前未完成容器依赖、Web Vault 完整源码、native 运行库源码/链接材料、包内许可装配和用户源码入口的验收。清单为人工要求，未宣称打包脚本已实现自动门禁。
+- 本轮核对许可原文摘要、文件范围、Markdown 相对链接和差异；仅提交许可证及文档，未运行 Docker、Cargo 或 Zone DV。提交前刷新远端，main 与 origin/main 一致，无需变基；按授权提交并推送后回读远端。
+- 原有六个 native 原型文件、BuckyOS HEAD/diff 保持原样。未重建或修改已交付包，未连接或改动 204，未部署、上架或新增平台 issue。后续先补发行源码材料，平台支持仍等待负责人审核及正式版本。
