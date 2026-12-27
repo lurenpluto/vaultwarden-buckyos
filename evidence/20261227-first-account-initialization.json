@@ -1,0 +1,120 @@
+{
+  "recorded_at_utc": "2026-12-27T14:00:03.913752+00:00",
+  "scope": "standalone Linux amd64 loopback HTTPS account initialization; not a Zone install",
+  "synthetic_data_only": true,
+  "upstream": {
+    "server": "1.38.0",
+    "web_vault": "2026.11.5",
+    "existing_client_patch": "VW-CLIENT-001"
+  },
+  "image": {
+    "tag": "local/buckyos-vaultwarden-bootstrap-test:0.1.1-amd64",
+    "id": "sha256:6c632d4119c8ee0e84eb429f1cbbbca5e29a8389fc7746c250c3607333cbe9d2",
+    "built_from_existing_dockerfile": true,
+    "new_pikg_built": false
+  },
+  "source_sha256": {
+    "scripts/initialize-first-account.py": "736132deea77760f45bb034dfc96d300023d3d3cc26810690d86b72ec75ea01b",
+    "tests/test_first_account.py": "348b71f853ccb7bd336c6a36d2d11be0792c726ef8892aefc8d2d6a0c290cbaf"
+  },
+  "automation": {
+    "command": "VW_BOOTSTRAP_IMAGE=local/buckyos-vaultwarden-bootstrap-test:0.1.1-amd64 python3 -m unittest discover -s tests -p test_first_account.py -v",
+    "passed": 9,
+    "failed": 0,
+    "skipped": 0,
+    "elapsed_seconds": 70.497,
+    "cases": [
+      "foreign_data_refused_unchanged",
+      "symlink_workspace_refused",
+      "group_readable_directory_refused",
+      "concurrent_initializer_refused",
+      "resume_identity_and_image_checked",
+      "unexpected_or_disabled_accounts_refused",
+      "timeout_and_resume_one_invitation",
+      "sigterm_cleanup_data_retained",
+      "sigkill_independent_container_deadline"
+    ]
+  },
+  "browser": {
+    "client": "Google Chrome for Testing 156.0.8078.4 / original Web Vault",
+    "tls": "self-signed loopback certificate; browser trust limited to this certificate SPKI; no system trust change",
+    "secure_context": true,
+    "uninvited_email_rejected": true,
+    "uninvited_message": "Registration not allowed or user already exists",
+    "invited_registration_succeeded": true,
+    "first_login_observed_by_upstream_last_active": true,
+    "ordinary_instance_logout_and_fresh_master_password_login": true,
+    "vault_visible_after_new_login": true,
+    "empty_vault_expected": true
+  },
+  "before_registration": {
+    "users": 1,
+    "invitations": 1,
+    "duplicate_invitation_after_timeout_resume": false,
+    "anonymous_sync_status": 401,
+    "anonymous_admin_users_status": 401
+  },
+  "ordinary_instance": {
+    "admin_token_configured": false,
+    "http_status": {
+      "/admin": 404,
+      "/admin/users": 404,
+      "/api/sync": 401,
+      "/api/config": 200
+    },
+    "same_data_directory": true
+  },
+  "repeat_completed_initialization": {
+    "result": "already_complete",
+    "database_hash_unchanged": true,
+    "admin_reenabled": false
+  },
+  "final_data": {
+    "sqlite_quick_check": "ok",
+    "counts": {
+      "users": 1,
+      "invitations": 0,
+      "devices": 1,
+      "ciphers": 0,
+      "attachments": 0
+    },
+    "temporary_admin_env_absent": true,
+    "persistent_config_json_absent": true
+  },
+  "cleanup": {
+    "all_owned_containers_removed": true,
+    "listener_and_cdp_closed": true,
+    "browser_session_closed": true,
+    "data_retained": true,
+    "initialization_data_mount": "explicit bind at /data; no anonymous data volume"
+  },
+  "preservation": {
+    "native_prototype_files_unchanged": true,
+    "platform_head_unchanged": true,
+    "platform_diff_unchanged": true,
+    "ood_204_accessed": false,
+    "existing_ood_instance_modified": false
+  },
+  "issues": {
+    "958": "https://github.com/buckyos/buckyos/issues/958#issuecomment-8121792826",
+    "955": "https://github.com/buckyos/buckyos/issues/955#issuecomment-8121793669",
+    "readback_matches": true
+  },
+  "resolved_local_iteration": {
+    "symptom": "temporary server exited before readiness",
+    "cause": "empty SMTP_HOST was treated as configured mail support",
+    "fix": "omit optional SMTP_HOST and refuse images with mail configuration; capture startup stderr privately",
+    "platform_defect": false
+  },
+  "not_verified": [
+    "platform owner-gated initialization",
+    "released-platform PIKG cold install without preloaded image",
+    "same package installed in two independent Zones",
+    "portable runtime DOMAIN configuration",
+    "new package publication or sharing",
+    "full fresh-install clients/attachments/upgrade on released platform"
+  ],
+  "publication_performed": false,
+  "deployment_performed": false,
+  "passed": true
+}

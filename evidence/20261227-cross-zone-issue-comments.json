@@ -1,0 +1,33 @@
+{
+  "recorded_at_utc": "2026-12-27T13:57:57.231859+00:00",
+  "repository": "buckyos/buckyos",
+  "scope": "cross-zone distribution blockers and acceptance",
+  "issues_were_open_before_submission": true,
+  "comments": [
+    {
+      "issue": 958,
+      "comment_id": 8121792826,
+      "url": "https://github.com/buckyos/buckyos/issues/958#issuecomment-8121792826",
+      "body_file": "docs/issue-submissions/cross-zone-instance-config.md",
+      "body_sha256": "69f69c60aaafa15c815070c7e6c17f8101d3f7591ca3fb389ed952916744959d",
+      "readback_matches_trimmed_body": true,
+      "readback_matches_exact_file_bytes": true
+    },
+    {
+      "issue": 955,
+      "comment_id": 8121793669,
+      "url": "https://github.com/buckyos/buckyos/issues/955#issuecomment-8121793669",
+      "body_file": "docs/issue-submissions/cross-zone-cold-install.md",
+      "body_sha256": "e469471bf342443b90c11444f81fc3feb924437a29f000bda083509fe1350e15",
+      "readback_matches_trimmed_body": true,
+      "readback_matches_exact_file_bytes": true
+    }
+  ],
+  "connector_write": "403 Resource not accessible by integration",
+  "submission_method": "authorized gh issue comment --body-file",
+  "readback_method": "GitHub connector fetch_issue_comments",
+  "new_issues_created": 0,
+  "platform_changes": false,
+  "ood_204_accessed": false,
+  "publication_performed": false
+}

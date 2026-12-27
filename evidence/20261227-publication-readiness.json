@@ -1,0 +1,70 @@
+{
+  "checked_at_utc": "2026-12-27T13:32:06.979900+00:00",
+  "goal": "share an installable package for independent Linux OOD deployments and independent data",
+  "scope": "source and Cookbook inspection, public issue readback, existing OOD offline package validation",
+  "package": {
+    "version": "0.1.1",
+    "type": "dapp",
+    "subpackages": [
+      "amd64_docker_image"
+    ],
+    "bytes": 103988667,
+    "digest": "sha256:ba47b5f9f5b0c4fbdb1be4bbcd9e7c4f17b1d4575d943a3be0d4e902d3e9b520",
+    "author_signature": "not-present",
+    "permissions": [],
+    "offline_check_exit_code": 0,
+    "embedded_appdoc_found": true,
+    "fixed_domain_in_package": true,
+    "portable_trial_ready": false
+  },
+  "source_checks": {
+    "entrypoint_requires_DOMAIN": true,
+    "packager_sets_DOMAIN_in_container_param": true,
+    "image_default_signups_allowed": false,
+    "documented_container_bash_envs_support": "planned; not injected by inspected loader",
+    "cookbook_serviceConfig_sets_instance_values": false,
+    "cookbook_publish_share_verify_commands_available": true,
+    "existing_upgrade_wrapper_supports_publication": false
+  },
+  "issues_read_back": [
+    {
+      "repository": "buckyos/buckyos",
+      "number": 958,
+      "state": "open",
+      "comments_read": 1,
+      "related_to": "instance configuration and public URL"
+    },
+    {
+      "repository": "buckyos/buckyos",
+      "number": 955,
+      "state": "open",
+      "related_to": "cold image import"
+    }
+  ],
+  "gates": [
+    "same package uses each receiving instance's public origin",
+    "cold install without a preloaded image or explicitly tested developer-only procedure",
+    "empty-database account bootstrap without bundled credentials or open first-user claiming",
+    "independent receiving Zone client and data acceptance"
+  ],
+  "candidate": {
+    "runtime": "container",
+    "platform": "linux/x86_64",
+    "suggested_version": "0.1.2",
+    "built": false
+  },
+  "native_publication": "deferred pending reviewed platform support and release",
+  "online_publication_query_performed": false,
+  "share_created": false,
+  "authentication_session_requested": false,
+  "runtime_or_platform_changed": false,
+  "private_values_omitted": [
+    "owner and App DID",
+    "SSH target",
+    "deployment domain",
+    "credentials",
+    "share URL"
+  ],
+  "publication_performed": false,
+  "actual_shelf_state": null
+}

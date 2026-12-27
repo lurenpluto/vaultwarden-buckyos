@@ -1,5 +1,11 @@
 # BuckyOS 平台问题与改进建议
 
+## 2026-12-27 跨 Zone 自由安装补充
+
+本轮分别给 [#958 实例配置](https://github.com/buckyos/buckyos/issues/958#issuecomment-8121792826)、[#955 镜像冷装](https://github.com/buckyos/buckyos/issues/955#issuecomment-8121793669)补充具体分发目标、阻塞与验收要求，逐字回读一致。平台须经过设计审核和正式版本交付；两个 Zone 同包冷装、独立数据和 owner 受控初始化仍待实测。
+
+[本地首次账号初始化](first-account-initialization.md)复用上游邀请、注册与登录，补充超时、恢复与管理入口收尾。该工具不等于平台 owner 鉴权、实例配置、PIKG 冷装已支持；不能直接挂到公网作为匿名初始化入口。本轮没有新平台缺陷、没有扩大平台原型、没有操作 204。
+
 > **评审状态更新（2026-12-27）**：[统一评审与提交](platform-issue-review.md)以线上 #769/#858/#919 的既有决定重新划分问题。历史“已修复”仅指本地候选验证；011 是完成语义/恢复机制提案，014 的已证漏删属于新增 Binary 原型。平台是否采纳、如何实现和何时发布由负责人审核。已创建 [#975](https://github.com/buckyos/buckyos/issues/975), [#976](https://github.com/buckyos/buckyos/issues/976), [#977](https://github.com/buckyos/buckyos/issues/977), [#978](https://github.com/buckyos/buckyos/issues/978), [WebSDK #30](https://github.com/buckyos/buckyos-websdk/issues/30)，并向 [#769](https://github.com/buckyos/buckyos/issues/769#issuecomment-8118365872)、[#958](https://github.com/buckyos/buckyos/issues/958#issuecomment-8118366207) 补充证据；5 条 issue 与 2 条评论均逐字回读一致。未发布平台补丁。
 证据等级：源码确认、容器实测、Zone 实测、公网/SN 实测。未验证的猜测不写成缺陷。每条记录必须保存复现入口、基线、实际/期望、临时处理及平台建议；修复后追加回归结果，不删除原始现象。
 

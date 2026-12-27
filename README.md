@@ -6,6 +6,8 @@
 
 ## 当前状态
 
+> **首次初始化与分发门槛（2026-12-27）**：已向 #958/#955 补充同包跨 Zone 冷安装的阻塞与验收要求；[首次账号初始化](docs/first-account-initialization.md)仅在本地隔离验证，未接入平台安装流程。暂不上架，204 保持不动，等待平台正式版本后再做完整首装验收。
+
 > **iOS 实测进展（2026-12-27）**：现有容器上的 iPhone 登录、手机新条目到网页、网页备注经手机手动同步，以及启用系统设置后的 Safari 自动填充已通过。网页文本附件到手机、手机图片附件到网页的双向操作已通过；手机自动更新仍待验收，详见 [iOS 记录](docs/ios-client-validation.md)。native 平台原型继续等待审核与发布。
 
 > **平台审核优先（2026-12-27）**：本地 native 改动仅作为实验原型和候选补丁。后续先按 [平台议题统一评审](docs/platform-issue-review.md)讨论并由负责人确认设计、分派与版本计划，再安装平台发布版本到 204 验收。当前不推进本地平台补丁直接部署。已创建 [#975](https://github.com/buckyos/buckyos/issues/975), [#976](https://github.com/buckyos/buckyos/issues/976), [#977](https://github.com/buckyos/buckyos/issues/977), [#978](https://github.com/buckyos/buckyos/issues/978), [WebSDK #30](https://github.com/buckyos/buckyos-websdk/issues/30)，并向 [#769](https://github.com/buckyos/buckyos/issues/769#issuecomment-8118365872)、[#958](https://github.com/buckyos/buckyos/issues/958#issuecomment-8118366207) 补充证据；5 条 issue 与 2 条评论均逐字回读一致。
@@ -32,6 +34,7 @@
 
 | 文件 | 用途 |
 | --- | --- |
+| [跨 Zone 试用包分发预检](docs/publication-readiness.md) | 当前包不可直接通用分发的原因、发布条件及 Cookbook 命令 |
 | [iOS 客户端实测](docs/ios-client-validation.md) | 登录、手动同步、自动填充、手机附件及未验证项 |
 | [数据目录与存储适配](docs/storage-integration.md) | 兼容持久目录、容器/native 接入边界和生命周期建议 |
 | [Native 日志、客户端与恢复](docs/linux-native-client-recovery-validation.md) | 014 修复、真实双浏览器同步、附件和空实例恢复 |
