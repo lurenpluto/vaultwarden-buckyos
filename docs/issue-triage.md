@@ -207,3 +207,7 @@ Vaultwarden 需要最终 HTTPS `DOMAIN` 和注册开关等实例参数。本次�
 后续平台改动先经 issue 讨论和负责人审核，详见 [统一评审](platform-issue-review.md)。已创建 [#975](https://github.com/buckyos/buckyos/issues/975), [#976](https://github.com/buckyos/buckyos/issues/976), [#977](https://github.com/buckyos/buckyos/issues/977), [#978](https://github.com/buckyos/buckyos/issues/978), [WebSDK #30](https://github.com/buckyos/buckyos-websdk/issues/30)，并向 [#769](https://github.com/buckyos/buckyos/issues/769#issuecomment-8118365872)、[#958](https://github.com/buckyos/buckyos/issues/958#issuecomment-8118366207) 补充证据；5 条 issue 与 2 条评论均逐字回读一致。014 不直接泛化为已发布 native 运行方式的漏删，011 不忽略 #858/#919 已明确的配置发布成功语义。既有容器 issue 与历史证据保留。
 
 本轮公开正文与回读摘要保存在 [提交回执](../evidence/20261227-platform-issue-submissions.json)及 `docs/issue-submissions/`。匿名卷是实机确认缺陷；跨部署退避是缺陷候选，进程诊断含共享机制补齐；安装完成语义与 native 接入均等待设计审核。没有为 014、SN 或其他未确认观察重复创建 issue。
+
+## 2026-12-27 补充：桌面内嵌策略与平台反馈分开跟踪
+
+前文把 iframe 限制列为应用集成条件仍成立。用户此次实际报告暴露了另一层需求：电脑 Desktop 需要识别应用声明的打开方式，并在无法内嵌或原因不明时提供清晰的新标签页/重试入口。当前只读响应头与源码核对见 [BKO-VW-015 草稿](issue-drafts/desktop-embedding-fallback.md)。已按用户授权提交独立平台增强议题 [#980](https://github.com/buckyos/buckyos/issues/980)，关联已实现手机入口的 #863 和仍待处理的 #895；标题、正文、标签回读一致。平台原型继续保留，等待负责人审核，不推进平台实现。

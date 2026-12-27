@@ -1,5 +1,11 @@
 # BuckyOS 平台问题与改进建议
 
+## BKO-VW-015：Desktop 打开不允许内嵌的第三方页面
+
+2026-12-27 用户报告浏览器桌面打开 Vaultwarden 后出现“拒绝连接”。本轮公网首页/健康/配置均 200，匿名同步 401；SAMEORIGIN 与 CSP frame-ancestors 仍排除跨域 Desktop。未修改或重启 OOD，未做 Desktop 登录回放。见 [只读证据](../evidence/20261227-desktop-embedding-readonly.json)。
+
+应用的嵌入策略保持有效；新增平台需求聚焦电脑端打开方式声明、友好提示和新标签页入口。现有 mobile_browser_open 与手机菜单可以复用，#863 已关闭；#895 的 ready 后超时与此相关但不同。已提交 [#980](https://github.com/buckyos/buckyos/issues/980)，关联 #863/#895；[提交正文](issue-submissions/desktop-embedding-fallback.md)与[回执](../evidence/20261227-desktop-embedding-issue-submission.json)已保存并逐字回读。未改平台源码，等待负责人设计审核和版本交付，不直接删除应用响应头来适配。
+
 ## 2026-12-27 跨 Zone 自由安装补充
 
 本轮分别给 [#958 实例配置](https://github.com/buckyos/buckyos/issues/958#issuecomment-8121792826)、[#955 镜像冷装](https://github.com/buckyos/buckyos/issues/955#issuecomment-8121793669)补充具体分发目标、阻塞与验收要求，逐字回读一致。平台须经过设计审核和正式版本交付；两个 Zone 同包冷装、独立数据和 owner 受控初始化仍待实测。

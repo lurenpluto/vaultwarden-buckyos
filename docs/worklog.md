@@ -327,3 +327,17 @@
 ## 2026-12-27：提交首次初始化与跨 Zone 验收材料
 
 - 用户批准提交上一轮改动；仅纳入初始化工具、九项测试、分发预检、issue 评论回执和对应文档。源码摘要与已通过测试的记录一致，远端刷新后 HEAD 与 origin/main 相同，无需变基。native 打包、运行库检查脚本及平台补丁继续保留工作区。此项只做本地 commit，未推送、上架或部署。
+
+## 2026-12-27：Desktop 拒绝内嵌的只读核对
+
+- 上一批首次初始化与跨 Zone 材料已按用户授权提交为 4593af7，14 个文件；未推送。该提交不包含原有 native 打包与平台原型。
+- 用户报告浏览器桌面应用窗口显示拒绝连接。只读 GET 现有应用公网首页/健康/配置返回 200、匿名同步 401；X-Frame-Options=SAMEORIGIN，CSP frame-ancestors 不含跨域 Desktop。未 SSH、登录密码库、改配置或重启，未取得用户浏览器现场轨迹，也未确认线上 Desktop 构建。
+- 本地源码确认手机 mobile_browser_open/openSiteTab 与手动新标签页已有能力，电脑版普通 iframe 路径缺少相应声明和替代提示。回读 #863 已关闭及实现说明，#895 仍 open；按相关关键词查重后形成 BKO-VW-015 本地议题草稿。
+- 建议平台先评审声明和提示契约，复用现有标准启动/认证路由；不依赖 iframe onError/load 自动准确归因，不删除应用 CSP。仅更新实验记录与草稿，未对外提单、未改平台实现。此诊断记录产生在 4593af7 之后，尚未提交。
+
+## 2026-12-27：提交 BKO-VW-015 并发布实验记录
+
+- 用户明确批准提交 issue、commit 并推送记录。提交前重新按“禁止 iframe”与 frame-ancestors 查重，未发现完全重复议题；回读 #863 为 closed、#895 为 open，使用仓库已有 enhancement/suggestion 标签。
+- 创建 buckyos/buckyos#980，关联 #863/#895；GitHub 连接器回读标题、正文、标签完全一致。正式正文与摘要回执保存在 docs/issue-submissions/desktop-embedding-fallback.md 和 evidence/20261227-desktop-embedding-issue-submission.json。平台实现明确等待负责人审核及正式版本验收。
+- 将本轮 iframe 只读证据、议题草稿/提交原文、回执和文档状态单独提交，连同上一批首次初始化提交 4593af7 推送至实验仓库 main。前文“未提交/未推送”保留为当时的操作记录，具体发布结果以本轮 Git 提交及远端回读为准。
+- 本轮只验证文档链接、JSON、diff、公开材料与回读一致性；源码与九项已通过的初始化测试记录摘要一致，未重复运行 Docker/Cargo/DV。保留六个 native 原型文件和 BuckyOS HEAD/diff 指纹；没有连接、部署、重启或修改 204，也没有改平台实现。

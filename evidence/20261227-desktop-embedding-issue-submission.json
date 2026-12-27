@@ -1,0 +1,35 @@
+{
+  "tracking_id": "BKO-VW-015",
+  "repository": "buckyos/buckyos",
+  "number": 980,
+  "url": "https://github.com/buckyos/buckyos/issues/980",
+  "title": "[Feature / Desktop] 为禁止 iframe 嵌入的 Web 应用提供打开方式声明和可操作提示",
+  "state": "open",
+  "created_at": "2026-12-27T14:24:59Z",
+  "labels": [
+    "enhancement",
+    "suggestion"
+  ],
+  "body_file": "docs/issue-submissions/desktop-embedding-fallback.md",
+  "readback": {
+    "method": "GitHub connector fetch_issue",
+    "title_exact": true,
+    "body_exact": true,
+    "labels_exact": true
+  },
+  "submission_method": "authorized gh issue create --body-file",
+  "related_issues": [
+    {
+      "number": 863,
+      "state_at_submission": "closed"
+    },
+    {
+      "number": 895,
+      "state_at_submission": "open"
+    }
+  ],
+  "platform_implementation": "deferred pending maintainer design review and release",
+  "platform_modified": false,
+  "ood_204_accessed": false,
+  "body_sha256": "7bf1183df60879ed0f020f3ce3fc69721c02a35a5988db1c16d6fd1f294aa9ec"
+}

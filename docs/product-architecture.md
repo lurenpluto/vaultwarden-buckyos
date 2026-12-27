@@ -86,3 +86,7 @@ OOD 不在线时，已有加密缓存且可解锁的客户端通常仍能离线�
 - 本地 BuckyOS a99e27235：sdk/zh_CN/app-types.md、doc/zh_CN/reuse-for-apps.md、src/frame/desktop/src/app/web-frame/WebAppFramePanel.tsx。
 
 本设计最初只核对源码、官方资料和响应头；后续 Web Vault、单应用自动重建与隔离恢复的结果见 [产品验收记录](product-validation.md)。两台真实电脑的跨网络 Web Vault 同步现已通过。Desktop 内嵌与扩展自动填充按用户选择延后；iPhone 登录、双向手动同步、同域自动填充与双向附件已通过，见 [iOS 实测](ios-client-validation.md)。手机自动更新及多 OOD 恢复仍未验收。
+
+## 2026-12-27 桌面打开方式反馈
+
+用户实际遇到 iframe 的“拒绝连接”提示，本轮公网响应仍为 SAMEORIGIN/CSP 限制且服务可达。保留上游安全策略，先补齐电脑端独立网页声明与友好入口；不把“支持在 Desktop 找到并打开应用”强制等同于“必须嵌入 iframe”。移动端已有 mobile_browser_open 与新标签页菜单，电脑端方案尚需平台审核。需求已提交为 [#980](https://github.com/buckyos/buckyos/issues/980)，详见 [正式正文](issue-submissions/desktop-embedding-fallback.md)。没有修改包、网关或线上 Desktop，平台实现等待负责人审核。

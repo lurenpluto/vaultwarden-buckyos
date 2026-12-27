@@ -1,0 +1,70 @@
+{
+  "checked_at_utc": "2026-12-27T14:16:15.683365+00:00",
+  "scope": "read-only public HTTP and current local source inspection",
+  "user_report": "Desktop app window shows a browser refused-to-connect message",
+  "responses": {
+    "/": {
+      "status": 200,
+      "content_type": "text/html; charset=utf-8"
+    },
+    "/alive": {
+      "status": 200,
+      "content_type": "application/json"
+    },
+    "/api/config": {
+      "status": 200,
+      "content_type": "application/json"
+    },
+    "/api/sync": {
+      "status": 401,
+      "content_type": "text/html; charset=utf-8"
+    }
+  },
+  "homepage_policy": {
+    "x_frame_options": "SAMEORIGIN",
+    "frame_ancestors": "frame-ancestors 'self' chrome-extension://nngceckbapebfimnlniiiahkandclblb chrome-extension://jbkfoedolllekgbhcbcoahefnbanhhlh moz-extension://*"
+  },
+  "conclusion": "The current response policy excludes a cross-origin Desktop parent; the service endpoints were reachable during this check.",
+  "source": {
+    "root": "buckyos",
+    "head": "91eab6aafc47bc3d38d311bb2619c3669e14c443",
+    "desktop_frame_last_commit": "f11d619d38a373f09d40a868591ef7fb053c8570",
+    "mobile_browser_open_supported": true,
+    "mobile_manual_new_tab_supported": true,
+    "desktop_equivalent_declaration_found": false,
+    "normal_iframe_error_has_user_fallback": false
+  },
+  "related_issues": [
+    {
+      "number": 863,
+      "state": "closed",
+      "scope": "mobile browser opening choice"
+    },
+    {
+      "number": 895,
+      "state": "open",
+      "scope": "ready followed by callback or first-page timeout"
+    }
+  ],
+  "duplicate_searches": [
+    "repo:buckyos/buckyos iframe",
+    "repo:buckyos/buckyos \"新标签\"",
+    "repo:buckyos/buckyos \"frame-ancestors\"",
+    "repo:buckyos/buckyos \"禁止内嵌\""
+  ],
+  "not_verified": [
+    "user browser console/network trace",
+    "deployed Desktop bundle build",
+    "actual Desktop click replay",
+    "new platform behavior or browser compatibility"
+  ],
+  "remote_access": {
+    "ssh": false,
+    "authenticated_app_api": false,
+    "public_get_only": true,
+    "configuration_changes": false,
+    "restarts": false
+  },
+  "issue_draft": "docs/issue-drafts/desktop-embedding-fallback.md",
+  "external_issue_created": false
+}

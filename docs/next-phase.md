@@ -4,6 +4,8 @@
 
 ## 当前推进顺序：先平台议题评审与版本发布
 
+Desktop 电脑端对禁止内嵌应用的打开声明/提示已提交 [BKO-VW-015 / #980](https://github.com/buckyos/buckyos/issues/980)，复用 #863 的已有能力并关联 #895。此项同样先等负责人审核与平台版本，应用保持独立网页入口，不改 204 或上游 CSP。
+
 跨 Zone 自由安装的门槛已补充到 [#958](https://github.com/buckyos/buckyos/issues/958#issuecomment-8121792826) 和 [#955](https://github.com/buckyos/buckyos/issues/955#issuecomment-8121793669)，逐字回读一致。[首次账号初始化](first-account-initialization.md)完成本地隔离工具与验证，尚无正式 owner 初始化入口。等待平台支持版本后，先适配实例参数/初始化时序，再用同一包在两个干净 Zone 验证空库安装、账号、客户端、升级与数据独立；通过后再讨论上架。204 现有实例及平台原型不动。
 
 按用户最新要求，暂停“直接更新本地平台组件到 204”的安排。已完成 [平台 issue 提交与回读](platform-issue-review.md)（#975–#978、WebSDK #30，补充 #769/#958），等待负责人确认受信任服务/native App 的接入方向、部署完成语义、共享 node-daemon 策略与发布计划。现有代码只作验证材料，待官方平台版本更新后再安排独立 native 实例验收。保留当前容器版，不撤销实验代码，不继续扩大平台实现。
