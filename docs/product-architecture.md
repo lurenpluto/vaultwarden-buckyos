@@ -62,7 +62,7 @@ BuckyOS Desktop 当前 WebAppFramePanel 使用 iframe，并提供 AppFrameHost�
 3. 单写实例的迁移或主备切换：明确数据版本、唯一写入者、恢复检查、切换及回滚；处理旧节点恢复后的双写风险。
 4. 只有确有需求时才评估后端多活；不能因为平台是分布式，就复制活动中的 SQLite/WAL 目录让多个 Vaultwarden 同时写。
 
-现阶段 BUCKYOS_DATA_DIR 是节点上的持久 bind mount。放入该目录并不自动等于跨 OOD 复制、备份或故障转移。
+现阶段 BUCKYOS_DATA_DIR 是节点上的持久 bind mount。放入该目录并不自动等于跨 OOD 复制、备份或故障转移。2026-12-27 已对照实际挂载、进程环境与源码核实；兼容目录与 RDB/对象桶接入的区别见 [存储核对](storage-integration.md)。
 
 OOD 不在线时，已有加密缓存且可解锁的客户端通常仍能离线只读；新增、修改和同步需要服务器连接。浏览器初次加载和 Web Vault 的离线能力要单独测试，不能将原生客户端离线行为直接套到所有前端。
 
@@ -85,4 +85,4 @@ OOD 不在线时，已有加密缓存且可解锁的客户端通常仍能离线�
 - [Bitwarden 数据存储说明](https://bitwarden.com/help/data-storage/)、[离线行为](https://bitwarden.com/help/using-bitwarden-offline/)
 - 本地 BuckyOS a99e27235：sdk/zh_CN/app-types.md、doc/zh_CN/reuse-for-apps.md、src/frame/desktop/src/app/web-frame/WebAppFramePanel.tsx。
 
-本设计最初只核对源码、官方资料和响应头；后续 Web Vault、单应用自动重建与隔离恢复的结果见 [产品验收记录](product-validation.md)。两台真实电脑的跨网络 Web Vault 同步现已通过。Desktop 内嵌与扩展自动填充按用户选择延后，手机和多 OOD 恢复仍未验收。
+本设计最初只核对源码、官方资料和响应头；后续 Web Vault、单应用自动重建与隔离恢复的结果见 [产品验收记录](product-validation.md)。两台真实电脑的跨网络 Web Vault 同步现已通过。Desktop 内嵌与扩展自动填充按用户选择延后；iPhone 登录、双向手动同步、同域自动填充与双向附件已通过，见 [iOS 实测](ios-client-validation.md)。手机自动更新及多 OOD 恢复仍未验收。

@@ -1,0 +1,261 @@
+{
+  "recorded_at_utc": "2026-12-27T12:53:40.735727+00:00",
+  "status": "iOS login, bidirectional manual sync, Safari autofill and bidirectional attachment operations passed; automatic update and latest snapshot restore pending",
+  "scope": "existing Linux OOD container, synthetic lab account, real iPhone and independent Web Vault browser",
+  "baseline": {
+    "checked_at_utc": "2026-12-27T12:42:12.708827+00:00",
+    "container_running": true,
+    "health": "healthy",
+    "started_at_utc": "2026-12-26T15:04:22.44902688Z",
+    "counts": {
+      "users": 1,
+      "ciphers": 2,
+      "attachments": 1,
+      "sends": 0,
+      "devices": 7
+    },
+    "device_types": [
+      [
+        1,
+        1
+      ],
+      [
+        9,
+        1
+      ],
+      [
+        14,
+        5
+      ]
+    ],
+    "only_synthetic_user": true,
+    "config_exists": false
+  },
+  "fixture": {
+    "fixture_restored": true,
+    "bytes": 1225,
+    "sha256": "ea24e75725dc8915a3bf00327712d0696b38250b54c609ed614a74c3730f0909",
+    "container_started_at_unchanged": true,
+    "path": "/vw-lab-autofill.html",
+    "public_https_status": 200,
+    "public_content_matches": true,
+    "tls_verified": true,
+    "temporary": true,
+    "retained_for_user_testing": true
+  },
+  "phone_environment": {
+    "ios_version": null,
+    "bitwarden_app_version": null,
+    "network_type": null,
+    "source": "not yet supplied by user"
+  },
+  "ios_login": {
+    "passed": true,
+    "source": "user report",
+    "existing_synthetic_item_readable": true
+  },
+  "ios_to_web_sync": {
+    "passed": true,
+    "source": "user created an item; fresh Web Vault login read it",
+    "observed_item_name": "test1",
+    "automatic_live_delivery_claimed": false
+  },
+  "web_to_ios_sync": {
+    "passed_after_manual_sync": true,
+    "marker": "WEB-TO-IOS-20261227-A",
+    "existing_item": "VW Lab Login 20261226",
+    "prior_notes_preserved": true,
+    "source": "web save/readback plus user iPhone confirmation",
+    "automatic_update_observed": false,
+    "manual_sync_path": "Settings > Other > Sync now"
+  },
+  "ios_autofill": {
+    "passed": true,
+    "source": "user confirmation",
+    "initial_symptom": "no provider entry or no matching item reported",
+    "resolved_by": "manually enabling Bitwarden in iOS AutoFill settings",
+    "scope": "same-origin synthetic username/password form in Safari",
+    "all_sites_or_apps_tested": false,
+    "classification": "client setup prerequisite; no platform bug confirmed"
+  },
+  "attachment": {
+    "filename": "vw-ios-attachment-20261227.txt",
+    "return_filename": null,
+    "plaintext_bytes": 99,
+    "plaintext_sha256": "f5bed8e6b030363143808005c19ada20b97d8934b025975f4859d4b6101ea1b7",
+    "web_upload_download_matches": true,
+    "iphone_download": "passed; user confirmed text content normal",
+    "iphone_upload": "passed; user uploaded a test JPEG, fresh Web Vault downloaded and decrypted it",
+    "original_attachment_preserved": true,
+    "original_planned_return_filename": "vw-ios-return-20261227.txt",
+    "same_file_roundtrip_performed": false,
+    "bidirectional_operations_passed": true,
+    "iphone_text_hash_computed": false,
+    "iphone_image": {
+      "checked_at_utc": "2026-12-27T13:06:34.155383+00:00",
+      "filename": "IMG_1380.jpg",
+      "plaintext_bytes": 5268001,
+      "plaintext_sha256": "14552d6353199c2f86b5fffb73bc7b0d416d7de80a33644db90eca657a198e9d",
+      "format": "JPEG",
+      "width": 4032,
+      "height": 3024,
+      "mode": "RGB",
+      "image_verify_and_full_decode": true,
+      "downloaded_via": "authenticated Web Vault UI",
+      "phone_original_hash_available": false,
+      "download_location": "browser-use temporary download directory; copied to ignored private evidence",
+      "visual_open_verified": true,
+      "image_content_published": false
+    }
+  },
+  "snapshots": {
+    "pre": {
+      "complete": true,
+      "integrity_check": "ok",
+      "counts": {
+        "users": 1,
+        "ciphers": 2,
+        "attachments": 1,
+        "sends": 0
+      },
+      "content_unchanged_during_capture": true,
+      "started_at_utc": "2026-12-27T12:43:29.194782+00:00",
+      "completed_at_utc": "2026-12-27T12:43:29.234570+00:00"
+    },
+    "post": {
+      "complete": true,
+      "integrity_check": "ok",
+      "counts": {
+        "users": 1,
+        "ciphers": 2,
+        "attachments": 2,
+        "sends": 0
+      },
+      "content_unchanged_during_capture": true,
+      "started_at_utc": "2026-12-27T12:49:34.100204+00:00",
+      "completed_at_utc": "2026-12-27T12:49:34.117584+00:00"
+    },
+    "new_snapshots_restore_tested": false,
+    "location_scope": "private experiment directory on OOD; previous snapshots retained",
+    "harness_note": "Existing backup logic used with private fixture guards adjusted from one item/attachment to observed two items and one or two attachments. Repository backup script unchanged. The later iPhone-image snapshot used exactly two items and three attachments after inspecting the live state.",
+    "after_iphone_image": {
+      "started_at_utc": "2026-12-27T13:07:24.390727+00:00",
+      "completed_at_utc": "2026-12-27T13:07:24.440828+00:00",
+      "complete": true,
+      "integrity_check": "ok",
+      "counts": {
+        "users": 1,
+        "ciphers": 2,
+        "attachments": 3,
+        "sends": 0
+      },
+      "content_unchanged_during_capture": true
+    }
+  },
+  "after_web_write": {
+    "checked_at_utc": "2026-12-27T12:49:01.370755+00:00",
+    "counts": {
+      "users": 1,
+      "ciphers": 2,
+      "attachments": 2,
+      "sends": 0,
+      "devices": 8
+    },
+    "original_attachment_and_signing_files_unchanged": true,
+    "unchanged_cipher_rows_from_baseline": 1,
+    "expected_changed_cipher_rows": 1,
+    "all_original_containers_same_start": true,
+    "target_health": "healthy",
+    "sqlite_quick_check": "ok"
+  },
+  "checkpoint": {
+    "checked_at_utc": "2026-12-27T12:52:02.857489+00:00",
+    "counts": {
+      "users": 1,
+      "ciphers": 2,
+      "attachments": 2,
+      "sends": 0
+    },
+    "sqlite_quick_check": "ok",
+    "containers_same_identity_and_start": true,
+    "target_health": "healthy",
+    "push_enabled_environment": "not-set",
+    "push_installation_id_present": false,
+    "push_installation_key_present": false,
+    "private_config_exists": false
+  },
+  "observations": [
+    {
+      "id": "VW-IOS-001",
+      "status": "resolved setup step",
+      "summary": "iOS AutoFill provider must be enabled explicitly"
+    },
+    {
+      "id": "VW-IOS-002",
+      "status": "pending push/automatic-update acceptance",
+      "summary": "New web note was not initially visible on iPhone; manual sync succeeded. No push configuration found; this does not establish a gateway or SN defect."
+    }
+  ],
+  "known_gateway_issue": {
+    "issue": 956,
+    "iphone_login_or_current_autofill_blocked": false,
+    "fix_claimed": false
+  },
+  "platform_source_unchanged": true,
+  "platform_source_snapshot": {
+    "head": "91eab6aafc47bc3d38d311bb2619c3669e14c443",
+    "diff_sha256": "1224b77fa7d7b408f84a3aa9483407b941b9f3b231bfd7fb298a2bd3a57f13cb"
+  },
+  "node_restarted_or_platform_deployed": false,
+  "new_github_issue_or_comment": false,
+  "experiment_browser_closed": true,
+  "committed_or_pushed": false,
+  "last_updated_at_utc": "2026-12-27T13:10:44.248645+00:00",
+  "iphone_image_checkpoint": {
+    "checked_at_utc": "2026-12-27T13:07:28.609860+00:00",
+    "counts": {
+      "users": 1,
+      "ciphers": 2,
+      "attachments": 3,
+      "sends": 0
+    },
+    "only_synthetic_user": true,
+    "sqlite_quick_check": "ok",
+    "previous_two_attachments_and_signing_files_unchanged": true,
+    "previous_cipher_rows_unchanged": 1,
+    "containers_same_identity_and_start": true,
+    "target_health": "healthy",
+    "target_started_at": "2026-12-26T15:04:22.44902688Z",
+    "ciphertext_attachment_bytes": [
+      161,
+      225,
+      5268065
+    ],
+    "actual_process_data_folder_matches_bind": true,
+    "anonymous_data_volume_empty": true,
+    "snapshot_restore_tested": false
+  },
+  "storage": {
+    "host_path_template": "$BUCKYOS_ROOT/data/home/<owner>/.local/share/<appid>",
+    "container_path_template": "/opt/buckyos/data/home/<owner>/.local/share/<appid>",
+    "mount_type": "bind",
+    "read_write": true,
+    "actual_process_DATA_FOLDER_equals_BUCKYOS_DATA_DIR": true,
+    "anonymous_data_volume_empty": true,
+    "managed_rdb_or_bucket_integration": false,
+    "cross_node_replication_verified": false,
+    "mount_configuration_changed": false,
+    "notes": "docs/storage-integration.md"
+  },
+  "record_checks": {
+    "json_valid": true,
+    "local_links_checked": 125,
+    "all_local_links_exist": true,
+    "private_image_ignored": true,
+    "findings": [],
+    "git_diff_check_passed": true,
+    "platform_head_and_diff_unchanged": true,
+    "cargo_build_or_dv_run": false,
+    "reason": "experiment documentation and evidence only; no platform or runtime source changes"
+  }
+}

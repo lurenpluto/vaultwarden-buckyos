@@ -6,7 +6,7 @@
 
 ## 当前状态
 
-> **容器客户端验收可继续**：现有 0.1.1 容器经本轮只读检查仍健康，HTTPS/API 可达，可开始 [iOS 接入测试](docs/ios-client-validation.md)。native 平台原型等待审核与发布；iOS 实测、自动填充和推送尚未通过验收。
+> **iOS 实测进展（2026-12-27）**：现有容器上的 iPhone 登录、手机新条目到网页、网页备注经手机手动同步，以及启用系统设置后的 Safari 自动填充已通过。网页文本附件到手机、手机图片附件到网页的双向操作已通过；手机自动更新仍待验收，详见 [iOS 记录](docs/ios-client-validation.md)。native 平台原型继续等待审核与发布。
 
 > **平台审核优先（2026-12-27）**：本地 native 改动仅作为实验原型和候选补丁。后续先按 [平台议题统一评审](docs/platform-issue-review.md)讨论并由负责人确认设计、分派与版本计划，再安装平台发布版本到 204 验收。当前不推进本地平台补丁直接部署。已创建 [#975](https://github.com/buckyos/buckyos/issues/975), [#976](https://github.com/buckyos/buckyos/issues/976), [#977](https://github.com/buckyos/buckyos/issues/977), [#978](https://github.com/buckyos/buckyos/issues/978), [WebSDK #30](https://github.com/buckyos/buckyos-websdk/issues/30)，并向 [#769](https://github.com/buckyos/buckyos/issues/769#issuecomment-8118365872)、[#958](https://github.com/buckyos/buckyos/issues/958#issuecomment-8118366207) 补充证据；5 条 issue 与 2 条评论均逐字回读一致。
 
@@ -23,7 +23,7 @@
 - 已生成 0.1.0 Linux x86_64 容器 PIKG，通过 doctor/build/pack/info 和 Cookbook check；同一字节的包已传到 OOD，并由节点原装 CLI 再验通过。包未签名、未上架。
 - 用户完成 owner 登录及正式安装；启动阶段暴露嵌套 OCI index 解析缺陷。已用 Docker 官方 load 预载原包的同摘要镜像，再由 BuckyOS 自动启动，当前容器 healthy。平台自动装载缺陷尚未修复，不能把本次结果视为无人工步骤的完整首装通过。
 - 节点网关、默认公网和强制连接已配置 SN IPv4 的首页/API/未认证 401、WebSocket 101 与 SignalR 握手通过；Apple association 经网关仍为 404。显式 Host 带 :443 时网关返回 403，作为独立兼容性问题记录。
-- 注册仍关闭，已通过官方邀请流程创建专用实验账号。Web Vault 的注册、退出后登录、虚构条目保存、附件往返，以及独立副本的新登录和内容恢复通过。BuckyOS 在停止实验容器后约 5.26 秒自动重建，数据保留、其他应用未重启；旧空匿名卷遗留已记录并清理。两台真实电脑的跨网络网页双向同步已通过；扩展自动填充与桌面内嵌按用户选择延后，手机端仍待验收。详见 [产品验收记录](docs/product-validation.md)及[机器报告](evidence/20261226-product-validation.json)。
+- 注册仍关闭，已通过官方邀请流程创建专用实验账号。Web Vault 的注册、退出后登录、虚构条目保存、附件往返，以及独立副本的新登录和内容恢复通过。BuckyOS 在停止实验容器后约 5.26 秒自动重建，数据保留、其他应用未重启；旧空匿名卷遗留已记录并清理。两台真实电脑的跨网络网页双向同步已通过；扩展自动填充与桌面内嵌按用户选择延后；iPhone 登录、双向手动同步、Safari 同域自动填充和双向附件已通过，自动更新待验收。详见 [产品验收记录](docs/product-validation.md)及[机器报告](evidence/20261226-product-validation.json)。
 - SN 业务实验通过：固定配置的 SN IPv4 后完成真实 Web Vault 登录、写入和附件往返，并用唯一探针关联 OOD 日志。客户端 TCP 中断约 30 秒后自动重连，恢复网络后约 168 秒完成补偿同步；当前 Web Vault 随机等待 2～5 分钟重试。重连后双向更新与附件摘要一致。后续同版本隔离 RTCP 两端在短断连/六分钟离线后自动重建通过；但网页首次重连失败后未继续自动同步，手动刷新恢复，记录 VW-CLIENT-001。真实公网 SN 故障和小时级稳定性仍待测。见 [SN 验收记录](docs/sn-reconnect-validation.md)。
 - VW-CLIENT-001 已确认并修复，0.1.1 已正式升级到实验 OOD；六分钟断线、首次重试失败后的再次自动重连/补同步、双向编辑及附件回归通过。正式升级后全新公网 SN 浏览器登录与数据保留通过；平台自动装载仍沿用人工预载，未视为已修复。详见 [修复与升级验收](docs/client-retry-fix.md)。
 - 实验代码、测试、脱敏证据和平台跟踪统一保存在 [vaultwarden-buckyos](https://github.com/lurenpluto/vaultwarden-buckyos) 的 `main` 分支；VW-CLIENT-001 已用英文反馈到 [Vaultwarden #8154](https://github.com/dani-garcia/vaultwarden/issues/8154)，附复现证据与最小补丁；现已转为 [Discussion #8155](https://github.com/dani-garcia/vaultwarden/discussions/8155)，按客户端问题跟踪。[本轮节点及包报告](evidence/20261226-ood-package-baseline.json)已脱敏；部署配置、包和原始回执留在忽略目录。
@@ -32,6 +32,8 @@
 
 | 文件 | 用途 |
 | --- | --- |
+| [iOS 客户端实测](docs/ios-client-validation.md) | 登录、手动同步、自动填充、手机附件及未验证项 |
+| [数据目录与存储适配](docs/storage-integration.md) | 兼容持久目录、容器/native 接入边界和生命周期建议 |
 | [Native 日志、客户端与恢复](docs/linux-native-client-recovery-validation.md) | 014 修复、真实双浏览器同步、附件和空实例恢复 |
 | [Native 卸载与重装](docs/linux-native-uninstall-validation.md) | retain、delete、空库重装及监督日志清理边界 |
 | [BKO-VW-011 修复验收](docs/linux-native-readiness-fix.md) | 实际就绪门禁、失败自动恢复和数据回归 |
