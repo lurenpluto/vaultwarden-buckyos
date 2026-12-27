@@ -1,0 +1,388 @@
+{
+  "date": "2026-12-27",
+  "scope": "local isolated Linux native Zone; synthetic data only",
+  "platform_commit": "36732066e6b12e7f91f4a0204faf87650e397642",
+  "uncommitted_platform_patch": "patches/buckyos-native-log-cleanup.patch",
+  "platform_version": "0.7.1",
+  "source_sha256": {
+    "src/kernel/node_daemon/src/app_loader.rs": "b17c5c89d7c83466972e8c1d59dd5d20467dbadc5e83ce168f79389e6b08148f",
+    "src/kernel/node_daemon/src/test_app_loader.rs": "bf26ff98ba6632ef0d57acf0e0af155020f43befc035f24691315b6cd2a4aa9a"
+  },
+  "runtime_sha256": {
+    "node_daemon": "ec5f3ac9456f6cca96a82ddcfe62c4d0bf4e2f8485adb1df12b0bb79f55eb179",
+    "scheduler": "dbebd01d3dac59af1f4f41bd0c8a8ffd08243d45bc2d4941ceee217a9e5b0cc5",
+    "control_panel": "f5276f327cf61c3d819caeee1c288c0f8f1d78edb4c837992a3aac45d120990c",
+    "cyfs_gateway": "3e8359b6c18028cfbbcf4a7b83ea22dd1d7bcff257cc09bb5088b972cb2e41da"
+  },
+  "vaultwarden_version": "1.38.0",
+  "web_vault_version": "2026.11.5",
+  "web_vault_existing_patch": "VW-CLIENT-001",
+  "pikg_version": "0.0.3",
+  "pikg_sha256": "62386ded9b1051ec51e662ad02aa30b7ca06d0be3949619d88b7eb8544380710",
+  "isolation": {
+    "mount_net_pid_uts_namespaces": true,
+    "external_route": false,
+    "docker_socket": false,
+    "cloned_stopped_zone": true,
+    "uid_gid": 65534
+  },
+  "client_entry": {
+    "browser": "Chromium 156.0.8078.4",
+    "independent_profiles": 3,
+    "physical_machines": 1,
+    "tls": "local test certificate bridge into actual gateway:80",
+    "platform_certificate_issuance_tested": false,
+    "sn_tested": false
+  },
+  "log_disposition": {
+    "issue": "BKO-VW-014",
+    "status": "fixed locally and verified",
+    "rotation": "standard stop, synthetic output larger than 16 MiB, standard start triggers NativeProcess rotation",
+    "before": {
+      "current": {
+        "exists": true,
+        "relative": "local/app_native/logs/0eef585e54a58fb51765ce01b8e000a5c11fcb9e0a3ab4bb395d1acf960a8a97.log",
+        "bytes": 853,
+        "sha256": "92a36195f6eebecb1ae381192c8778e0d53f1545b3de989d4404d41371f99355"
+      },
+      "rotated": {
+        "exists": true,
+        "relative": "local/app_native/logs/0eef585e54a58fb51765ce01b8e000a5c11fcb9e0a3ab4bb395d1acf960a8a97.log.1",
+        "bytes": 19616003,
+        "sha256": "91b2e271beed03af782d690e0bafb709ae7e2cdc1ac9448eba1b80034b60b701"
+      },
+      "neighbor": {
+        "exists": true,
+        "relative": "local/app_native/logs/unrelated-native-lab.log",
+        "bytes": 35,
+        "sha256": "84e53b9a780c557ed9f370b4d946ef2b01067aa9bb426749638b27fa4be3beb5"
+      }
+    },
+    "after_retain": {
+      "current": {
+        "exists": true,
+        "relative": "local/app_native/logs/0eef585e54a58fb51765ce01b8e000a5c11fcb9e0a3ab4bb395d1acf960a8a97.log",
+        "bytes": 853,
+        "sha256": "92a36195f6eebecb1ae381192c8778e0d53f1545b3de989d4404d41371f99355"
+      },
+      "rotated": {
+        "exists": true,
+        "relative": "local/app_native/logs/0eef585e54a58fb51765ce01b8e000a5c11fcb9e0a3ab4bb395d1acf960a8a97.log.1",
+        "bytes": 19616003,
+        "sha256": "91b2e271beed03af782d690e0bafb709ae7e2cdc1ac9448eba1b80034b60b701"
+      },
+      "neighbor": {
+        "exists": true,
+        "relative": "local/app_native/logs/unrelated-native-lab.log",
+        "bytes": 35,
+        "sha256": "84e53b9a780c557ed9f370b4d946ef2b01067aa9bb426749638b27fa4be3beb5"
+      }
+    },
+    "after_delete": {
+      "current": {
+        "exists": false,
+        "relative": "local/app_native/logs/0eef585e54a58fb51765ce01b8e000a5c11fcb9e0a3ab4bb395d1acf960a8a97.log"
+      },
+      "rotated": {
+        "exists": false,
+        "relative": "local/app_native/logs/0eef585e54a58fb51765ce01b8e000a5c11fcb9e0a3ab4bb395d1acf960a8a97.log.1"
+      },
+      "neighbor": {
+        "exists": true,
+        "relative": "local/app_native/logs/unrelated-native-lab.log",
+        "bytes": 35,
+        "sha256": "84e53b9a780c557ed9f370b4d946ef2b01067aa9bb426749638b27fa4be3beb5"
+      }
+    },
+    "node_receipts": {
+      "retain": {
+        "data_disposition": "retain",
+        "kept_paths": [
+          "local/app_native/logs/0eef585e54a58fb51765ce01b8e000a5c11fcb9e0a3ab4bb395d1acf960a8a97.log",
+          "local/app_native/logs/0eef585e54a58fb51765ce01b8e000a5c11fcb9e0a3ab4bb395d1acf960a8a97.log.1",
+          "data/home/lab/.local/share/vaultwarden-native-probe.lab.bns.did",
+          "data/cache/lab/vaultwarden-native-probe.lab.bns.did",
+          "data/lab/vaultwarden-native-probe.lab.bns.did",
+          "data/cache/@rdb/lab/vaultwarden-native-probe.lab.bns.did",
+          "logs/apps/0eef585e54a58fb51765ce01b8e000a5c11fcb9e0a3ab4bb395d1acf960a8a97",
+          "storage/apps/0eef585e54a58fb51765ce01b8e000a5c11fcb9e0a3ab4bb395d1acf960a8a97"
+        ],
+        "deleted_paths": [],
+        "errors": []
+      },
+      "delete": {
+        "data_disposition": "delete",
+        "kept_paths": [],
+        "deleted_paths": [
+          "local/app_native/logs/0eef585e54a58fb51765ce01b8e000a5c11fcb9e0a3ab4bb395d1acf960a8a97.log",
+          "local/app_native/logs/0eef585e54a58fb51765ce01b8e000a5c11fcb9e0a3ab4bb395d1acf960a8a97.log.1",
+          "data/home/lab/.local/share/vaultwarden-native-probe.lab.bns.did",
+          "data/cache/lab/vaultwarden-native-probe.lab.bns.did",
+          "logs/apps/0eef585e54a58fb51765ce01b8e000a5c11fcb9e0a3ab4bb395d1acf960a8a97",
+          "storage/apps/0eef585e54a58fb51765ce01b8e000a5c11fcb9e0a3ab4bb395d1acf960a8a97",
+          "/tmp/buckyos/lab/vaultwarden-native-probe.lab.bns.did"
+        ],
+        "errors": []
+      }
+    },
+    "tasks": {
+      "retain-logs": {
+        "task_id": "t-84fcea9fa2f746e8b6abf615de107cc9",
+        "phase": "Terminal",
+        "outcome": "Succeeded"
+      },
+      "reinstall-before-delete": {
+        "task_id": "t-c3714f3b7b134543830f88c0617cb21d",
+        "phase": "Terminal",
+        "outcome": "Succeeded"
+      },
+      "delete-logs": {
+        "task_id": "t-0c68bd90b28842a599f4d7a764fcb7fa",
+        "phase": "Terminal",
+        "outcome": "Succeeded"
+      }
+    },
+    "error_recording_unit_tested": true,
+    "top_level_error_propagation_e2e_tested": false
+  },
+  "client_results": {
+    "second-client-decrypt": {
+      "notes": "NATIVE-A-CREATED-20261227",
+      "username": "synthetic-user@example.invalid",
+      "passwordMatches": true,
+      "secure": true,
+      "manual_reload_or_sync": false
+    },
+    "automatic-b-to-a": {
+      "notes": "NATIVE-A-CREATED-20261227 | NATIVE-B-EDIT-20261227",
+      "username": "synthetic-user@example.invalid",
+      "passwordMatches": true,
+      "secure": true,
+      "manual_reload_or_sync": false
+    },
+    "automatic-a-to-b": {
+      "notes": "NATIVE-A-CREATED-20261227 | NATIVE-B-EDIT-20261227 | NATIVE-A-RETURN-20261227",
+      "username": "synthetic-user@example.invalid",
+      "passwordMatches": true,
+      "secure": true,
+      "manual_reload_or_sync": false
+    }
+  },
+  "attachment": {
+    "bytes": 200704,
+    "sha256": "e7396ad8d2700e607fc3c75f2d1fb4ba063db388b176f7ba1229a5257911c2eb",
+    "matches_original": true
+  },
+  "backup": {
+    "complete": true,
+    "counts": {
+      "users": 1,
+      "ciphers": 1,
+      "attachments": 1,
+      "sends": 0
+    },
+    "integrity_check": "ok",
+    "content_unchanged_during_capture": true,
+    "config_json_present": true,
+    "excluded": [
+      "icon_cache",
+      "tmp",
+      "db.sqlite3-wal",
+      "db.sqlite3-shm"
+    ],
+    "files": {
+      "attachments/d42044f2-9a0f-41c0-a728-b2fed1f80182/f81102028e4284763c3f": {
+        "bytes": 200769,
+        "sha256": "deac4ad1f1056f3fad857552484a284f97d88abb76e00356dffa5626524d5b33"
+      },
+      "config.json": {
+        "bytes": 88,
+        "sha256": "2b47736fa3b0df14ee12940fa8f13492b93b518585dd6caf75b6c468fdca0802"
+      },
+      "db.sqlite3": {
+        "bytes": 327680,
+        "sha256": "d7fb8eb40a97819fe2b31c6188d159fb0588710fea28b05be57cf1f4db0fbf35"
+      },
+      "rsa_key.pem": {
+        "bytes": 1675,
+        "sha256": "60a66606fcf558e84d900d54dab22f90f544797cc882c5aea91b2663fecb0ead"
+      }
+    }
+  },
+  "restore": {
+    "empty_baseline": {
+      "counts": {
+        "users": 0,
+        "ciphers": 0,
+        "attachments": 0,
+        "sends": 0,
+        "quick_check": "ok"
+      },
+      "rsa_sha256": "8e507f18c3dd40aeeb1ac982d7ce413462371a19362252dca28edd19bb22f3bd"
+    },
+    "file_restore": {
+      "counts": {
+        "users": 1,
+        "ciphers": 1,
+        "attachments": 1,
+        "sends": 0,
+        "quick_check": "ok"
+      },
+      "files_restored": 4,
+      "uid": 65534,
+      "mode": "0o700",
+      "rsa_sha256": "60a66606fcf558e84d900d54dab22f90f544797cc882c5aea91b2663fecb0ead",
+      "all_file_hashes_match_snapshot": true,
+      "new_instance_key_replaced": true
+    },
+    "fresh_browser_login_and_decryption": {
+      "notes": "NATIVE-A-CREATED-20261227 | NATIVE-B-EDIT-20261227 | NATIVE-A-RETURN-20261227",
+      "username": "synthetic-user@example.invalid",
+      "passwordMatches": true,
+      "secure": true
+    },
+    "attachment": {
+      "bytes": 200704,
+      "sha256": "e7396ad8d2700e607fc3c75f2d1fb4ba063db388b176f7ba1229a5257911c2eb",
+      "plaintext_matches": true,
+      "fresh_browser_profile": true,
+      "source": "Web Vault attachment download"
+    },
+    "tasks": {
+      "clear-cloned-app": {
+        "task_id": "t-79f7f5a002ff4322944769fa7eff8020",
+        "phase": "Terminal",
+        "outcome": "Succeeded"
+      },
+      "install-empty-restore": {
+        "task_id": "t-6d786f8b44834efd909b123029836e39",
+        "phase": "Terminal",
+        "outcome": "Succeeded"
+      },
+      "stop-empty-for-restore": {
+        "task_id": "t-97e19db216284ed9a937c3ce04ddcf0f",
+        "phase": "Terminal",
+        "outcome": "Succeeded"
+      },
+      "start-restored": {
+        "task_id": "t-ff509d46c2714117a97bebac5da2a942",
+        "phase": "Terminal",
+        "outcome": "Succeeded"
+      },
+      "stop-final-restored": {
+        "task_id": "t-23bd3258756843e6875a8c849b5ca325",
+        "phase": "Terminal",
+        "outcome": "Succeeded"
+      }
+    },
+    "health_before_final_stop": {
+      "app_version": "0.0.3",
+      "serving_version": "0.0.3",
+      "readiness": "READY",
+      "ready_instance_count": 1
+    },
+    "final_data_audit": {
+      "backup_copies": [
+        {
+          "lab": "linux-native-client-20261227",
+          "files": 4,
+          "all_hashes_match_manifest": true
+        },
+        {
+          "lab": "linux-native-client-restore-20261227",
+          "files": 4,
+          "all_hashes_match_manifest": true
+        }
+      ],
+      "source_and_restored_logical_content_match_snapshot": true,
+      "counts": {
+        "users": 1,
+        "ciphers": 1,
+        "attachments": 1,
+        "sends": 0
+      },
+      "integrity_check": "ok",
+      "restored_config_key_attachment_hashes_match_snapshot": true,
+      "source_and_restored_data_preserved": true
+    }
+  },
+  "gateway_and_process_after_restore": {
+    "checks": {
+      "/": {
+        "status": 200,
+        "bytes": 23186
+      },
+      "/api/config": {
+        "status": 200,
+        "bytes": 721,
+        "domain_correct": true,
+        "registration_closed": true
+      },
+      "/api/sync": {
+        "status": 401,
+        "bytes": 440
+      },
+      "/app/main.vw-client-001.3448c77e56e276fa3.js": {
+        "status": 200,
+        "bytes": 6078632,
+        "sha256": "3448c77e56e276fa3275302d1284ce43ca76aa6a1e24b757cd1311a92be9854a"
+      },
+      "websocket": {
+        "upgrade_status": 101,
+        "signalr_handshake": "passed"
+      }
+    },
+    "processes": [
+      {
+        "pid": 1176,
+        "uid": "65534\t65534\t65534\t65534",
+        "gid": "65534\t65534\t65534\t65534",
+        "no_new_privs": "1",
+        "seccomp": "2",
+        "platform_app_token_present": false,
+        "elf_sha256": "493a8db74b01082baa7a8ce1f36294c7dd2af09e2eeb1b6d6388f4d54d3057b9"
+      }
+    ]
+  },
+  "validation": {
+    "loader_unit_tests": {
+      "passed": 58,
+      "ignored_existing": 2,
+      "failed": 0,
+      "isolated_buckyos_root": true
+    },
+    "backup_unit_tests": {
+      "passed": 6,
+      "failed": 0
+    },
+    "node_daemon_standard_build": "passed with existing warnings",
+    "node_daemon_all_target_clippy": "passed with existing warnings",
+    "full_workspace_tests": "not run",
+    "full_release_build": "not run"
+  },
+  "cleanup": {
+    "host_root_present": false,
+    "services": [],
+    "docker_running_list_unchanged": true,
+    "namespace_closed": true,
+    "target_204_contacted": false
+  },
+  "remaining": [
+    "runtime library and ABI closure",
+    "BKO-VW-004 instance configuration",
+    "BKO-VW-012 deployment backoff",
+    "BKO-VW-013 process and log diagnostics",
+    "historical package cache GC",
+    "staging cleanup warning",
+    "top-level presentation of node removal errors",
+    "resource and orphan-process containment",
+    "native SN and platform TLS",
+    "schema migration",
+    "desktop/mobile clients and extension autofill",
+    "204 rollout",
+    "Windows"
+  ],
+  "committed_this_round": false,
+  "pushed_this_round": false,
+  "external_issues_created_this_round": false
+}

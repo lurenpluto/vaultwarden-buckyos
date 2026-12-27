@@ -26,7 +26,11 @@ def main():
     parser = argparse.ArgumentParser(description='Capture the dedicated synthetic lab account; not a general production backup tool.')
     parser.add_argument('--data-dir', required=True, type=Path)
     parser.add_argument('--output-dir', required=True, type=Path)
+    parser.add_argument('--expected-email', default='lab-20261226@vaultwarden-test.invalid')
+    parser.add_argument('--include-config', action='store_true')
     args = parser.parse_args()
+    if '@' not in args.expected_email or not args.expected_email.endswith('.invalid'):
+        parser.error('--expected-email must be a synthetic .invalid account')
     os.umask(0o077)
     source = args.data_dir.resolve(strict=True)
     output = args.output_dir.absolute()
@@ -42,7 +46,7 @@ def main():
                 if snapshot.execute('PRAGMA integrity_check').fetchall() != [('ok',)]:
                     raise RuntimeError('Snapshot integrity check failed')
                 emails = snapshot.execute('SELECT email FROM users').fetchall()
-                if emails != [('lab-20261226@vaultwarden-test.invalid',)]:
+                if emails != [(args.expected_email,)]:
                     raise RuntimeError('Only the dedicated synthetic lab account is allowed')
                 state = content_state(snapshot)
                 if len(state['sends']) or len(state['ciphers']) != 1 or len(state['attachments']) != 1:
@@ -58,8 +62,11 @@ def main():
                     if original.stat().st_size != int(size):
                         raise RuntimeError('Attachment size does not match the snapshot')
                     files.append(relative)
-                if (source / 'config.json').exists():
-                    raise RuntimeError('Unexpected lab configuration; inspect before backup')
+                config_present = (source / 'config.json').exists()
+                if config_present:
+                    if not args.include_config:
+                        raise RuntimeError('Unexpected lab configuration; inspect before backup')
+                    files.append(Path('config.json'))
                 files.extend(p.relative_to(source) for p in source.glob('rsa_key*'))
                 for relative in files:
                     original, target = source / relative, data / relative
@@ -74,7 +81,7 @@ def main():
                     raise RuntimeError('Vault content changed during capture; use a fresh snapshot')
                 report['counts'] = {table: len(rows) for table, rows in state.items()}
         report.update({'complete': True, 'integrity_check': 'ok', 'method': 'SQLite Online Backup API plus referenced attachment and app signing key files',
-                       'content_unchanged_during_capture': True, 'config_json_present': False,
+                       'content_unchanged_during_capture': True, 'config_json_present': config_present,
                        'excluded': ['icon_cache', 'tmp', 'db.sqlite3-wal', 'db.sqlite3-shm'],
                        'files': {str(p.relative_to(data)): {'bytes': p.stat().st_size, 'sha256': digest(p)}
                                  for p in sorted(data.rglob('*')) if p.is_file()}})

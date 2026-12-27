@@ -1,0 +1,263 @@
+diff --git a/design/app_service/linux_native_app.md b/design/app_service/linux_native_app.md
+index 04e1baa4b..5c79c34f7 100644
+--- a/design/app_service/linux_native_app.md
++++ b/design/app_service/linux_native_app.md
+@@ -18,6 +18,6 @@ NativeProcessRecord 未加字段；其不透明 deployment 标识附加 native 
+ 
+ 不宣称完整容器隔离：无 cgroup CPU/内存/PID/磁盘限制，共享宿主网络并允许出站；端口约束不强制监听地址，应用必须使用 loopback。已有进程组管理要求入口前台运行；对主动脱离进程组的子进程和 leader 崩溃后的孤儿收容，需要独立验证/能力补齐。不会用这种模式运行任意不可信程序。
+ 
+-故障包入口 `exit 42` 已复现普通非 RDB 应用在实际启动失败时安装任务仍 Completed/Succeeded，且 last_successful 指向故障候选。显式 rollback 可恢复旧包和全部新旧数据，但旧失败退避延迟了健康版本启动。BKO-VW-011 已在源码复用 aggregate_deployment、Scheduled 和 AppUpgradeSnapshot：等待对应部署健康，明确失败或 180 秒超时返回 ActivationFailed，有上一条 Installed 记录时以 spec CAS 恢复旧配置。无新增协议字段、持久 schema 或依赖；模型按需启动和 RDB 数据激活继续沿用原语义。历史 Installed 记录不会被追溯为已经验证健康，程序恢复不回退私有数据。后续继续处理按部署区分退避和进程/日志证据，再回归 retain/delete、客户端、附件与恢复；204 独立实例和 gateway/SN 延后。原容器 AppId、数据和端口均保留，本轮不改 204。
++故障包入口 `exit 42` 已复现普通非 RDB 应用在实际启动失败时安装任务仍 Completed/Succeeded，且 last_successful 指向故障候选。显式 rollback 可恢复旧包和全部新旧数据，但旧失败退避延迟了健康版本启动。BKO-VW-011 已在源码复用 aggregate_deployment、Scheduled 和 AppUpgradeSnapshot：等待对应部署健康，明确失败或 180 秒超时返回 ActivationFailed，有上一条 Installed 记录时以 spec CAS 恢复旧配置。无新增协议字段、持久 schema 或依赖；模型按需启动和 RDB 数据激活继续沿用原语义。历史 Installed 记录不会被追溯为已经验证健康，程序恢复不回退私有数据。后续独立 Zone 已通过 retain 后重装保留两条数据、delete 后空库重装与新密钥；五类实例目录实际删除，曾发现 native 监督日志不删除且未列入保留回执；现已复用现有路径验证和节点回执，将当前及 `.1` 轮转日志纳入 retain/delete，逐文件清理、不递归同名目录，三类 NativeProcess 运行方式共用。真实 Zone 轮转/卸载回归通过，历史包缓存回收保持单独议题。按部署区分退避和进程/日志证据仍待处理。后续 native 后端已通过同机独立 Web Vault 双向自动同步、附件往返和在线备份恢复；恢复目标先经标准安装证明为空库，再停机导入并用全新浏览器登录解密，附件摘要一致。客户端实验的本地 TLS 桥接只转发到真实 gateway，不代替平台证书/SN；204 独立实例和 native 公网/SN 延后。原容器 AppId、数据和端口均保留，本轮不改 204。
+ 
+ 编译时发现已有 NFS ZIP 返回类型使用了依赖不提供的泛型参数；仅移除这个类型参数以完成相关组件验证，无 ZIP 处理逻辑变更。既有 OpenSSL、rustix 锁版本不满足当前 main 依赖的 API，刷新本机被忽略的 Cargo.lock 到当前兼容解析，不更改依赖声明。
+diff --git a/doc/zh_CN/app-layer.md b/doc/zh_CN/app-layer.md
+index 6477f0537..daaa1c03b 100644
+--- a/doc/zh_CN/app-layer.md
++++ b/doc/zh_CN/app-layer.md
+@@ -143,6 +143,8 @@ AppDoc 里声明应用需要的额外权限（`permissions`）。目前由系统
+ 
+ 卸载 App 类时必须明确选择保留还是删除数据（`buckyos app uninstall <应用> --data retain` 或 `--data delete`）。保留时，规格标为已删除，注册表里的序号和主机名、以及数据都留着，重装时复用；删除时，在应用所在的节点上删掉它的数据目录和缓存目录、实例卷和应用对象桶；system-config 里的设置、规格和安装记录，以及节点包库里下载过的包，两种情况都会留下。
+ 
++NativeProcess 托管的 binary、Deno 和 Agent 的 stdout/stderr 日志也随数据处置：`retain` 保留当前日志和 `.1` 轮转副本并列入节点回执，`delete` 在停止进程后删除这两个实例文件。其他实例日志和平台服务日志不在这个范围内，删除失败保留在节点清理报告的 `errors` 中。
++
+ 其他类型的卸载：`aiws` 包从用户的库里删掉，已经引入工作区的控件定义和按模板建出来的工作区不受影响；`agent_skills` 删掉这个包带来的 skill；`ext_tools` 停用后各节点删掉它的文件，仓库里的包保留；Agent 模板还有 Agent 在用时不能删，已经创建的 Agent 不受删除模板的影响。
+ 
+ ## 对应实现
+diff --git a/doc/zh_CN/flow-scheduler-loop.md b/doc/zh_CN/flow-scheduler-loop.md
+index a165eb25f..fc396a876 100644
+--- a/doc/zh_CN/flow-scheduler-loop.md
++++ b/doc/zh_CN/flow-scheduler-loop.md
+@@ -113,7 +113,7 @@ sequenceDiagram
+ 
+ - 停止：Control Panel 把 spec 的状态改为 `stopped`，调度器把实例标为暂停，节点配置里的目标状态改为停止，node-daemon 停掉它。
+ - 重新启动：状态改回 `running`，调度器优先恢复原来那个暂停的实例，所以应用回到原来的节点、使用原来的数据卷。
+-- 卸载：Control Panel 先写入清理请求 `users/<user>/apps/<app>/removal`（其中记录数据是保留还是删除），再把 spec 的状态改为 `deleted`。调度器保留节点配置里的条目，把目标状态改为停止并附上清理请求。node-daemon 停掉实例后按请求清理，然后把结果（删了哪些路径、卷、包和镜像，保留了什么）写到 `services/<app_instance_id>/removal/<node>`。
++- 卸载：Control Panel 先写入清理请求 `users/<user>/apps/<app>/removal`（其中记录数据是保留还是删除），再把 spec 的状态改为 `deleted`。调度器保留节点配置里的条目，把目标状态改为停止并附上清理请求。node-daemon 停掉实例后按请求清理，然后把结果（删了哪些路径、卷、包和镜像，保留了什么）写到 `services/<app_instance_id>/removal/<node>`。 NativeProcess 的当前 stdout/stderr 日志及 `.1` 轮转副本也按 retain/delete 处理；逐文件删除并记录结果或错误，不清空共享日志目录。
+ 
+ ## 失败与重试
+ 
+diff --git a/sdk/zh_CN/app-native-linux.md b/sdk/zh_CN/app-native-linux.md
+index b2e07894d..ea3ef33b4 100644
+--- a/sdk/zh_CN/app-native-linux.md
++++ b/sdk/zh_CN/app-native-linux.md
+@@ -36,7 +36,9 @@ v1 只声明 TCP/HTTP(S) 服务，不接受 UDP 服务端点、存储配额或
+ 
+ 继续使用现有 NativeProcess 的就绪探测、崩溃退避、接管和有界停止。入口不应后台化或让子进程脱离进程组；严格的进程资源收容仍需要后续能力。升级只允许同一 native 类型内更新，不支持直接把已安装容器实例切换成 native；实验应使用独立 AppId、独立数据和端口。
+ 
+-服务端口仍经现有 gateway/SN 暴露，HTTPS 在网关终止，应用保留自身认证；自行认证的服务按原规则声明 guest/public 路由。本阶段限定服务和网关在同一节点。本地已验证普通私有 SQLite 应用的数据在程序版本回滚后保留，包括升级后新增的记录；未验证数据库 schema 降级、卸载 retain/delete、原 OOD 或 SN。程序回滚不等于业务数据恢复。
++服务端口仍经现有 gateway/SN 暴露，HTTPS 在网关终止，应用保留自身认证；自行认证的服务按原规则声明 guest/public 路由。本阶段限定服务和网关在同一节点。本地已验证普通私有 SQLite 应用的数据在程序版本回滚后保留，包括升级后新增的记录；标准 `uninstall --data retain` 后重装保留原数据，`--data delete` 后重装为空库和新密钥。两类流程均核对任务回执、实际路径与网关。另以同机两个独立 Web Vault 浏览器验证 native 后端的真实客户端解密、双向自动同步和附件往返；在线备份恢复到独立空实例后，全新浏览器登录、解密及附件摘要一致。浏览器实验使用隔离 TLS 桥接到真实 gateway，不代表平台证书签发或公网/SN 已验收。数据库 schema 降级、原 OOD、原生桌面/手机客户端仍未验证。程序回滚不等于业务数据恢复。
++
++由 NativeProcess 托管的 binary、Deno 和 Agent 的 stdout/stderr 也属于实例日志。`retain` 保留 `local/app_native/logs/<runtime_key>.log` 及其 `.1` 轮转副本，在节点回执的 `kept_paths` 中列出；`delete` 停止进程后逐文件删除，在 `deleted_paths` 中列出实际删除项，缺失文件视为已清理，失败写入 `errors`。复用路径验证拒绝父目录符号链接，不递归删除共享日志目录或错误占位的同名目录。私有 data/cache/logs/storage/tmp 仍按原规则处理。历史包缓存和平台服务日志有独立生命周期，不随此项清空；诊断时应核对节点回执与实际路径。
+ 
+ 普通应用未声明 `rdb_upgrade` 时，scheduler 复用部署健康汇总：节点配置发布后进入 `Scheduled`，当前部署身份一致、报告有效且达到期望健康实例数才完成安装任务。启动失败或等待 180 秒仍未就绪时返回 `ActivationFailed`；有匹配的已安装旧版本快照时自动恢复旧 spec 与安装记录，无基线的首装保留失败状态。旧部署、过期报告不能计入成功；关闭自动启动时不要求进程运行。已安装同版本的 `satisfied` 响应不创建新任务，也不重新验收健康。
+ 
+diff --git a/src/apps/jarvis_agent/agent/cmd_skills/buckyos_admin/references/native-linux.md b/src/apps/jarvis_agent/agent/cmd_skills/buckyos_admin/references/native-linux.md
+index 1bab8e29b..6d5dfbe80 100644
+--- a/src/apps/jarvis_agent/agent/cmd_skills/buckyos_admin/references/native-linux.md
++++ b/src/apps/jarvis_agent/agent/cmd_skills/buckyos_admin/references/native-linux.md
+@@ -7,3 +7,5 @@ Require `req_capbilities.host_native=1`, `service_config_tips.runtime_caps.host_
+ A valid PIKG does not establish target compatibility. Keep container and native experiments under separate App identities, data, ports and accounts. Native v1 uses private files, clears inherited environment and supplies no node credentials or App token. Do not grant platform permissions or reuse container mounts. Check supervisor logs under `local/app_native/logs/` and instance-owned application logs separately.
+ 
+ Before rollout, verify the exact built source, real isolated execution, retained data, stop/crash behavior, installed-task state and gateway/SN path. State which layers were actually tested. An isolated local Zone has exercised formal PIKG installation, start/stop, package upgrade, explicit rollback, private data retention and HTTP/WebSocket routing. It does not establish SN or production readiness. New non-RDB installation tasks wait for fresh health evidence of the exact deployment; deployment/start failure or a 180-second readiness timeout fails the task and restores matching prior installed configuration when available. No private database rollback is performed. Models retain demand-start semantics, and RDB activation keeps its data validation. A failed task does not prove the restored version is already healthy; read the matching deployment and probe the application. An already-installed satisfied response creates no task and performs no new health validation. Rollback can inherit the failed version's restart backoff. Native PID/start_time reports are currently zero, and an empty failed attempt can expose an earlier attempt's log tail. Correlate the actual supervisor process and timestamps; do not treat last_successful_deployment alone as proof of health. No cgroup resource accounting or complete network isolation is provided; do not describe this as an arbitrary-code container replacement.
++
++Standard native uninstall/reinstall has been exercised in an isolated Zone: retain preserves private data, while delete removes the instance data/cache/logs/storage/tmp directories and reinstall creates an empty database and new key. NativeProcess binary, Deno and Agent stdout/stderr logs follow the same disposition: retain reports the current log and its .1 rotation in kept_paths; delete removes these exact files after stopping, reports deleted_paths and records failures in errors. Missing files are already clean; parent symlinks and same-name directories cannot trigger recursive deletion. Other instances and platform logs remain outside this scope. Check the node removal report and physical paths; historical unpacked package garbage collection is separate. Two independent Web Vault browser profiles have exercised client decryption, bidirectional automatic sync and attachment transfer against the native backend. An online snapshot restored to an independently installed empty instance passed fresh-browser login, decryption and attachment hash checks. This used a local TLS bridge into the real gateway; platform certificate issuance, native SN, desktop/mobile clients and schema downgrade remain unverified.
+diff --git a/src/apps/jarvis_agent/agent/cmd_skills/buckyos_app_dev/references/native-linux.md b/src/apps/jarvis_agent/agent/cmd_skills/buckyos_app_dev/references/native-linux.md
+index 1bab8e29b..6d5dfbe80 100644
+--- a/src/apps/jarvis_agent/agent/cmd_skills/buckyos_app_dev/references/native-linux.md
++++ b/src/apps/jarvis_agent/agent/cmd_skills/buckyos_app_dev/references/native-linux.md
+@@ -7,3 +7,5 @@ Require `req_capbilities.host_native=1`, `service_config_tips.runtime_caps.host_
+ A valid PIKG does not establish target compatibility. Keep container and native experiments under separate App identities, data, ports and accounts. Native v1 uses private files, clears inherited environment and supplies no node credentials or App token. Do not grant platform permissions or reuse container mounts. Check supervisor logs under `local/app_native/logs/` and instance-owned application logs separately.
+ 
+ Before rollout, verify the exact built source, real isolated execution, retained data, stop/crash behavior, installed-task state and gateway/SN path. State which layers were actually tested. An isolated local Zone has exercised formal PIKG installation, start/stop, package upgrade, explicit rollback, private data retention and HTTP/WebSocket routing. It does not establish SN or production readiness. New non-RDB installation tasks wait for fresh health evidence of the exact deployment; deployment/start failure or a 180-second readiness timeout fails the task and restores matching prior installed configuration when available. No private database rollback is performed. Models retain demand-start semantics, and RDB activation keeps its data validation. A failed task does not prove the restored version is already healthy; read the matching deployment and probe the application. An already-installed satisfied response creates no task and performs no new health validation. Rollback can inherit the failed version's restart backoff. Native PID/start_time reports are currently zero, and an empty failed attempt can expose an earlier attempt's log tail. Correlate the actual supervisor process and timestamps; do not treat last_successful_deployment alone as proof of health. No cgroup resource accounting or complete network isolation is provided; do not describe this as an arbitrary-code container replacement.
++
++Standard native uninstall/reinstall has been exercised in an isolated Zone: retain preserves private data, while delete removes the instance data/cache/logs/storage/tmp directories and reinstall creates an empty database and new key. NativeProcess binary, Deno and Agent stdout/stderr logs follow the same disposition: retain reports the current log and its .1 rotation in kept_paths; delete removes these exact files after stopping, reports deleted_paths and records failures in errors. Missing files are already clean; parent symlinks and same-name directories cannot trigger recursive deletion. Other instances and platform logs remain outside this scope. Check the node removal report and physical paths; historical unpacked package garbage collection is separate. Two independent Web Vault browser profiles have exercised client decryption, bidirectional automatic sync and attachment transfer against the native backend. An online snapshot restored to an independently installed empty instance passed fresh-browser login, decryption and attachment hash checks. This used a local TLS bridge into the real gateway; platform certificate issuance, native SN, desktop/mobile clients and schema downgrade remain unverified.
+diff --git a/src/apps/jarvis_agent/agent/cmd_skills/buckyos_dev_release/references/native-linux.md b/src/apps/jarvis_agent/agent/cmd_skills/buckyos_dev_release/references/native-linux.md
+index 1bab8e29b..6d5dfbe80 100644
+--- a/src/apps/jarvis_agent/agent/cmd_skills/buckyos_dev_release/references/native-linux.md
++++ b/src/apps/jarvis_agent/agent/cmd_skills/buckyos_dev_release/references/native-linux.md
+@@ -7,3 +7,5 @@ Require `req_capbilities.host_native=1`, `service_config_tips.runtime_caps.host_
+ A valid PIKG does not establish target compatibility. Keep container and native experiments under separate App identities, data, ports and accounts. Native v1 uses private files, clears inherited environment and supplies no node credentials or App token. Do not grant platform permissions or reuse container mounts. Check supervisor logs under `local/app_native/logs/` and instance-owned application logs separately.
+ 
+ Before rollout, verify the exact built source, real isolated execution, retained data, stop/crash behavior, installed-task state and gateway/SN path. State which layers were actually tested. An isolated local Zone has exercised formal PIKG installation, start/stop, package upgrade, explicit rollback, private data retention and HTTP/WebSocket routing. It does not establish SN or production readiness. New non-RDB installation tasks wait for fresh health evidence of the exact deployment; deployment/start failure or a 180-second readiness timeout fails the task and restores matching prior installed configuration when available. No private database rollback is performed. Models retain demand-start semantics, and RDB activation keeps its data validation. A failed task does not prove the restored version is already healthy; read the matching deployment and probe the application. An already-installed satisfied response creates no task and performs no new health validation. Rollback can inherit the failed version's restart backoff. Native PID/start_time reports are currently zero, and an empty failed attempt can expose an earlier attempt's log tail. Correlate the actual supervisor process and timestamps; do not treat last_successful_deployment alone as proof of health. No cgroup resource accounting or complete network isolation is provided; do not describe this as an arbitrary-code container replacement.
++
++Standard native uninstall/reinstall has been exercised in an isolated Zone: retain preserves private data, while delete removes the instance data/cache/logs/storage/tmp directories and reinstall creates an empty database and new key. NativeProcess binary, Deno and Agent stdout/stderr logs follow the same disposition: retain reports the current log and its .1 rotation in kept_paths; delete removes these exact files after stopping, reports deleted_paths and records failures in errors. Missing files are already clean; parent symlinks and same-name directories cannot trigger recursive deletion. Other instances and platform logs remain outside this scope. Check the node removal report and physical paths; historical unpacked package garbage collection is separate. Two independent Web Vault browser profiles have exercised client decryption, bidirectional automatic sync and attachment transfer against the native backend. An online snapshot restored to an independently installed empty instance passed fresh-browser login, decryption and attachment hash checks. This used a local TLS bridge into the real gateway; platform certificate issuance, native SN, desktop/mobile clients and schema downgrade remain unverified.
+diff --git a/src/kernel/node_daemon/src/app_loader.rs b/src/kernel/node_daemon/src/app_loader.rs
+index dc0a2b660..35431d792 100644
+--- a/src/kernel/node_daemon/src/app_loader.rs
++++ b/src/kernel/node_daemon/src/app_loader.rs
+@@ -4461,6 +4461,7 @@ impl AppLoader {
+             completed_at: 0,
+         };
+         let runtime = self.resolve_runtime().ok();
++        let mut native_logs = Vec::new();
+         let uses_docker = runtime.as_ref().is_some_and(|runtime| {
+             !matches!(
+                 runtime,
+@@ -4496,8 +4497,30 @@ impl AppLoader {
+                 report.errors.push(format!("stop: {error}"));
+             }
+             process.clear_failure();
++            let log = process.supervisor_log();
++            native_logs.extend([log.clone(), log.with_extension("log.1")]);
+         }
+         let root = get_buckyos_root_dir();
++        for path in native_logs {
++            let relative = path.strip_prefix(&root).unwrap_or(&path).to_string_lossy();
++            if request.data_disposition == buckyos_api::AppDataDisposition::Retain {
++                report.kept_paths.push(relative.into_owned());
++                continue;
++            }
++            let removed = path
++                .parent()
++                .and_then(|parent| parent.strip_prefix(&root).ok())
++                .ok_or_else(|| std::io::Error::from(std::io::ErrorKind::InvalidInput))
++                .and_then(|parent| {
++                    buckyos_api::validate_app_owned_path(&root, &parent.to_string_lossy())
++                })
++                .and_then(|()| fs::remove_file(&path));
++            match removed {
++                Ok(()) => report.deleted_paths.push(relative.into_owned()),
++                Err(error) if error.kind() == std::io::ErrorKind::NotFound => {}
++                Err(error) => report.errors.push(format!("remove {relative}: {error}")),
++            }
++        }
+         let mut owned = buckyos_api::app_owned_data_paths(
+             &self.owner_user_id,
+             &self.app_id,
+diff --git a/src/kernel/node_daemon/src/test_app_loader.rs b/src/kernel/node_daemon/src/test_app_loader.rs
+index d5aabe8cd..f047dc6d0 100644
+--- a/src/kernel/node_daemon/src/test_app_loader.rs
++++ b/src/kernel/node_daemon/src/test_app_loader.rs
+@@ -2974,6 +2974,132 @@ async fn removal_retains_or_deletes_only_the_owners_managed_databases() {
+ }
+ 
+ 
++#[cfg(unix)]
++#[tokio::test]
++async fn native_removal_accounts_for_current_and_rotated_logs() {
++    let Some(expected) = std::env::var_os("NATIVE_LOG_REMOVAL_TEST_ROOT") else {
++        let root = tempdir().unwrap();
++        let output = std::process::Command::new(std::env::current_exe().unwrap())
++            .args([
++                "--exact",
++                "test_app_loader::native_removal_accounts_for_current_and_rotated_logs",
++                "--nocapture",
++            ])
++            .env("BUCKYOS_ROOT", root.path())
++            .env("NATIVE_LOG_REMOVAL_TEST_ROOT", root.path())
++            .output()
++            .unwrap();
++        assert!(
++            output.status.success() && String::from_utf8_lossy(&output.stdout).contains("1 passed"),
++            "{}\n{}",
++            String::from_utf8_lossy(&output.stdout),
++            String::from_utf8_lossy(&output.stderr)
++        );
++        return;
++    };
++    let root = buckyos_kit::get_buckyos_root_dir();
++    assert_eq!(root, Path::new(&expected));
++    let state = root.join("local/app_native");
++    let binary_root = root.join("binary");
++    let cases = [
++        (
++            build_native_script_loader(build_user_script_doc("did:bns:test"), &state),
++            state.clone(),
++            test_runtime_key("my-tool.example"),
++        ),
++        (
++            build_native_agent_loader(false, &state, Path::new("/bin/sleep")),
++            state,
++            test_runtime_key("jarvis-agent.example"),
++        ),
++        (
++            native_binary_loader(&root, &binary_root, 12345, None),
++            binary_root.join("state"),
++            test_runtime_key("demo.example"),
++        ),
++    ];
++    for (loader, state, key) in cases {
++        let logs = state.join("logs");
++        fs::create_dir_all(&logs).unwrap();
++        let current = logs.join(format!("{key}.log"));
++        let rotated = logs.join(format!("{key}.log.1"));
++        let neighbour = logs.join("other-instance.log");
++        fs::write(&current, "current output").unwrap();
++        fs::write(&rotated, "previous output").unwrap();
++        fs::write(&neighbour, "unrelated output").unwrap();
++        let mut request = buckyos_api::AppRemovalRequest {
++            task_id: "remove-native-logs".into(),
++            data_disposition: buckyos_api::AppDataDisposition::Retain,
++            requested_at: 1,
++        };
++        let report = loader
++            .remove_instance(&request, "ood1", &NodePackageUse::default())
++            .await;
++        assert!(report.errors.is_empty(), "{:?}", report.errors);
++        for path in [&current, &rotated] {
++            assert!(path.is_file());
++            assert!(report.kept_paths.contains(
++                &path
++                    .strip_prefix(&root)
++                    .unwrap()
++                    .to_string_lossy()
++                    .into_owned()
++            ));
++        }
++        request.data_disposition = buckyos_api::AppDataDisposition::Delete;
++        let report = loader
++            .remove_instance(&request, "ood1", &NodePackageUse::default())
++            .await;
++        assert!(report.errors.is_empty(), "{:?}", report.errors);
++        for path in [&current, &rotated] {
++            assert!(!path.exists());
++            assert!(report.deleted_paths.contains(
++                &path
++                    .strip_prefix(&root)
++                    .unwrap()
++                    .to_string_lossy()
++                    .into_owned()
++            ));
++        }
++        let again = loader
++            .remove_instance(&request, "ood1", &NodePackageUse::default())
++            .await;
++        assert!(again.errors.is_empty() && again.deleted_paths.is_empty());
++        std::os::unix::fs::symlink(&neighbour, &current).unwrap();
++        let report = loader
++            .remove_instance(&request, "ood1", &NodePackageUse::default())
++            .await;
++        assert!(report.errors.is_empty(), "{:?}", report.errors);
++        assert!(fs::symlink_metadata(&current).is_err());
++        assert_eq!(fs::read_to_string(&neighbour).unwrap(), "unrelated output");
++        fs::create_dir(&current).unwrap();
++        fs::write(current.join("unexpected-child"), "keep").unwrap();
++        let report = loader
++            .remove_instance(&request, "ood1", &NodePackageUse::default())
++            .await;
++        assert!(report
++            .errors
++            .iter()
++            .any(|error| error.contains(&format!("{key}.log"))));
++        assert!(current.join("unexpected-child").exists());
++        fs::remove_dir_all(&current).unwrap();
++        let outside = root.join(format!("outside-{key}"));
++        fs::rename(&logs, &outside).unwrap();
++        fs::write(outside.join(format!("{key}.log")), "outside target").unwrap();
++        std::os::unix::fs::symlink(&outside, &logs).unwrap();
++        let report = loader
++            .remove_instance(&request, "ood1", &NodePackageUse::default())
++            .await;
++        assert_eq!(report.errors.len(), 2, "{:?}", report.errors);
++        assert_eq!(
++            fs::read_to_string(outside.join(format!("{key}.log"))).unwrap(),
++            "outside target"
++        );
++        fs::remove_file(&logs).unwrap();
++        fs::rename(&outside, &logs).unwrap();
++    }
++}
++
+ fn native_binary_loader(
+     package: &Path,
+     root: &Path,

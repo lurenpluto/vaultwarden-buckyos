@@ -1,0 +1,926 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-27",
+  "result": "retain and business-data delete/reinstall passed; supervisor log cleanup boundary remains",
+  "source": {
+    "buckyos_commit": "36732066e6b12e7f91f4a0204faf87650e397642",
+    "experiment_baseline_commit": "9a513eeed8a93c8ade695f7472b23aba9eb5032b",
+    "buckyos_version": "0.7.1",
+    "vaultwarden_version": "1.38.0",
+    "app_version": "0.0.3",
+    "runtime_rebuilt_this_round": false,
+    "runtime_basis": "previous readiness-fix rootfs; only a four-line source formatting change before commit",
+    "binaries_sha256": {
+      "scheduler": "dbebd01d3dac59af1f4f41bd0c8a8ffd08243d45bc2d4941ceee217a9e5b0cc5",
+      "control_panel": "f5276f327cf61c3d819caeee1c288c0f8f1d78edb4c837992a3aac45d120990c",
+      "node_daemon": "6de348fb028afda860734a9b48e8adf5210d1cda898ad6c321f623654841082e",
+      "gateway": "3e8359b6c18028cfbbcf4a7b83ea22dd1d7bcff257cc09bb5088b972cb2e41da"
+    },
+    "pikg_sha256": "62386ded9b1051ec51e662ad02aa30b7ca06d0be3949619d88b7eb8544380710"
+  },
+  "scope": {
+    "zone": "native-lab.test",
+    "ood": "ood1",
+    "isolation": [
+      "mount",
+      "net",
+      "pid",
+      "uts"
+    ],
+    "external_route": false,
+    "docker_socket": false,
+    "remote_204_touched": false,
+    "container_baseline_touched": false,
+    "synthetic_data_only": true,
+    "fresh_zone_provision_this_round": false,
+    "baseline": "independent copy of previous stopped 0.0.3 Zone; original unchanged"
+  },
+  "tasks": {
+    "uninstall-retain": {
+      "task_id": "t-081920312e4449f8b9c2f083248da132",
+      "phase": "Terminal",
+      "outcome": "Succeeded",
+      "task_elapsed_seconds": 16.053
+    },
+    "reinstall-retain": {
+      "task_id": "t-2703e4dd3e2144ce9ef573b50ea4e882",
+      "phase": "Terminal",
+      "outcome": "Succeeded"
+    },
+    "uninstall-delete": {
+      "task_id": "t-77e04c6881ad45a7b63c4936e086612e",
+      "phase": "Terminal",
+      "outcome": "Succeeded",
+      "task_elapsed_seconds": 21.05
+    },
+    "reinstall-delete": {
+      "task_id": "t-023008049bae44e8a31dc687f3fb60a3",
+      "phase": "Terminal",
+      "outcome": "Succeeded"
+    },
+    "final-delete": {
+      "task_id": "t-17609210edfa45dab36745d02e9c8f17",
+      "phase": "Terminal",
+      "outcome": "Succeeded",
+      "task_elapsed_seconds": 23.057
+    }
+  },
+  "node_removal_reports": {
+    "retain": {
+      "app_instance_id": "vaultwarden-native-probe.lab.bns.did@lab",
+      "node_id": "ood1",
+      "task_id": "t-081920312e4449f8b9c2f083248da132",
+      "data_disposition": "retain",
+      "kept_paths": [
+        "data/home/lab/.local/share/vaultwarden-native-probe.lab.bns.did",
+        "data/cache/lab/vaultwarden-native-probe.lab.bns.did",
+        "data/lab/vaultwarden-native-probe.lab.bns.did",
+        "data/cache/@rdb/lab/vaultwarden-native-probe.lab.bns.did",
+        "logs/apps/0eef585e54a58fb51765ce01b8e000a5c11fcb9e0a3ab4bb395d1acf960a8a97",
+        "storage/apps/0eef585e54a58fb51765ce01b8e000a5c11fcb9e0a3ab4bb395d1acf960a8a97"
+      ],
+      "removed_packages": [
+        "nightly-linux-amd64.amd64_linux_app.vaultwarden-native-probe.lab.bns.did#pkg:a61d5dbe6e88367fc08373c36673d706cc0583f68d5e979b5791dfbe6e1d7f60"
+      ],
+      "completed_at": 1798317431
+    },
+    "delete": {
+      "app_instance_id": "vaultwarden-native-probe.lab.bns.did@lab",
+      "node_id": "ood1",
+      "task_id": "t-77e04c6881ad45a7b63c4936e086612e",
+      "data_disposition": "delete",
+      "deleted_paths": [
+        "data/home/lab/.local/share/vaultwarden-native-probe.lab.bns.did",
+        "data/cache/lab/vaultwarden-native-probe.lab.bns.did",
+        "logs/apps/0eef585e54a58fb51765ce01b8e000a5c11fcb9e0a3ab4bb395d1acf960a8a97",
+        "storage/apps/0eef585e54a58fb51765ce01b8e000a5c11fcb9e0a3ab4bb395d1acf960a8a97",
+        "/tmp/buckyos/lab/vaultwarden-native-probe.lab.bns.did"
+      ],
+      "removed_packages": [
+        "nightly-linux-amd64.amd64_linux_app.vaultwarden-native-probe.lab.bns.did#pkg:a61d5dbe6e88367fc08373c36673d706cc0583f68d5e979b5791dfbe6e1d7f60"
+      ],
+      "completed_at": 1798317564
+    },
+    "final": {
+      "app_instance_id": "vaultwarden-native-probe.lab.bns.did@lab",
+      "node_id": "ood1",
+      "task_id": "t-17609210edfa45dab36745d02e9c8f17",
+      "data_disposition": "delete",
+      "deleted_paths": [
+        "data/home/lab/.local/share/vaultwarden-native-probe.lab.bns.did",
+        "data/cache/lab/vaultwarden-native-probe.lab.bns.did",
+        "logs/apps/0eef585e54a58fb51765ce01b8e000a5c11fcb9e0a3ab4bb395d1acf960a8a97",
+        "storage/apps/0eef585e54a58fb51765ce01b8e000a5c11fcb9e0a3ab4bb395d1acf960a8a97",
+        "/tmp/buckyos/lab/vaultwarden-native-probe.lab.bns.did"
+      ],
+      "removed_packages": [
+        "nightly-linux-amd64.amd64_linux_app.vaultwarden-native-probe.lab.bns.did#pkg:a61d5dbe6e88367fc08373c36673d706cc0583f68d5e979b5791dfbe6e1d7f60"
+      ],
+      "completed_at": 1798317707
+    }
+  },
+  "audits": {
+    "before-retain": {
+      "label": "seed-sentinels",
+      "processes": [
+        {
+          "pid": 479,
+          "uid": "65534\t65534\t65534\t65534",
+          "exe": "/opt/buckyos/bin/pkgs/nightly-linux-amd64.amd64_linux_app.vaultwarden-native-probe.lab.bns.did/a61d5dbe6e88367fc08373c36673d706cc0583f68d5e979b5791dfbe6e1d7f60.pkg/vaultwarden"
+        }
+      ],
+      "paths": {
+        "data": {
+          "exists": true,
+          "sentinel": "f8a0ee834bea712dbd09bac482535c30af6eadd360be2d42c947a26a5aeacd80"
+        },
+        "cache": {
+          "exists": true,
+          "sentinel": "b4e21f6ae81b2244593cd4cc957203855a9593804e4cd8707f79d9c74330b744"
+        },
+        "logs": {
+          "exists": true,
+          "sentinel": "8461fec21794b7bbf34034d83268fc372be3a3d637994092df35e1c033f1e5ca"
+        },
+        "storage": {
+          "exists": true,
+          "sentinel": "18c4c27de8ff29144f2011317aa0f8614b7f8bd1ad1ef2d784e4f7fbb7a541f6"
+        },
+        "tmp": {
+          "exists": true,
+          "sentinel": "8dfbade6c6ef3d5c2ab2504a68ce4efc80d065bb8f5e6a66bfae99b1ebde8860"
+        }
+      },
+      "neighbor": "c054893a974f2085fdad9987cfcddee6c4deaedc09751fb728a1fa9a68429572",
+      "backups": {
+        "backup-before-uninstall": {
+          "rsa_key.pem": "f08038a57636fdee32e46599366182e249f1909e0545a7466e0d80af508e9522",
+          "db.sqlite3": "a80e3a8c2957965cd71b98c3237228b7f9327f2523b28e74420bd2705da6c13d",
+          "config.json": "e74032280c554d0fed5694c8c972b37103c35e212d88bd1424e75a4c9e9c3aeb",
+          "lifecycle-file-fixture.bin": "e8ad0bd59ed81258106f76281a1eb6a5c5d014c8ac6f25b466b3d293566eb4cd",
+          "db.sqlite3-wal": "cb767919c6f720e284f8ae8ec4274cf028b6d6b6570143cb8dbfb9bc880b2d87",
+          "db.sqlite3-shm": "de7c8dce6558c78a1b416d36e58bf62f577cce8c7a3e1ca72ba3f6d7a7d691e9"
+        },
+        "final": {
+          "rsa_key.pem": "f08038a57636fdee32e46599366182e249f1909e0545a7466e0d80af508e9522",
+          "db.sqlite3": "a80e3a8c2957965cd71b98c3237228b7f9327f2523b28e74420bd2705da6c13d",
+          "config.json": "e74032280c554d0fed5694c8c972b37103c35e212d88bd1424e75a4c9e9c3aeb",
+          "lifecycle-file-fixture.bin": "e8ad0bd59ed81258106f76281a1eb6a5c5d014c8ac6f25b466b3d293566eb4cd",
+          "db.sqlite3-wal": "cb767919c6f720e284f8ae8ec4274cf028b6d6b6570143cb8dbfb9bc880b2d87",
+          "db.sqlite3-shm": "de7c8dce6558c78a1b416d36e58bf62f577cce8c7a3e1ca72ba3f6d7a7d691e9"
+        },
+        "pre-upgrade": {
+          "rsa_key.pem": "f08038a57636fdee32e46599366182e249f1909e0545a7466e0d80af508e9522",
+          "db.sqlite3": "6ea9f2ed1ab6ee3131a1238cb2b73bd56195bc22bc0b3be49f115aaa2b864398",
+          "config.json": "e74032280c554d0fed5694c8c972b37103c35e212d88bd1424e75a4c9e9c3aeb",
+          "db.sqlite3-wal": "2fc394ac580d4de34a5c3a465056722ed1555b8e9337268ece74dacb0505636a",
+          "db.sqlite3-shm": "73d1df948949586f12302c61d343b527ca9d93dcd380b166196d0b8e771ec369",
+          "lifecycle-file-fixture.bin": "e8ad0bd59ed81258106f76281a1eb6a5c5d014c8ac6f25b466b3d293566eb4cd"
+        }
+      },
+      "database": {
+        "quick_check": "ok",
+        "users": 1,
+        "ciphers": 2
+      },
+      "files": {
+        "rsa_key.pem": "f08038a57636fdee32e46599366182e249f1909e0545a7466e0d80af508e9522",
+        "config.json": "e74032280c554d0fed5694c8c972b37103c35e212d88bd1424e75a4c9e9c3aeb",
+        "lifecycle-file-fixture.bin": "e8ad0bd59ed81258106f76281a1eb6a5c5d014c8ac6f25b466b3d293566eb4cd"
+      },
+      "gateway": {
+        "code": 200,
+        "vaultwarden": true
+      }
+    },
+    "after-retain": {
+      "label": "after-retain",
+      "processes": [],
+      "paths": {
+        "data": {
+          "exists": true,
+          "sentinel": "f8a0ee834bea712dbd09bac482535c30af6eadd360be2d42c947a26a5aeacd80"
+        },
+        "cache": {
+          "exists": true,
+          "sentinel": "b4e21f6ae81b2244593cd4cc957203855a9593804e4cd8707f79d9c74330b744"
+        },
+        "logs": {
+          "exists": true,
+          "sentinel": "8461fec21794b7bbf34034d83268fc372be3a3d637994092df35e1c033f1e5ca"
+        },
+        "storage": {
+          "exists": true,
+          "sentinel": "18c4c27de8ff29144f2011317aa0f8614b7f8bd1ad1ef2d784e4f7fbb7a541f6"
+        },
+        "tmp": {
+          "exists": true,
+          "sentinel": "8dfbade6c6ef3d5c2ab2504a68ce4efc80d065bb8f5e6a66bfae99b1ebde8860"
+        }
+      },
+      "neighbor": "c054893a974f2085fdad9987cfcddee6c4deaedc09751fb728a1fa9a68429572",
+      "backups": {
+        "backup-before-uninstall": {
+          "rsa_key.pem": "f08038a57636fdee32e46599366182e249f1909e0545a7466e0d80af508e9522",
+          "db.sqlite3": "a80e3a8c2957965cd71b98c3237228b7f9327f2523b28e74420bd2705da6c13d",
+          "config.json": "e74032280c554d0fed5694c8c972b37103c35e212d88bd1424e75a4c9e9c3aeb",
+          "lifecycle-file-fixture.bin": "e8ad0bd59ed81258106f76281a1eb6a5c5d014c8ac6f25b466b3d293566eb4cd",
+          "db.sqlite3-wal": "cb767919c6f720e284f8ae8ec4274cf028b6d6b6570143cb8dbfb9bc880b2d87",
+          "db.sqlite3-shm": "de7c8dce6558c78a1b416d36e58bf62f577cce8c7a3e1ca72ba3f6d7a7d691e9"
+        },
+        "final": {
+          "rsa_key.pem": "f08038a57636fdee32e46599366182e249f1909e0545a7466e0d80af508e9522",
+          "db.sqlite3": "a80e3a8c2957965cd71b98c3237228b7f9327f2523b28e74420bd2705da6c13d",
+          "config.json": "e74032280c554d0fed5694c8c972b37103c35e212d88bd1424e75a4c9e9c3aeb",
+          "lifecycle-file-fixture.bin": "e8ad0bd59ed81258106f76281a1eb6a5c5d014c8ac6f25b466b3d293566eb4cd",
+          "db.sqlite3-wal": "cb767919c6f720e284f8ae8ec4274cf028b6d6b6570143cb8dbfb9bc880b2d87",
+          "db.sqlite3-shm": "de7c8dce6558c78a1b416d36e58bf62f577cce8c7a3e1ca72ba3f6d7a7d691e9"
+        },
+        "pre-upgrade": {
+          "rsa_key.pem": "f08038a57636fdee32e46599366182e249f1909e0545a7466e0d80af508e9522",
+          "db.sqlite3": "6ea9f2ed1ab6ee3131a1238cb2b73bd56195bc22bc0b3be49f115aaa2b864398",
+          "config.json": "e74032280c554d0fed5694c8c972b37103c35e212d88bd1424e75a4c9e9c3aeb",
+          "db.sqlite3-wal": "2fc394ac580d4de34a5c3a465056722ed1555b8e9337268ece74dacb0505636a",
+          "db.sqlite3-shm": "73d1df948949586f12302c61d343b527ca9d93dcd380b166196d0b8e771ec369",
+          "lifecycle-file-fixture.bin": "e8ad0bd59ed81258106f76281a1eb6a5c5d014c8ac6f25b466b3d293566eb4cd"
+        }
+      },
+      "database": {
+        "quick_check": "ok",
+        "users": 1,
+        "ciphers": 2
+      },
+      "files": {
+        "rsa_key.pem": "f08038a57636fdee32e46599366182e249f1909e0545a7466e0d80af508e9522",
+        "config.json": "e74032280c554d0fed5694c8c972b37103c35e212d88bd1424e75a4c9e9c3aeb",
+        "lifecycle-file-fixture.bin": "e8ad0bd59ed81258106f76281a1eb6a5c5d014c8ac6f25b466b3d293566eb4cd"
+      },
+      "gateway": {
+        "error": "URLError",
+        "vaultwarden": false
+      }
+    },
+    "after-retain-reinstall": {
+      "label": "after-retain-reinstall",
+      "processes": [
+        {
+          "pid": 1196,
+          "uid": "65534\t65534\t65534\t65534",
+          "exe": "/opt/buckyos/bin/pkgs/nightly-linux-amd64.amd64_linux_app.vaultwarden-native-probe.lab.bns.did/a61d5dbe6e88367fc08373c36673d706cc0583f68d5e979b5791dfbe6e1d7f60.pkg/vaultwarden"
+        }
+      ],
+      "paths": {
+        "data": {
+          "exists": true,
+          "sentinel": "f8a0ee834bea712dbd09bac482535c30af6eadd360be2d42c947a26a5aeacd80"
+        },
+        "cache": {
+          "exists": true,
+          "sentinel": "b4e21f6ae81b2244593cd4cc957203855a9593804e4cd8707f79d9c74330b744"
+        },
+        "logs": {
+          "exists": true,
+          "sentinel": "8461fec21794b7bbf34034d83268fc372be3a3d637994092df35e1c033f1e5ca"
+        },
+        "storage": {
+          "exists": true,
+          "sentinel": "18c4c27de8ff29144f2011317aa0f8614b7f8bd1ad1ef2d784e4f7fbb7a541f6"
+        },
+        "tmp": {
+          "exists": true,
+          "sentinel": "8dfbade6c6ef3d5c2ab2504a68ce4efc80d065bb8f5e6a66bfae99b1ebde8860"
+        }
+      },
+      "neighbor": "c054893a974f2085fdad9987cfcddee6c4deaedc09751fb728a1fa9a68429572",
+      "backups": {
+        "backup-before-uninstall": {
+          "rsa_key.pem": "f08038a57636fdee32e46599366182e249f1909e0545a7466e0d80af508e9522",
+          "db.sqlite3": "a80e3a8c2957965cd71b98c3237228b7f9327f2523b28e74420bd2705da6c13d",
+          "config.json": "e74032280c554d0fed5694c8c972b37103c35e212d88bd1424e75a4c9e9c3aeb",
+          "lifecycle-file-fixture.bin": "e8ad0bd59ed81258106f76281a1eb6a5c5d014c8ac6f25b466b3d293566eb4cd",
+          "db.sqlite3-wal": "cb767919c6f720e284f8ae8ec4274cf028b6d6b6570143cb8dbfb9bc880b2d87",
+          "db.sqlite3-shm": "de7c8dce6558c78a1b416d36e58bf62f577cce8c7a3e1ca72ba3f6d7a7d691e9"
+        },
+        "final": {
+          "rsa_key.pem": "f08038a57636fdee32e46599366182e249f1909e0545a7466e0d80af508e9522",
+          "db.sqlite3": "a80e3a8c2957965cd71b98c3237228b7f9327f2523b28e74420bd2705da6c13d",
+          "config.json": "e74032280c554d0fed5694c8c972b37103c35e212d88bd1424e75a4c9e9c3aeb",
+          "lifecycle-file-fixture.bin": "e8ad0bd59ed81258106f76281a1eb6a5c5d014c8ac6f25b466b3d293566eb4cd",
+          "db.sqlite3-wal": "cb767919c6f720e284f8ae8ec4274cf028b6d6b6570143cb8dbfb9bc880b2d87",
+          "db.sqlite3-shm": "de7c8dce6558c78a1b416d36e58bf62f577cce8c7a3e1ca72ba3f6d7a7d691e9"
+        },
+        "pre-upgrade": {
+          "rsa_key.pem": "f08038a57636fdee32e46599366182e249f1909e0545a7466e0d80af508e9522",
+          "db.sqlite3": "6ea9f2ed1ab6ee3131a1238cb2b73bd56195bc22bc0b3be49f115aaa2b864398",
+          "config.json": "e74032280c554d0fed5694c8c972b37103c35e212d88bd1424e75a4c9e9c3aeb",
+          "db.sqlite3-wal": "2fc394ac580d4de34a5c3a465056722ed1555b8e9337268ece74dacb0505636a",
+          "db.sqlite3-shm": "73d1df948949586f12302c61d343b527ca9d93dcd380b166196d0b8e771ec369",
+          "lifecycle-file-fixture.bin": "e8ad0bd59ed81258106f76281a1eb6a5c5d014c8ac6f25b466b3d293566eb4cd"
+        }
+      },
+      "database": {
+        "quick_check": "ok",
+        "users": 1,
+        "ciphers": 2
+      },
+      "files": {
+        "rsa_key.pem": "f08038a57636fdee32e46599366182e249f1909e0545a7466e0d80af508e9522",
+        "config.json": "e74032280c554d0fed5694c8c972b37103c35e212d88bd1424e75a4c9e9c3aeb",
+        "lifecycle-file-fixture.bin": "e8ad0bd59ed81258106f76281a1eb6a5c5d014c8ac6f25b466b3d293566eb4cd"
+      },
+      "gateway": {
+        "code": 200,
+        "vaultwarden": true
+      }
+    },
+    "before-delete": {
+      "label": "before-delete",
+      "processes": [
+        {
+          "pid": 1765,
+          "uid": "65534\t65534\t65534\t65534",
+          "exe": "/opt/buckyos/bin/pkgs/nightly-linux-amd64.amd64_linux_app.vaultwarden-native-probe.lab.bns.did/a61d5dbe6e88367fc08373c36673d706cc0583f68d5e979b5791dfbe6e1d7f60.pkg/vaultwarden"
+        }
+      ],
+      "paths": {
+        "data": {
+          "exists": true,
+          "sentinel": "f8a0ee834bea712dbd09bac482535c30af6eadd360be2d42c947a26a5aeacd80"
+        },
+        "cache": {
+          "exists": true,
+          "sentinel": "b4e21f6ae81b2244593cd4cc957203855a9593804e4cd8707f79d9c74330b744"
+        },
+        "logs": {
+          "exists": true,
+          "sentinel": "8461fec21794b7bbf34034d83268fc372be3a3d637994092df35e1c033f1e5ca"
+        },
+        "storage": {
+          "exists": true,
+          "sentinel": "18c4c27de8ff29144f2011317aa0f8614b7f8bd1ad1ef2d784e4f7fbb7a541f6"
+        },
+        "tmp": {
+          "exists": true,
+          "sentinel": "8dfbade6c6ef3d5c2ab2504a68ce4efc80d065bb8f5e6a66bfae99b1ebde8860"
+        }
+      },
+      "neighbor": "c054893a974f2085fdad9987cfcddee6c4deaedc09751fb728a1fa9a68429572",
+      "backups": {
+        "backup-before-delete": {
+          "rsa_key.pem": "f08038a57636fdee32e46599366182e249f1909e0545a7466e0d80af508e9522",
+          "db.sqlite3": "1f06c706c1b014dd24b97092def4d023a04261423b39a1bed8eb77de04b2d396",
+          "config.json": "e74032280c554d0fed5694c8c972b37103c35e212d88bd1424e75a4c9e9c3aeb",
+          "lifecycle-file-fixture.bin": "e8ad0bd59ed81258106f76281a1eb6a5c5d014c8ac6f25b466b3d293566eb4cd",
+          "uninstall-sentinel.txt": "f8a0ee834bea712dbd09bac482535c30af6eadd360be2d42c947a26a5aeacd80",
+          "db.sqlite3-wal": "94d9127ebde93095dbc63b340b5c5bb2f74105302e820c716e5a64a5a4ffd877",
+          "db.sqlite3-shm": "2b5baf8851abae98124c0e5684a20a8d789eaa15d33b109d4aea6965ec937f14"
+        },
+        "backup-before-uninstall": {
+          "rsa_key.pem": "f08038a57636fdee32e46599366182e249f1909e0545a7466e0d80af508e9522",
+          "db.sqlite3": "a80e3a8c2957965cd71b98c3237228b7f9327f2523b28e74420bd2705da6c13d",
+          "config.json": "e74032280c554d0fed5694c8c972b37103c35e212d88bd1424e75a4c9e9c3aeb",
+          "lifecycle-file-fixture.bin": "e8ad0bd59ed81258106f76281a1eb6a5c5d014c8ac6f25b466b3d293566eb4cd",
+          "db.sqlite3-wal": "cb767919c6f720e284f8ae8ec4274cf028b6d6b6570143cb8dbfb9bc880b2d87",
+          "db.sqlite3-shm": "de7c8dce6558c78a1b416d36e58bf62f577cce8c7a3e1ca72ba3f6d7a7d691e9"
+        },
+        "final": {
+          "rsa_key.pem": "f08038a57636fdee32e46599366182e249f1909e0545a7466e0d80af508e9522",
+          "db.sqlite3": "a80e3a8c2957965cd71b98c3237228b7f9327f2523b28e74420bd2705da6c13d",
+          "config.json": "e74032280c554d0fed5694c8c972b37103c35e212d88bd1424e75a4c9e9c3aeb",
+          "lifecycle-file-fixture.bin": "e8ad0bd59ed81258106f76281a1eb6a5c5d014c8ac6f25b466b3d293566eb4cd",
+          "db.sqlite3-wal": "cb767919c6f720e284f8ae8ec4274cf028b6d6b6570143cb8dbfb9bc880b2d87",
+          "db.sqlite3-shm": "de7c8dce6558c78a1b416d36e58bf62f577cce8c7a3e1ca72ba3f6d7a7d691e9"
+        },
+        "pre-upgrade": {
+          "rsa_key.pem": "f08038a57636fdee32e46599366182e249f1909e0545a7466e0d80af508e9522",
+          "db.sqlite3": "6ea9f2ed1ab6ee3131a1238cb2b73bd56195bc22bc0b3be49f115aaa2b864398",
+          "config.json": "e74032280c554d0fed5694c8c972b37103c35e212d88bd1424e75a4c9e9c3aeb",
+          "db.sqlite3-wal": "2fc394ac580d4de34a5c3a465056722ed1555b8e9337268ece74dacb0505636a",
+          "db.sqlite3-shm": "73d1df948949586f12302c61d343b527ca9d93dcd380b166196d0b8e771ec369",
+          "lifecycle-file-fixture.bin": "e8ad0bd59ed81258106f76281a1eb6a5c5d014c8ac6f25b466b3d293566eb4cd"
+        }
+      },
+      "database": {
+        "quick_check": "ok",
+        "users": 1,
+        "ciphers": 2
+      },
+      "files": {
+        "rsa_key.pem": "f08038a57636fdee32e46599366182e249f1909e0545a7466e0d80af508e9522",
+        "config.json": "e74032280c554d0fed5694c8c972b37103c35e212d88bd1424e75a4c9e9c3aeb",
+        "lifecycle-file-fixture.bin": "e8ad0bd59ed81258106f76281a1eb6a5c5d014c8ac6f25b466b3d293566eb4cd"
+      },
+      "gateway": {
+        "code": 200,
+        "vaultwarden": true
+      }
+    },
+    "after-delete": {
+      "label": "after-delete",
+      "processes": [],
+      "paths": {
+        "data": {
+          "exists": false,
+          "sentinel": null
+        },
+        "cache": {
+          "exists": false,
+          "sentinel": null
+        },
+        "logs": {
+          "exists": false,
+          "sentinel": null
+        },
+        "storage": {
+          "exists": false,
+          "sentinel": null
+        },
+        "tmp": {
+          "exists": false,
+          "sentinel": null
+        }
+      },
+      "neighbor": "c054893a974f2085fdad9987cfcddee6c4deaedc09751fb728a1fa9a68429572",
+      "backups": {
+        "backup-before-delete": {
+          "rsa_key.pem": "f08038a57636fdee32e46599366182e249f1909e0545a7466e0d80af508e9522",
+          "db.sqlite3": "1f06c706c1b014dd24b97092def4d023a04261423b39a1bed8eb77de04b2d396",
+          "config.json": "e74032280c554d0fed5694c8c972b37103c35e212d88bd1424e75a4c9e9c3aeb",
+          "lifecycle-file-fixture.bin": "e8ad0bd59ed81258106f76281a1eb6a5c5d014c8ac6f25b466b3d293566eb4cd",
+          "uninstall-sentinel.txt": "f8a0ee834bea712dbd09bac482535c30af6eadd360be2d42c947a26a5aeacd80",
+          "db.sqlite3-wal": "94d9127ebde93095dbc63b340b5c5bb2f74105302e820c716e5a64a5a4ffd877",
+          "db.sqlite3-shm": "2b5baf8851abae98124c0e5684a20a8d789eaa15d33b109d4aea6965ec937f14"
+        },
+        "backup-before-uninstall": {
+          "rsa_key.pem": "f08038a57636fdee32e46599366182e249f1909e0545a7466e0d80af508e9522",
+          "db.sqlite3": "a80e3a8c2957965cd71b98c3237228b7f9327f2523b28e74420bd2705da6c13d",
+          "config.json": "e74032280c554d0fed5694c8c972b37103c35e212d88bd1424e75a4c9e9c3aeb",
+          "lifecycle-file-fixture.bin": "e8ad0bd59ed81258106f76281a1eb6a5c5d014c8ac6f25b466b3d293566eb4cd",
+          "db.sqlite3-wal": "cb767919c6f720e284f8ae8ec4274cf028b6d6b6570143cb8dbfb9bc880b2d87",
+          "db.sqlite3-shm": "de7c8dce6558c78a1b416d36e58bf62f577cce8c7a3e1ca72ba3f6d7a7d691e9"
+        },
+        "final": {
+          "rsa_key.pem": "f08038a57636fdee32e46599366182e249f1909e0545a7466e0d80af508e9522",
+          "db.sqlite3": "a80e3a8c2957965cd71b98c3237228b7f9327f2523b28e74420bd2705da6c13d",
+          "config.json": "e74032280c554d0fed5694c8c972b37103c35e212d88bd1424e75a4c9e9c3aeb",
+          "lifecycle-file-fixture.bin": "e8ad0bd59ed81258106f76281a1eb6a5c5d014c8ac6f25b466b3d293566eb4cd",
+          "db.sqlite3-wal": "cb767919c6f720e284f8ae8ec4274cf028b6d6b6570143cb8dbfb9bc880b2d87",
+          "db.sqlite3-shm": "de7c8dce6558c78a1b416d36e58bf62f577cce8c7a3e1ca72ba3f6d7a7d691e9"
+        },
+        "pre-upgrade": {
+          "rsa_key.pem": "f08038a57636fdee32e46599366182e249f1909e0545a7466e0d80af508e9522",
+          "db.sqlite3": "6ea9f2ed1ab6ee3131a1238cb2b73bd56195bc22bc0b3be49f115aaa2b864398",
+          "config.json": "e74032280c554d0fed5694c8c972b37103c35e212d88bd1424e75a4c9e9c3aeb",
+          "db.sqlite3-wal": "2fc394ac580d4de34a5c3a465056722ed1555b8e9337268ece74dacb0505636a",
+          "db.sqlite3-shm": "73d1df948949586f12302c61d343b527ca9d93dcd380b166196d0b8e771ec369",
+          "lifecycle-file-fixture.bin": "e8ad0bd59ed81258106f76281a1eb6a5c5d014c8ac6f25b466b3d293566eb4cd"
+        }
+      },
+      "files": {
+        "rsa_key.pem": null,
+        "config.json": null,
+        "lifecycle-file-fixture.bin": null
+      },
+      "gateway": {
+        "error": "URLError",
+        "vaultwarden": false
+      }
+    },
+    "after-delete-reinstall": {
+      "label": "after-delete-reinstall",
+      "processes": [
+        {
+          "pid": 2571,
+          "uid": "65534\t65534\t65534\t65534",
+          "exe": "/opt/buckyos/bin/pkgs/nightly-linux-amd64.amd64_linux_app.vaultwarden-native-probe.lab.bns.did/a61d5dbe6e88367fc08373c36673d706cc0583f68d5e979b5791dfbe6e1d7f60.pkg/vaultwarden"
+        }
+      ],
+      "paths": {
+        "data": {
+          "exists": true,
+          "sentinel": null
+        },
+        "cache": {
+          "exists": true,
+          "sentinel": null
+        },
+        "logs": {
+          "exists": true,
+          "sentinel": null
+        },
+        "storage": {
+          "exists": true,
+          "sentinel": null
+        },
+        "tmp": {
+          "exists": true,
+          "sentinel": null
+        }
+      },
+      "neighbor": "c054893a974f2085fdad9987cfcddee6c4deaedc09751fb728a1fa9a68429572",
+      "backups": {
+        "backup-before-delete": {
+          "rsa_key.pem": "f08038a57636fdee32e46599366182e249f1909e0545a7466e0d80af508e9522",
+          "db.sqlite3": "1f06c706c1b014dd24b97092def4d023a04261423b39a1bed8eb77de04b2d396",
+          "config.json": "e74032280c554d0fed5694c8c972b37103c35e212d88bd1424e75a4c9e9c3aeb",
+          "lifecycle-file-fixture.bin": "e8ad0bd59ed81258106f76281a1eb6a5c5d014c8ac6f25b466b3d293566eb4cd",
+          "uninstall-sentinel.txt": "f8a0ee834bea712dbd09bac482535c30af6eadd360be2d42c947a26a5aeacd80",
+          "db.sqlite3-wal": "94d9127ebde93095dbc63b340b5c5bb2f74105302e820c716e5a64a5a4ffd877",
+          "db.sqlite3-shm": "2b5baf8851abae98124c0e5684a20a8d789eaa15d33b109d4aea6965ec937f14"
+        },
+        "backup-before-uninstall": {
+          "rsa_key.pem": "f08038a57636fdee32e46599366182e249f1909e0545a7466e0d80af508e9522",
+          "db.sqlite3": "a80e3a8c2957965cd71b98c3237228b7f9327f2523b28e74420bd2705da6c13d",
+          "config.json": "e74032280c554d0fed5694c8c972b37103c35e212d88bd1424e75a4c9e9c3aeb",
+          "lifecycle-file-fixture.bin": "e8ad0bd59ed81258106f76281a1eb6a5c5d014c8ac6f25b466b3d293566eb4cd",
+          "db.sqlite3-wal": "cb767919c6f720e284f8ae8ec4274cf028b6d6b6570143cb8dbfb9bc880b2d87",
+          "db.sqlite3-shm": "de7c8dce6558c78a1b416d36e58bf62f577cce8c7a3e1ca72ba3f6d7a7d691e9"
+        },
+        "final": {
+          "rsa_key.pem": "f08038a57636fdee32e46599366182e249f1909e0545a7466e0d80af508e9522",
+          "db.sqlite3": "a80e3a8c2957965cd71b98c3237228b7f9327f2523b28e74420bd2705da6c13d",
+          "config.json": "e74032280c554d0fed5694c8c972b37103c35e212d88bd1424e75a4c9e9c3aeb",
+          "lifecycle-file-fixture.bin": "e8ad0bd59ed81258106f76281a1eb6a5c5d014c8ac6f25b466b3d293566eb4cd",
+          "db.sqlite3-wal": "cb767919c6f720e284f8ae8ec4274cf028b6d6b6570143cb8dbfb9bc880b2d87",
+          "db.sqlite3-shm": "de7c8dce6558c78a1b416d36e58bf62f577cce8c7a3e1ca72ba3f6d7a7d691e9"
+        },
+        "pre-upgrade": {
+          "rsa_key.pem": "f08038a57636fdee32e46599366182e249f1909e0545a7466e0d80af508e9522",
+          "db.sqlite3": "6ea9f2ed1ab6ee3131a1238cb2b73bd56195bc22bc0b3be49f115aaa2b864398",
+          "config.json": "e74032280c554d0fed5694c8c972b37103c35e212d88bd1424e75a4c9e9c3aeb",
+          "db.sqlite3-wal": "2fc394ac580d4de34a5c3a465056722ed1555b8e9337268ece74dacb0505636a",
+          "db.sqlite3-shm": "73d1df948949586f12302c61d343b527ca9d93dcd380b166196d0b8e771ec369",
+          "lifecycle-file-fixture.bin": "e8ad0bd59ed81258106f76281a1eb6a5c5d014c8ac6f25b466b3d293566eb4cd"
+        }
+      },
+      "database": {
+        "quick_check": "ok",
+        "users": 0,
+        "ciphers": 0
+      },
+      "files": {
+        "rsa_key.pem": "ba03d6ff763ac065232e44ee361ceb167890bc1a02058e2c7408aeafe6b6cd4d",
+        "config.json": null,
+        "lifecycle-file-fixture.bin": null
+      },
+      "gateway": {
+        "code": 200,
+        "vaultwarden": true
+      }
+    },
+    "after-final-delete": {
+      "label": "after-final-delete",
+      "processes": [],
+      "paths": {
+        "data": {
+          "exists": false,
+          "sentinel": null
+        },
+        "cache": {
+          "exists": false,
+          "sentinel": null
+        },
+        "logs": {
+          "exists": false,
+          "sentinel": null
+        },
+        "storage": {
+          "exists": false,
+          "sentinel": null
+        },
+        "tmp": {
+          "exists": false,
+          "sentinel": null
+        }
+      },
+      "neighbor": "c054893a974f2085fdad9987cfcddee6c4deaedc09751fb728a1fa9a68429572",
+      "backups": {
+        "backup-before-delete": {
+          "rsa_key.pem": "f08038a57636fdee32e46599366182e249f1909e0545a7466e0d80af508e9522",
+          "db.sqlite3": "1f06c706c1b014dd24b97092def4d023a04261423b39a1bed8eb77de04b2d396",
+          "config.json": "e74032280c554d0fed5694c8c972b37103c35e212d88bd1424e75a4c9e9c3aeb",
+          "lifecycle-file-fixture.bin": "e8ad0bd59ed81258106f76281a1eb6a5c5d014c8ac6f25b466b3d293566eb4cd",
+          "uninstall-sentinel.txt": "f8a0ee834bea712dbd09bac482535c30af6eadd360be2d42c947a26a5aeacd80",
+          "db.sqlite3-wal": "94d9127ebde93095dbc63b340b5c5bb2f74105302e820c716e5a64a5a4ffd877",
+          "db.sqlite3-shm": "2b5baf8851abae98124c0e5684a20a8d789eaa15d33b109d4aea6965ec937f14"
+        },
+        "backup-before-uninstall": {
+          "rsa_key.pem": "f08038a57636fdee32e46599366182e249f1909e0545a7466e0d80af508e9522",
+          "db.sqlite3": "a80e3a8c2957965cd71b98c3237228b7f9327f2523b28e74420bd2705da6c13d",
+          "config.json": "e74032280c554d0fed5694c8c972b37103c35e212d88bd1424e75a4c9e9c3aeb",
+          "lifecycle-file-fixture.bin": "e8ad0bd59ed81258106f76281a1eb6a5c5d014c8ac6f25b466b3d293566eb4cd",
+          "db.sqlite3-wal": "cb767919c6f720e284f8ae8ec4274cf028b6d6b6570143cb8dbfb9bc880b2d87",
+          "db.sqlite3-shm": "de7c8dce6558c78a1b416d36e58bf62f577cce8c7a3e1ca72ba3f6d7a7d691e9"
+        },
+        "final": {
+          "rsa_key.pem": "f08038a57636fdee32e46599366182e249f1909e0545a7466e0d80af508e9522",
+          "db.sqlite3": "a80e3a8c2957965cd71b98c3237228b7f9327f2523b28e74420bd2705da6c13d",
+          "config.json": "e74032280c554d0fed5694c8c972b37103c35e212d88bd1424e75a4c9e9c3aeb",
+          "lifecycle-file-fixture.bin": "e8ad0bd59ed81258106f76281a1eb6a5c5d014c8ac6f25b466b3d293566eb4cd",
+          "db.sqlite3-wal": "cb767919c6f720e284f8ae8ec4274cf028b6d6b6570143cb8dbfb9bc880b2d87",
+          "db.sqlite3-shm": "de7c8dce6558c78a1b416d36e58bf62f577cce8c7a3e1ca72ba3f6d7a7d691e9"
+        },
+        "pre-upgrade": {
+          "rsa_key.pem": "f08038a57636fdee32e46599366182e249f1909e0545a7466e0d80af508e9522",
+          "db.sqlite3": "6ea9f2ed1ab6ee3131a1238cb2b73bd56195bc22bc0b3be49f115aaa2b864398",
+          "config.json": "e74032280c554d0fed5694c8c972b37103c35e212d88bd1424e75a4c9e9c3aeb",
+          "db.sqlite3-wal": "2fc394ac580d4de34a5c3a465056722ed1555b8e9337268ece74dacb0505636a",
+          "db.sqlite3-shm": "73d1df948949586f12302c61d343b527ca9d93dcd380b166196d0b8e771ec369",
+          "lifecycle-file-fixture.bin": "e8ad0bd59ed81258106f76281a1eb6a5c5d014c8ac6f25b466b3d293566eb4cd"
+        }
+      },
+      "files": {
+        "rsa_key.pem": null,
+        "config.json": null,
+        "lifecycle-file-fixture.bin": null
+      },
+      "gateway": {
+        "error": "URLError",
+        "vaultwarden": false
+      }
+    },
+    "final-confirm": {
+      "label": "final-confirm",
+      "processes": [],
+      "paths": {
+        "data": {
+          "exists": false,
+          "sentinel": null
+        },
+        "cache": {
+          "exists": false,
+          "sentinel": null
+        },
+        "logs": {
+          "exists": false,
+          "sentinel": null
+        },
+        "storage": {
+          "exists": false,
+          "sentinel": null
+        },
+        "tmp": {
+          "exists": false,
+          "sentinel": null
+        }
+      },
+      "neighbor": "c054893a974f2085fdad9987cfcddee6c4deaedc09751fb728a1fa9a68429572",
+      "backups": {
+        "backup-before-delete": {
+          "rsa_key.pem": "f08038a57636fdee32e46599366182e249f1909e0545a7466e0d80af508e9522",
+          "db.sqlite3": "1f06c706c1b014dd24b97092def4d023a04261423b39a1bed8eb77de04b2d396",
+          "config.json": "e74032280c554d0fed5694c8c972b37103c35e212d88bd1424e75a4c9e9c3aeb",
+          "lifecycle-file-fixture.bin": "e8ad0bd59ed81258106f76281a1eb6a5c5d014c8ac6f25b466b3d293566eb4cd",
+          "uninstall-sentinel.txt": "f8a0ee834bea712dbd09bac482535c30af6eadd360be2d42c947a26a5aeacd80",
+          "db.sqlite3-wal": "94d9127ebde93095dbc63b340b5c5bb2f74105302e820c716e5a64a5a4ffd877",
+          "db.sqlite3-shm": "2b5baf8851abae98124c0e5684a20a8d789eaa15d33b109d4aea6965ec937f14"
+        },
+        "backup-before-uninstall": {
+          "rsa_key.pem": "f08038a57636fdee32e46599366182e249f1909e0545a7466e0d80af508e9522",
+          "db.sqlite3": "a80e3a8c2957965cd71b98c3237228b7f9327f2523b28e74420bd2705da6c13d",
+          "config.json": "e74032280c554d0fed5694c8c972b37103c35e212d88bd1424e75a4c9e9c3aeb",
+          "lifecycle-file-fixture.bin": "e8ad0bd59ed81258106f76281a1eb6a5c5d014c8ac6f25b466b3d293566eb4cd",
+          "db.sqlite3-wal": "cb767919c6f720e284f8ae8ec4274cf028b6d6b6570143cb8dbfb9bc880b2d87",
+          "db.sqlite3-shm": "de7c8dce6558c78a1b416d36e58bf62f577cce8c7a3e1ca72ba3f6d7a7d691e9"
+        },
+        "final": {
+          "rsa_key.pem": "f08038a57636fdee32e46599366182e249f1909e0545a7466e0d80af508e9522",
+          "db.sqlite3": "a80e3a8c2957965cd71b98c3237228b7f9327f2523b28e74420bd2705da6c13d",
+          "config.json": "e74032280c554d0fed5694c8c972b37103c35e212d88bd1424e75a4c9e9c3aeb",
+          "lifecycle-file-fixture.bin": "e8ad0bd59ed81258106f76281a1eb6a5c5d014c8ac6f25b466b3d293566eb4cd",
+          "db.sqlite3-wal": "cb767919c6f720e284f8ae8ec4274cf028b6d6b6570143cb8dbfb9bc880b2d87",
+          "db.sqlite3-shm": "de7c8dce6558c78a1b416d36e58bf62f577cce8c7a3e1ca72ba3f6d7a7d691e9"
+        },
+        "pre-upgrade": {
+          "rsa_key.pem": "f08038a57636fdee32e46599366182e249f1909e0545a7466e0d80af508e9522",
+          "db.sqlite3": "6ea9f2ed1ab6ee3131a1238cb2b73bd56195bc22bc0b3be49f115aaa2b864398",
+          "config.json": "e74032280c554d0fed5694c8c972b37103c35e212d88bd1424e75a4c9e9c3aeb",
+          "db.sqlite3-wal": "2fc394ac580d4de34a5c3a465056722ed1555b8e9337268ece74dacb0505636a",
+          "db.sqlite3-shm": "73d1df948949586f12302c61d343b527ca9d93dcd380b166196d0b8e771ec369",
+          "lifecycle-file-fixture.bin": "e8ad0bd59ed81258106f76281a1eb6a5c5d014c8ac6f25b466b3d293566eb4cd"
+        }
+      },
+      "files": {
+        "rsa_key.pem": null,
+        "config.json": null,
+        "lifecycle-file-fixture.bin": null
+      },
+      "gateway": {
+        "error": "URLError",
+        "vaultwarden": false
+      }
+    }
+  },
+  "retain_business": {
+    "mode": "verify",
+    "gateway": true,
+    "fresh_login": true,
+    "synthetic_ciphers": 2,
+    "cipher_preserved": true,
+    "cipher_payload_sha256": "6cef58cfb4dbfb0d348f13cb6808bcdbaee1dfa0667132a0b0d57940052b324f",
+    "fixture": "opaque API fixture; not a Web Vault encryption/client test"
+  },
+  "retain_gateway": {
+    "checks": {
+      "/": {
+        "status": 200,
+        "bytes": 23186
+      },
+      "/api/config": {
+        "status": 200,
+        "bytes": 717,
+        "domain_correct": true,
+        "registration_closed": true
+      },
+      "/api/sync": {
+        "status": 401,
+        "bytes": 440
+      },
+      "/app/main.vw-client-001.3448c77e56e276fa3.js": {
+        "status": 200,
+        "bytes": 6078632,
+        "sha256": "3448c77e56e276fa3275302d1284ce43ca76aa6a1e24b757cd1311a92be9854a"
+      },
+      "websocket": {
+        "upgrade_status": 101,
+        "signalr_handshake": "passed"
+      }
+    },
+    "processes": [
+      {
+        "pid": 1196,
+        "uid": "65534\t65534\t65534\t65534",
+        "gid": "65534\t65534\t65534\t65534",
+        "no_new_privs": "1",
+        "seccomp": "2",
+        "platform_app_token_present": false,
+        "elf_sha256": "493a8db74b01082baa7a8ce1f36294c7dd2af09e2eeb1b6d6388f4d54d3057b9"
+      }
+    ]
+  },
+  "fresh_gateway": {
+    "/": {
+      "status": 200,
+      "bytes": 23186
+    },
+    "/api/config": {
+      "status": 200,
+      "bytes": 617,
+      "domain": "http://localhost:10016",
+      "registration_closed": true
+    },
+    "/app/main.vw-client-001.3448c77e56e276fa3.js": {
+      "status": 200,
+      "bytes": 6078632
+    },
+    "unauthenticated_sync": 401,
+    "old_account_login": {
+      "status": 400,
+      "error": ""
+    },
+    "websocket": {
+      "upgrade_status": 101,
+      "signalr_handshake": "passed"
+    }
+  },
+  "residual_before_final_delete": {
+    "label": "before-final-delete",
+    "files": {
+      "local/app_native/logs/0eef585e54a58fb51765ce01b8e000a5c11fcb9e0a3ab4bb395d1acf960a8a97.log": {
+        "exists": true,
+        "bytes": 15150,
+        "sha256": "562782169ef01c10919642615ac2e92b631ef246a8ff98b139d0c4bd8858fc40",
+        "inode": 106820,
+        "uid": 0,
+        "mode": "0o644"
+      },
+      "local/app_native/0eef585e54a58fb51765ce01b8e000a5c11fcb9e0a3ab4bb395d1acf960a8a97.json": {
+        "exists": true,
+        "bytes": 297,
+        "sha256": "2ed29a02862d001713e1e46c18ad728cd02118260e6942db74fe779a1e12b35f",
+        "inode": 109474,
+        "uid": 0,
+        "mode": "0o644"
+      },
+      "local/app_native/0eef585e54a58fb51765ce01b8e000a5c11fcb9e0a3ab4bb395d1acf960a8a97.failure.json": {
+        "exists": false
+      }
+    },
+    "packages": [
+      {
+        "path": "bin/pkgs/nightly-linux-amd64.amd64_linux_app.vaultwarden-native-probe.lab.bns.did/37ecdd9897a383013563bc62478f5cfc79b7ce71c0fe565e41085d46bad2f2b3.pkg",
+        "file_bytes": 233040739
+      },
+      {
+        "path": "bin/pkgs/nightly-linux-amd64.amd64_linux_app.vaultwarden-native-probe.lab.bns.did/62a98de15a881bac8c6e44e279c3c4ed09e5a5195923eb71457d0db8bf5a9e40.pkg",
+        "file_bytes": 233041270
+      },
+      {
+        "path": "bin/pkgs/nightly-linux-amd64.amd64_linux_app.vaultwarden-native-probe.lab.bns.did/a61d5dbe6e88367fc08373c36673d706cc0583f68d5e979b5791dfbe6e1d7f60.pkg",
+        "file_bytes": 233041270
+      }
+    ]
+  },
+  "residual_after_final_delete": {
+    "label": "after-final-delete",
+    "files": {
+      "local/app_native/logs/0eef585e54a58fb51765ce01b8e000a5c11fcb9e0a3ab4bb395d1acf960a8a97.log": {
+        "exists": true,
+        "bytes": 15150,
+        "sha256": "562782169ef01c10919642615ac2e92b631ef246a8ff98b139d0c4bd8858fc40",
+        "inode": 106820,
+        "uid": 0,
+        "mode": "0o644"
+      },
+      "local/app_native/0eef585e54a58fb51765ce01b8e000a5c11fcb9e0a3ab4bb395d1acf960a8a97.json": {
+        "exists": false
+      },
+      "local/app_native/0eef585e54a58fb51765ce01b8e000a5c11fcb9e0a3ab4bb395d1acf960a8a97.failure.json": {
+        "exists": false
+      }
+    },
+    "packages": [
+      {
+        "path": "bin/pkgs/nightly-linux-amd64.amd64_linux_app.vaultwarden-native-probe.lab.bns.did/37ecdd9897a383013563bc62478f5cfc79b7ce71c0fe565e41085d46bad2f2b3.pkg",
+        "file_bytes": 233040739
+      },
+      {
+        "path": "bin/pkgs/nightly-linux-amd64.amd64_linux_app.vaultwarden-native-probe.lab.bns.did/62a98de15a881bac8c6e44e279c3c4ed09e5a5195923eb71457d0db8bf5a9e40.pkg",
+        "file_bytes": 233041270
+      }
+    ]
+  },
+  "findings": {
+    "BKO-VW-014": {
+      "status": "observed; cleanup/retention semantics to confirm",
+      "observation": "native supervisor stdout/stderr log unchanged after successful delete and absent from removal receipt",
+      "bytes": 15150
+    },
+    "historic_package_cache": {
+      "status": "observed; GC/ownership policy not yet confirmed",
+      "versions": [
+        "0.0.2",
+        "failed 0.0.4"
+      ],
+      "unpacked_file_bytes": 466082009
+    },
+    "BKO-VW-012": "unchanged",
+    "BKO-VW-013": "unchanged"
+  },
+  "host_after": {
+    "host_buckyos_root_present": false,
+    "service_processes": [],
+    "namespace_exited": true,
+    "docker_unchanged": true
+  },
+  "archive": "private/linux-native-uninstall-20261227/",
+  "limitations": [
+    "opaque API fixtures, not Web Vault decryption or native attachment API acceptance",
+    "no native backup restore to new instance this round",
+    "no database schema migration/downgrade",
+    "no HTTPS/SN, remote OOD or Windows validation",
+    "no offline-node removal, concurrent reinstall or shared package GC stress",
+    "historical baseline formatting and all-target Clippy failures recorded separately"
+  ],
+  "new_platform_runtime_changes": false,
+  "pushed": false,
+  "external_issues_created": false,
+  "archive_verification": {
+    "backup_files_verified": 25,
+    "runtime_binaries_verified": 4,
+    "backup_counts": {
+      "backup-before-delete": {
+        "integrity": "ok",
+        "users": 1,
+        "ciphers": 2
+      },
+      "backup-before-uninstall": {
+        "integrity": "ok",
+        "users": 1,
+        "ciphers": 2
+      },
+      "final": {
+        "integrity": "ok",
+        "users": 1,
+        "ciphers": 2
+      },
+      "pre-upgrade": {
+        "integrity": "ok",
+        "users": 1,
+        "ciphers": 1
+      }
+    },
+    "sqlite_check_uses_disposable_copy": true,
+    "initial_readonly_probe_changed_shm_restored_from_verified_source": [
+      "backup-before-delete/db.sqlite3-shm"
+    ],
+    "business_data_absent": true
+  },
+  "publication_checks": {
+    "json_parse": "passed",
+    "relative_document_links_checked": 86,
+    "diff_whitespace": "passed",
+    "credential_patterns": "passed",
+    "private_files_ignored": true
+  }
+}

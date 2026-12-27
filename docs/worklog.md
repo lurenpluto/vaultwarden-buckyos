@@ -216,3 +216,35 @@
 - 新 Rust 文件 rustfmt、Git 差异空白与新增内容凭据模式检查通过。服务目标 Clippy 通过，带已有 warning；all-target Clippy 因未改动的 `control_panel/src/download_mgr.rs` 三处测试 `unused_io_amount` 失败。全仓 fmt 报告 1,046 个本轮未改文件已有差异，未扩大修整范围。未重跑全 workspace 或完整发行构建。
 - 本轮仅对新 native API 文件做四行格式调整，BKO-VW-011 证据记录的源文件摘要仍匹配；历史补丁和证据保持原样，当前源码以提交为准。提交核对日志保留 private/linux-native-commit-review-20261227。
 - 按最新计划继续本地卸载 retain/delete：从上一轮停机快照复制独立试验环境，原快照保留；012/013 继续待后续统一反馈。204 与容器基线不动。
+
+
+## 2026-12-27：native retain/delete 与重装验收
+
+- 当前批次已按授权本地提交：平台 `36732066e`、实验 `9a513ee`，均未推送。本节及新增验收材料是提交后的后续工作，尚未提交。
+- 复制上一轮停机 Zone 到新的 mount/net/PID/UTS 隔离环境，无外网路由/Docker socket；原快照保留。没有连接 204、调整容器或改运行实现。
+- 标准 SDK 网关认证与 CLI：retain 卸载后旧数据保留，同包新 plan 重装为 READY，原账号两条 opaque 记录、HTTP/WebSocket 和文件摘要通过；另存停机副本后 delete，五类实例路径实际消失，同包重装为空库、新密钥，旧登录被拒绝。相邻目录哨兵及四份备份摘要不变。
+- 最终再 delete 清空空实例，确认监督日志 15,150 字节/inode/摘要完全未变且回执未列出，记录 BKO-VW-014 候选；两个历史程序包目录残留 466,082,009 字节，GC/引用策略待核对。012/013 和 staging 告警保持，未外部提单。
+- 测试准备纠正：空库旧登录返回 400、error 空字符串而非探针假定的 invalid_grant，调整断言并交叉检查数据库为空；关闭 root 命名空间需要 sudo，按精确 PID/脚本身份核验后执行。均非平台业务故障。
+- 五个安装/卸载任务分别回读 Terminal/Succeeded，节点删除报告无 errors；最终无应用进程/数据库，关闭 namespace 后宿主无实验服务、无 /opt/buckyos，Docker 清单不变。归档 private/linux-native-uninstall-20261227，各 SQLite 备份 quick_check=ok，旧 1 条与当前 2 条快照均保留。
+- 无依赖、协议或数据格式改动。更新中文平台 native 指南、内部说明、相关 skill references 和实验记录；未重复无变更的 Rust 全量测试/构建。下一步先确认 014 清理语义，再做 native 客户端/附件与备份恢复、动态库闭包。[完整报告](linux-native-uninstall-validation.md)。
+
+- 收尾：7 个实验公开文件的 JSON/凭据模式检查、86 个本地链接和差异空白检查通过；四份归档共 25 个备份文件及 4 个运行二进制摘要一致。最初直接以 SQLite mode=ro 校验归档更新了一个 `db.sqlite3-shm` 辅助文件，已从摘要匹配的原副本恢复；随后改用临时副本校验 SQLite，并再次逐文件核验，数据库/密钥等原件未改变。
+
+
+## 2026-12-27：BKO-VW-014 与 native 网页客户端/附件/恢复
+
+- 明确 stdout/stderr 属于实例日志：retain 保留并报告当前/轮转日志，delete 停进程后精确删除，失败进入既有节点 errors。复用现有组件，AppLoader 增加 23 行，无新依赖/协议/落盘字段；单测覆盖 binary/Deno/Agent 及路径异常。
+- loader 58 passed、2 个既有 ignored；node_daemon 定向标准构建和 all-target Clippy 通过。首次 loader 全组因默认 /opt 只读导致旧 exttool 用例失败，显式隔离 BUCKYOS_ROOT 后通过。没有跑全 workspace/完整发行构建。
+- 本地隔离 Zone 标准 stop/start 触发真实 19,616,003 字节轮转，标准 retain 两日志摘要不变且回执列明；重装后 delete 两日志消失，邻居日志不变。014 本地修复完成，历史解包缓存 GC 保留；另记录 Control Panel 对节点 errors 当前仅写日志的源码观察，未作端到端故障验证。
+- 使用真实 Web Vault 注册客户端密钥、A/B 独立浏览器解密与双向自动同步；200,704 字节附件经 UI 上传、下载，明文摘要一致。DOMAIN 和注册开关仍是人工私有配置。TLS 本地桥接到真实 gateway，未测平台证书/SN。
+- 复用在线备份脚本，新增合成账号参数和显式 config 包含开关，6 项回归通过。原实例停机保留；独立 Zone 副本标准 delete/reinstall 证明空库和新密钥，停机导入 4 文件快照，再标准启动。全新第三浏览器新登录、最终备注和密码解密、附件原文摘要均通过。
+- 最终源数据、恢复数据及快照业务表相同，临时副本 integrity_check=ok，两处 4 文件备份摘要不变；实际恢复配置/密钥/附件摘要一致。应用标准停机，namespace/浏览器关闭，宿主无实验服务且 Docker 清单不变。原始材料保留 private/linux-native-client-20261227 和 private/linux-native-client-restore-20261227。
+- 测试夹具修正：Python 3.14 event loop、前台 Chromium 父进程、下载目录及 UI 显示密码；未改第三方业务源码，未将这些记为平台故障。同步中文平台文档、相关 skill references、实验报告/JSON/增量补丁和待办。
+- 204 未连接、容器基线保留、没有外部 issue/评论；本轮未提交/推送。下一步为运行库/ABI 闭包，012/013、配置与资源/子进程边界继续记录。[完整报告](linux-native-client-recovery-validation.md)。
+
+- 收尾检查：21 个公开文件、123 个相对链接、JSON/Python 语法、实际实验凭据与 Token 扫描、private 忽略规则、Git 差异空白及平台增量补丁反向适用检查通过。文档链接检查兼容既有尖括号路径；PEM 格式检测代码不当作私钥内容。
+
+## 2026-12-27：提交 014 与客户端恢复批次
+
+- 按用户授权提交平台 `91eab6aafc47bc3d38d311bb2619c3669e14c443`，9 个文件；源码摘要仍匹配已验证产物，新增 Rust 测试格式检查通过。实验仓库同时提交卸载/客户端/恢复报告、脱敏证据、增量补丁和备份脚本及 6 项测试。已有全仓格式差异未扩大处理，已通过的定向构建/Clippy 与回归证据保留。均未推送，204 尚未操作。
+- 下一步核对实际包的运行库/ABI 闭包，修复跨部署退避与进程诊断后再按 Cookbook 准备 204 独立实例；保持容器基线和原数据。

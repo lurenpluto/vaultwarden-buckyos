@@ -124,3 +124,30 @@ V4-07 只完成安装、包升级、显式回滚与数据保留部分，因失�
 - 单测覆盖：旧身份/过期/未来报告、无健康、失败首装、超时、并发部署保护、关闭自动启动、静态网关证据，以及既有 RDB/模型用例；28 项专项包含在 scheduler 139+22 项中，Control Panel 安装相关 59 项通过。
 - 未扩展：真实静态/容器安装 DV、跨 schema 私有数据库回退、native Web Vault 客户端/附件、卸载 retain/delete、SN/204/Windows。012/013 与 staging 清理告警保留。
 - [报告](linux-native-readiness-fix.md) / [脱敏证据](../evidence/20261227-linux-native-readiness.json)。
+
+
+## 2026-12-27 native 卸载与重装补充
+
+- [x] 运行实例经标准 CLI retain 卸载，进程停止，原入口不可用，五类目录及数据库/配置/密钥/文件保留。
+- [x] retain 后同 PIKG 新计划重装，READY；原合成账号新登录、两条记录同步、HTTP/WebSocket 与摘要通过。
+- [x] delete 卸载回执与五类路径实际删除一致；相邻文件和独立停机备份不变。
+- [x] delete 后同包重装为 0 用户/0 条记录的新库、新密钥；旧配置/文件不在，旧账号被拒绝，网关正常。
+- [ ] BKO-VW-014：独立 native 监督日志的删除/保留及回执语义；完整无残留卸载未通过。历史解包缓存 GC 继续待核对。
+- [ ] native 客户端解密、附件与快照恢复，运行库闭包；012/013、schema 迁移、跨节点、SN/204/Windows 保持原边界。
+
+V4-07 的普通业务目录卸载和两类重装已通过，剩余日志/缓存清理语义单独保留；不覆盖容器匿名卷。见 [报告](linux-native-uninstall-validation.md) / [机器证据](../evidence/20261227-linux-native-uninstall.json)。
+
+
+## 2026-12-27 native 日志与真实客户端恢复补充
+
+以上各节保留当时验收状态；最新增量见 [报告](linux-native-client-recovery-validation.md) / [机器证据](../evidence/20261227-linux-native-client-recovery.json)。
+
+- [x] BKO-VW-014：当前/轮转监督日志随 retain/delete，节点回执明确；真实轮转保留/删除及相邻文件保护通过。
+- [x] 三类 NativeProcess 日志清理单测，覆盖幂等、符号链接、同名目录错误；loader 58 passed、2 ignored，定向构建/all-target Clippy 通过。
+- [x] native 后端的真实 Web Vault 注册、独立浏览器新登录和客户端解密，双向无刷新自动同步。
+- [x] 实际 UI 上传/下载附件，200,704 字节原文摘要一致。
+- [x] 在线 SQLite/附件/密钥/配置备份；标准安装证明为空的独立实例停机恢复，全新浏览器登录解密和附件下载一致；恢复后停机保留与宿主清理通过。
+- [ ] 运行库/ABI 闭包、历史包缓存 GC、卸载节点 errors 的顶层呈现、012/013、资源/孤儿进程约束。
+- [ ] native 平台证书、公网/SN、长离线、204 独立部署、schema 迁移、原生客户端、扩展自动填充和 Windows。
+
+V4-07 的安装/升级/回滚/卸载及日志 disposition 均已有独立证据，完整缓存回收仍待核对。V4-08 不勾选：本轮为本地同机独立浏览器，不是 204 或两台设备验收。TLS 桥接不代替平台证书能力。

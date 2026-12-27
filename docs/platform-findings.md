@@ -6,11 +6,11 @@
 
 | ID | 主题 | 当前证据 | 对本阶段的影响 |
 | --- | --- | --- | --- |
-| BKO-VW-001 | Linux native 执行契约与生命周期 | 独立 Zone 标准安装、启停、升级/显式回滚与网关通过 | 先修失败升级门禁，204/SN、卸载与运行依赖闭包待验收 |
+| BKO-VW-001 | Linux native 执行契约与生命周期 | 独立 Zone 安装就绪、失败恢复、retain/delete 业务数据与重装通过 | 014 本地已修复；204/SN、运行依赖闭包与包缓存 GC 待验收 |
 | BKO-VW-002 | 应用域名的 `/.well-known/*` 被系统接管 | 容器 200、节点与 SN 入口 404 已复现 | 影响应用完整路由及客户端关联能力 |
 | BKO-VW-003 | 第三方客户端与 BuckyOS 网关登录的边界 | Zone/SN 未认证 401、跨网络双端 Web Vault 认证与同步已实测；扩展/手机待验证 | 应用入口允许 guest，Vaultwarden 自行认证 |
 | BKO-VW-004 | 第三方服务配置缺少统一的结构化输入 | 当前文档/代码边界确认 | DOMAIN 等配置需选定可复现的传递方式 |
-| BKO-VW-005 | 有状态单实例的数据位置与升级恢复 | 容器重建/恢复通过，native 包升级和显式回滚保留新旧数据 | 升级、卸载、跨节点迁移及自动备份仍待验证 |
+| BKO-VW-005 | 有状态单实例的数据位置与升级恢复 | native 升级/失败恢复、retain/delete、真实网页客户端及空实例附件恢复通过 | schema 迁移、跨节点和 native 公网/SN 仍待验证 |
 | BKO-VW-006 | 上游镜像声明的匿名卷可能在重建后遗留 | 本地和 Zone 重建遗留均已复现 | 需要明确第三方镜像卷声明的管理策略 |
 | BKO-VW-007 | Cookbook 隐藏明确的登录错误 | 真实错误、合成 SDK 与终端测试 | 提示已修复；账号本身未修改 |
 | BKO-VW-008 | Docker 29 嵌套 OCI index 的加载与身份判断 | Zone 启动失败，源码对应，预载原镜像后恢复 | 自动首装被阻断，当前有人工预载步骤 |
@@ -31,9 +31,29 @@ BKO-VW-001 已从执行夹具推进到正式本地安装；BKO-VW-004 的 DOMAIN
 
 ## BKO-VW-011 修复回归（2026-12-27）
 
-[修复报告](linux-native-readiness-fix.md)和[机器证据](../evidence/20261227-linux-native-readiness.json)：复用部署健康汇总、Scheduled 和安装快照，0.0.4 任务现在为 Failed / ACTIVATION_FAILED，自动恢复 0.0.3；网关约 6 秒恢复，两条新旧数据和私有文件摘要保留。正常升级、显式回滚、再升级及 7.048 秒进程崩溃自愈通过。源码本地修改，未提交/推送/部署到 204；以上修复前现象继续保留。
+[修复报告](linux-native-readiness-fix.md)和[机器证据](../evidence/20261227-linux-native-readiness.json)：复用部署健康汇总、Scheduled 和安装快照，0.0.4 任务现在为 Failed / ACTIVATION_FAILED，自动恢复 0.0.3；网关约 6 秒恢复，两条新旧数据和私有文件摘要保留。正常升级、显式回滚、再升级及 7.048 秒进程崩溃自愈通过。源码已本地提交 `36732066e`，未推送或部署到 204；以上修复前现象继续保留。
 
 012 的跨版本退避、013 的 PID/启动时间/退出码及日志关联未修改；不能因本轮只累积一次短退避就关闭 012。staging handle expired 在四次本地文件安装操作重复出现，仍未确认根因，保存为清理幂等性/状态语义观察；后续统一反馈。没有新增 issue 或外部评论。
+
+## BKO-VW-014：native delete 的监督日志清理边界（2026-12-27）
+
+- 证据等级：本地独立 Zone 实测，基线 BuckyOS `36732066e` / Vaultwarden 1.38.0 / native PIKG 0.0.3。见 [卸载报告](linux-native-uninstall-validation.md)和[机器证据](../evidence/20261227-linux-native-uninstall.json)。
+- 复现：标准 `app uninstall ... --data delete` 返回 Terminal/Succeeded，节点无 errors；五类实例目录删除，重装新库 0 用户/0 条记录，旧账号失效。随后对空实例再次 delete，`local/app_native/logs/<runtime_key>.log` 的 15,150 字节、inode、摘要前后完全相同，回执没有列出保留日志。
+- 源码：`NativeProcess::supervisor_log` 独立于 `logs/apps/<runtime_key>`；`AppLoader::remove_instance` 停进程、clear_failure 和删除实例路径，未处理监督日志。进程记录已删除，不能把日志残留误写成进程仍运行。
+- 分类：日志残留已确认；删除契约/诊断保留策略待确认，作为本地议题候选，未对外提单。建议 delete 时用现有精确路径删除和报告机制处理；若有意保留，则应返回 kept_paths 并说明保留期限。禁止以递归清空共享状态树作为临时修补。
+- 临时处理：不手工删除或遮盖残留；整个隔离环境停机归档，原始日志仅留 private。未连接 204，容器不动。
+- 关联观察：当前包被移除，但 0.0.2 与故障 0.0.4 两个历史解包目录仍在，普通文件共 466,082,009 字节；这是程序缓存，不是业务数据。共享引用/GC 策略待核对，不直接要求删光 Repo/NamedStore 内容。
+- BKO-VW-005 本轮新增 retain 后原账号/两条记录可读、delete 后空库/新密钥、独立备份与相邻目录保留证据；不等同客户端解密、附件恢复或完整无残留卸载。
+
+### 014 修复与客户端恢复补充
+
+见 [本轮报告](linux-native-client-recovery-validation.md)及[机器证据](../evidence/20261227-linux-native-client-recovery.json)。上述为修复前证据；本轮明确 stdout/stderr 随应用数据 disposition，复用精确文件删除、父路径校验和现有节点回执，覆盖 NativeBinary/NativeScript/NativeAgent。真实轮转 `.log.1` 为 19,616,003 字节；retain 内容不变且列明 kept_paths，delete 两文件消失且列明 deleted_paths，相邻日志不变。58 项 loader 测试通过、2 项原有 ignored；定向构建和 all-target Clippy 通过。修改尚未提交或部署 204，没有对外提单。
+
+BKO-VW-005 新增真实客户端证据：同机独立浏览器双向自动同步、200,704 字节附件往返；在线快照含数据库/附件/密钥/配置，恢复目标先证明为空，再由全新浏览器登录解密并核对附件明文摘要。BKO-VW-004 仍通过人工私有 config.json 设置 HTTPS DOMAIN/关闭注册，未声称平台配置输入已完善。平台证书及 native 公网/SN 未测。
+
+**卸载错误呈现待验证（源码观察）**：节点清理错误会进入 `AppNodeRemovalReport.errors`，本轮单测验证路径异常会正确记录；当前 `Control Panel::removal_outcome` 只将这些错误写日志，不加入 pending。尚未在完整 CLI 任务中故意制造清理失败；不把“节点报错可读”写成“顶层任务一定失败”，后续检查 owner 可见结果与部分成功语义。暂不新增编号或 issue。
+
+历史解包缓存 GC、BKO-VW-012/013、staging 告警、资源约束及子进程收容继续保留，原始证据不删除。
 
 ## BKO-VW-001：通用 native 托管
 

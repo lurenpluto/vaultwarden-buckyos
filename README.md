@@ -6,6 +6,8 @@
 
 ## 当前状态
 
+- BKO-VW-014 已本地修复：native 当前/轮转输出日志随 retain/delete 处理，并在节点回执列明；真实轮转、保留及删除回归通过。native 后端的两个独立 Web Vault 浏览器已完成解密、双向自动同步和附件往返；在线备份恢复到独立空实例后，全新浏览器登录、解密及附件摘要一致。见 [本轮报告](docs/linux-native-client-recovery-validation.md)和[机器证据](evidence/20261227-linux-native-client-recovery.json)。平台修复已本地提交 `91eab6aaf`；实验材料随本批提交，均未推送，204 未操作。
+
 - BKO-VW-011 已修复并通过全新本地 Zone 回归：native 安装任务等待当前部署就绪，故障包明确 Failed 并自动恢复旧版；正常升级、显式回滚、崩溃自愈及两条新旧数据保留通过。012/013 与 staging 清理告警继续记录。204 与容器版未操作，见 [修复报告](docs/linux-native-readiness-fix.md)和[机器结果](evidence/20261227-linux-native-readiness.json)；[修复前证据](docs/linux-native-zone-validation.md)保留。
 - BuckyOS 源码基线：`a99e27235a4604507e87bcdb9cf94e9d27cdde4e`，版本 `0.7.1`。
 - 开发机：Linux x86_64、Docker 29.9.2 可用；没有运行中的 BuckyOS Zone。`uv run src/check.py` 返回 `Not Running`。
@@ -24,6 +26,8 @@
 
 | 文件 | 用途 |
 | --- | --- |
+| [Native 日志、客户端与恢复](docs/linux-native-client-recovery-validation.md) | 014 修复、真实双浏览器同步、附件和空实例恢复 |
+| [Native 卸载与重装](docs/linux-native-uninstall-validation.md) | retain、delete、空库重装及监督日志清理边界 |
 | [BKO-VW-011 修复验收](docs/linux-native-readiness-fix.md) | 实际就绪门禁、失败自动恢复和数据回归 |
 | [Linux native 独立 Zone 验收](docs/linux-native-zone-validation.md) | 标准安装、生命周期、数据保留与失败恢复缺口 |
 | [Linux native PIKG 方案](docs/linux-native-pikg-plan.md) | 当前能力、离线探针、最小平台改造与 204 隔离验收门槛 |
@@ -70,4 +74,4 @@ python3 scripts/smoke.py
 
 ## Linux native 本地阶段
 
-Linux native 已从 [最小执行夹具](docs/linux-native-local-validation.md)推进到[独立 Zone 的标准安装和生命周期验证](docs/linux-native-zone-validation.md)。正常路径与显式回滚通过，失败升级的健康门禁、跨版本退避及诊断问题继续跟踪；204 和 native 公网/SN 尚未验证，容器对照保留。
+Linux native 已从 [最小执行夹具](docs/linux-native-local-validation.md)推进到[独立 Zone 的标准安装和生命周期验证](docs/linux-native-zone-validation.md)。安装就绪门禁和失败恢复已修复；[retain 重装与 delete 空库重装](docs/linux-native-uninstall-validation.md)通过。BKO-VW-014 已通过最小修复与真实轮转清理回归；[native 网页客户端、附件和备份恢复](docs/linux-native-client-recovery-validation.md)已通过本地隔离验证。历史包缓存回收、跨版本退避及诊断问题继续跟踪；下一步核对运行库/ABI 闭包。204 和 native 公网/SN 尚未验证，容器对照保留。
